@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 bun install          # install (single runtime dep: preact)
 bun run dev          # Bun.serve with --watch, http://127.0.0.1:3032
 bun start            # same server without watch
+bun run build:css    # sync src/client/styles.css → public/ + skill
 bun test             # run tests/skeleton.test.ts
 bun test tests/skeleton.test.ts -t "stylesheet"   # single test by name
 ```
@@ -23,13 +24,26 @@ to render those pages locally during development.
 
 ### What ships vs. what doesn't
 
-- `src/client/styles.css` — the distributable artifact. The entire design
-  system is in this one file. Consumers copy it into their project; there
-  is no npm package, no semver.
-- `src/client/showcase.css` — **not** part of the design system. It is the
-  page chrome used by `/html` and `/preact` (`.ds-*` classes for the
-  swatches, table-of-contents, section layout). Do not put design-system
-  classes in here, and do not import it from consumer projects.
+- `src/client/styles.css` — **source of truth**. Edit this file. The
+  showcase routes (`/html`, `/preact`, `/`) link it directly.
+- `public/kostra.css` — distributable copy. Consumers grab this file
+  (curl, manual copy, vendor it into their repo). Kept in sync by
+  `bun run build:css`.
+- `.claude/skills/kostra-css/kostra.css` — bundled copy inside the
+  portable Claude Code skill. Same content, same sync mechanism. The
+  skill folder (`SKILL.md` + `kostra.css` + `examples/`) is the
+  drop-in plugin form — copy it into another project's
+  `.claude/skills/` and Claude there knows how to use kostra.
+- `src/client/showcase.css` — **not** part of the design system. It is
+  the page chrome used by `/html` and `/preact` (`.ds-*` classes for
+  the swatches, table-of-contents, section layout). Do not put
+  design-system classes in here, and do not import it from consumer
+  projects.
+
+The sync invariant (`src/client/styles.css == public/kostra.css ==
+.claude/skills/kostra-css/kostra.css`) is enforced by the skeleton
+test. After editing the source, run `bun run build:css` before
+committing.
 
 ### Routes (`src/server.ts`)
 
@@ -74,6 +88,8 @@ change a token/class in `styles.css`, update both showcases.
 - `styles.css` contains the core tokens (`--bg`, `--text`, `--accent`,
   `--radius-sm`, `--shadow-md`).
 - `server.ts` keeps the three showcase routes wired.
+- `public/kostra.css` and `.claude/skills/kostra-css/kostra.css` match
+  `src/client/styles.css` byte-for-byte. Drift → run `bun run build:css`.
 
 If you intentionally change one of these (e.g. add a dep), update the
 test in the same commit.

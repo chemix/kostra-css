@@ -26,4 +26,14 @@ describe("kostra project", () => {
     expect(code).toContain('"/html": htmlShowcase');
     expect(code).toContain('"/preact": preactShowcase');
   });
+
+  test("distributed copies of kostra.css are in sync with the source", async () => {
+    const source = await Bun.file("src/client/styles.css").text();
+    const distributable = await Bun.file("public/kostra.css").text();
+    const skillCopy = await Bun.file(
+      ".claude/skills/kostra-css/kostra.css",
+    ).text();
+    expect(distributable).toBe(source);
+    expect(skillCopy).toBe(source);
+  });
 });

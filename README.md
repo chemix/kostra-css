@@ -2,8 +2,11 @@
 
 Minimalistický CSS design system nad nativními HTML prvky.
 
-Jeden soubor (`src/client/styles.css`), žádné JS závislosti, drop-in do
-libovolného projektu.
+Jeden soubor (`public/kostra.css`), žádné JS závislosti, drop-in do
+libovolného projektu. Zdrojový soubor žije v `src/client/styles.css`;
+`bun run build:css` z něj vyrobí distribuovaný `public/kostra.css` a
+zároveň aktualizuje kopii uvnitř Claude Code skillu
+(`.claude/skills/kostra-css/kostra.css`).
 
 ## Co je tady
 
@@ -14,17 +17,24 @@ libovolného projektu.
 ├── tsconfig.json         # Bun JSX přes preact
 ├── .env.example
 ├── public/
+│   └── kostra.css        # finální distribuovaný CSS (build artefakt)
 ├── src/
 │   ├── server.ts         # Bun.serve, 3 routy + /healthz
 │   └── client/
 │       ├── index.html    # /  — intro / dokumentace
-│       ├── styles.css    # design system (jediný distribuovaný soubor)
+│       ├── styles.css    # zdrojový design system (edituj zde)
 │       ├── showcase.css  # chrome pro /html a /preact stránky
 │       └── pages/
 │           ├── html/index.html    # /html showcase v plain HTML
 │           └── preact/
 │               ├── index.html     # /preact entry
 │               └── main.tsx       # /preact showcase v Preactu
+├── .claude/
+│   └── skills/
+│       └── kostra-css/   # přenositelný Claude Code skill
+│           ├── SKILL.md
+│           ├── kostra.css        # bundlovaná kopie (drží build:css)
+│           └── examples/         # ready-to-paste HTML snippets
 └── tests/
 ```
 
@@ -49,7 +59,7 @@ bun test
 ## Použití v novém projektu
 
 ```html
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="kostra.css" />
 
 <button class="btn btn--default">Connect</button>
 <input class="input input--lg" placeholder="Token" />
@@ -58,7 +68,15 @@ bun test
 </span>
 ```
 
-Žádný build krok, žádný npm install. Stačí <code>styles.css</code>.
+Stačí zkopírovat `public/kostra.css` do projektu. Žádný npm install,
+žádný runtime krok.
+
+### Jako Claude Code skill
+
+Složku `.claude/skills/kostra-css/` lze zkopírovat do libovolného
+projektu (nebo distribuovat jako plugin). Skill obsahuje `SKILL.md`,
+bundlovanou `kostra.css` a hotové `examples/` snippety, takže Claude
+ve cílovém projektu ví, jak kostru použít, hned po instalaci.
 
 ## Filozofie
 

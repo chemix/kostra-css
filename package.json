@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "bun --watch src/server.ts",
     "start": "bun src/server.ts",
+    "build:css": "cp src/client/styles.css public/kostra.css && cp src/client/styles.css .claude/skills/kostra-css/kostra.css",
     "test": "bun test"
   },
   "devDependencies": {
