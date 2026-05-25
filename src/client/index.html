@@ -3,18 +3,153 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kostra</title>
+    <title>kostra — minimalistický CSS design system</title>
     <link rel="stylesheet" href="./styles.css" />
+    <style>
+      /* Layout uvnitř landing page — design system samotný layout neřeší. */
+      .page {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem 6rem;
+      }
+      .page h1 {
+        font-size: clamp(1.8rem, 4vw, 2.4rem);
+        letter-spacing: -0.01em;
+        margin: 0 0 0.4rem;
+      }
+      .page > p.lead {
+        color: var(--muted);
+        font-size: 1.05rem;
+        margin: 0 0 2.5rem;
+      }
+      .page section + section {
+        margin-top: 2.5rem;
+      }
+      .page h2 {
+        border-bottom: 1px solid var(--line);
+        font-size: 1.1rem;
+        margin: 0 0 1rem;
+        padding-bottom: 0.4rem;
+      }
+      .page pre {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        color: var(--text);
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+        margin: 0;
+        overflow-x: auto;
+        padding: 1rem 1.1rem;
+      }
+      .page pre code {
+        background: transparent;
+        padding: 0;
+      }
+      .links {
+        display: grid;
+        gap: 0.8rem;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+      }
+      .links a.card {
+        display: grid;
+        gap: 0.25rem;
+        text-decoration: none;
+        transition: var(--transition-with-shadow);
+      }
+      .links a.card:hover {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-md);
+        color: var(--accent);
+      }
+      .links a.card strong {
+        font-size: 1rem;
+      }
+      .links a.card span {
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+    </style>
   </head>
   <body>
-    <main class="shell">
-      <section class="card" aria-labelledby="title">
-        <p class="eyebrow">Miniaplikace</p>
-        <h1 id="title">Kostra</h1>
-        <p>
-          Projektová kostra je připravená. Tato stránka je pouze vývojový placeholder
-          pro další implementaci konceptu.
+    <main class="page">
+      <header>
+        <h1>kostra</h1>
+        <p class="lead">
+          Minimalistický CSS design system nad nativními HTML prvky.
+          Jeden soubor, žádné JS závislosti, jeden styl, který drop-neš
+          do projektu a jdeš.
         </p>
+      </header>
+
+      <section>
+        <h2>Co je kostra</h2>
+        <p>
+          Sada CSS tříd a tokenů ladících se shadcn/Tailwind konvencí.
+          Tlačítka, inputy, dropdowny, status indikátory, klávesové
+          čepičky — všechno přes <code>className</code>, žádný JS
+          framework v cestě. Funguje stejně v plain HTML jako v Preactu,
+          Reactu, Vue nebo Svelte.
+        </p>
+      </section>
+
+      <section>
+        <h2>Jak to použít</h2>
+        <p>
+          Zkopíruj <code>styles.css</code> do projektu a propoj přes
+          <code>&lt;link&gt;</code>. Třídy pak píšeš přímo do markupu:
+        </p>
+        <pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;button class="btn btn--default"&gt;Connect&lt;/button&gt;
+&lt;input class="input input--lg" placeholder="Token"&gt;
+&lt;span class="status"&gt;&lt;span class="dot dot--ok"&gt;&lt;/span&gt; Connected&lt;/span&gt;</code></pre>
+      </section>
+
+      <section>
+        <h2>Živé ukázky</h2>
+        <div class="links">
+          <a class="card" href="/html">
+            <strong>/html</strong>
+            <span>
+              Plain HTML showcase. Drop-in styl bez frameworku, ukazuje
+              jak vypadají všechny třídy v čisté HTML šabloně.
+            </span>
+          </a>
+          <a class="card" href="/preact">
+            <strong>/preact</strong>
+            <span>
+              Stejný showcase v Preactu. Demonstruje, že design system
+              je framework-agnostický — třídy jsou identické, mění se
+              jen syntax markupu.
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Filozofie</h2>
+        <ul>
+          <li>
+            <strong>CSS-first.</strong> Žádné komponentní wrappery,
+            žádné <code>cva</code> ani <code>clsx</code> kouzla. Třída
+            je celé API.
+          </li>
+          <li>
+            <strong>Vyměnitelné.</strong> Tokeny pojmenované podle
+            shadcn/Tailwind konvence — migrace na velkou knihovnu je
+            záměna stylesheet, ne přepis šablon.
+          </li>
+          <li>
+            <strong>Bez závislostí.</strong> Žádný npm balík, žádné
+            verze. Každý projekt má vlastní zkopírovaný snapshot.
+          </li>
+          <li>
+            <strong>Showcase je dokumentace.</strong>
+            <code>/html</code> a <code>/preact</code> stránky jsou
+            zdroj pravdy o tom, jak má co vypadat a jak to napsat.
+          </li>
+        </ul>
       </section>
     </main>
   </body>

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kostra — /html showcase</title>
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../../showcase.css" />
+  </head>
+  <body>
+    <div class="ds-page">
+      <header class="ds-header">
+        <h1>kostra — plain HTML showcase</h1>
+        <p>
+          Stejný design system, ale renderovaný v čistém HTML. Žádný
+          framework, žádný JS, žádný build step. <a href="/">← zpět na intro</a>
+          · <a href="/preact">/preact verze →</a>
+        </p>
+        <ul class="ds-toc">
+          <li><a href="#colors">Colors</a></li>
+          <li><a href="#radii">Radii</a></li>
+          <li><a href="#shadows">Shadows</a></li>
+          <li><a href="#typography">Typography</a></li>
+          <li><a href="#buttons">Buttons</a></li>
+          <li><a href="#inputs">Inputs</a></li>
+          <li><a href="#status">Status</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#badges">Badges</a></li>
+          <li><a href="#card">Card</a></li>
+        </ul>
+      </header>
+
+      <!-- Colors -->
+      <section class="ds-section" id="colors">
+        <h2>Colors</h2>
+        <p class="ds-section__hint">
+          CSS custom properties z <code>:root</code>. Hodnoty platí pro
+          světlé schéma; <code>color-scheme</code> je <code>light dark</code>.
+        </p>
+        <div class="ds-swatches">
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--bg)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--bg</div>
+              <div class="ds-swatch__value">#f4f4f2 · App background</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--panel)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--panel</div>
+              <div class="ds-swatch__value">#fbfbfa · Panels, cards</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--panel-2)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--panel-2</div>
+              <div class="ds-swatch__value">#f0f0ed · Inset / menu</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--panel-soft)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--panel-soft</div>
+              <div class="ds-swatch__value">#ffffff · Hover surface</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--line)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--line</div>
+              <div class="ds-swatch__value">#c8c8c2 · Default border</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--line-soft)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--line-soft</div>
+              <div class="ds-swatch__value">#deded9 · Subtle border</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--text)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--text</div>
+              <div class="ds-swatch__value">#171a1f · Primary text</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--muted)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--muted</div>
+              <div class="ds-swatch__value">#626760 · Secondary text</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--accent)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--accent</div>
+              <div class="ds-swatch__value">#2458a6 · Links, focus</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--accent-soft)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--accent-soft</div>
+              <div class="ds-swatch__value">#e7eefb · Accent fill</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--danger)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--danger</div>
+              <div class="ds-swatch__value">#b42318 · Errors</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--success)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--success</div>
+              <div class="ds-swatch__value">#16803c · Connected</div>
+            </div>
+          </div>
+          <div class="ds-swatch">
+            <div class="ds-swatch__chip" style="background: var(--warning)"></div>
+            <div class="ds-swatch__meta">
+              <div class="ds-swatch__name">--warning</div>
+              <div class="ds-swatch__value">#a15c00 · Connecting / warn</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Radii -->
+      <section class="ds-section" id="radii">
+        <h2>Radii</h2>
+        <p class="ds-section__hint">
+          Pětistupňová škála od interního detailu po pill.
+        </p>
+        <div class="ds-stage ds-row">
+          <div class="ds-scale">
+            <div class="ds-scale__chip" style="border-radius: var(--radius-xs)"></div>
+            <div>
+              <div class="ds-swatch__name">--radius-xs</div>
+              <div class="ds-swatch__value">4px · kbd, code, drobné chipy</div>
+            </div>
+          </div>
+          <div class="ds-scale">
+            <div class="ds-scale__chip" style="border-radius: var(--radius-sm)"></div>
+            <div>
+              <div class="ds-swatch__name">--radius-sm</div>
+              <div class="ds-swatch__value">6px · tlačítka, inputy</div>
+            </div>
+          </div>
+          <div class="ds-scale">
+            <div class="ds-scale__chip" style="border-radius: var(--radius-md)"></div>
+            <div>
+              <div class="ds-swatch__name">--radius-md</div>
+              <div class="ds-swatch__value">8px · panely, dropdowny</div>
+            </div>
+          </div>
+          <div class="ds-scale">
+            <div class="ds-scale__chip" style="border-radius: var(--radius-lg)"></div>
+            <div>
+              <div class="ds-swatch__name">--radius-lg</div>
+              <div class="ds-swatch__value">14px · velký floating panel</div>
+            </div>
+          </div>
+          <div class="ds-scale">
+            <div class="ds-scale__chip" style="border-radius: var(--radius-pill)"></div>
+            <div>
+              <div class="ds-swatch__name">--radius-pill</div>
+              <div class="ds-swatch__value">999px · pill, tag, dot</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shadows -->
+      <section class="ds-section" id="shadows">
+        <h2>Shadows</h2>
+        <p class="ds-section__hint">
+          Tři stupně elevace — od jemného outline buttonu po zvednutý dropdown.
+        </p>
+        <div class="ds-stage ds-row">
+          <div class="ds-scale">
+            <div
+              class="ds-scale__chip ds-scale__chip--neutral"
+              style="box-shadow: var(--shadow-sm); border-radius: var(--radius-md)"
+            ></div>
+            <div>
+              <div class="ds-swatch__name">--shadow-sm</div>
+              <div class="ds-swatch__value">Outline button v klidu</div>
+            </div>
+          </div>
+          <div class="ds-scale">
+            <div
+              class="ds-scale__chip ds-scale__chip--neutral"
+              style="box-shadow: var(--shadow-md); border-radius: var(--radius-md)"
+            ></div>
+            <div>
+              <div class="ds-swatch__name">--shadow-md</div>
+              <div class="ds-swatch__value">Filled button</div>
+            </div>
+          </div>
+          <div class="ds-scale">
+            <div
+              class="ds-scale__chip ds-scale__chip--neutral"
+              style="box-shadow: var(--shadow-lg); border-radius: var(--radius-md)"
+            ></div>
+            <div>
+              <div class="ds-swatch__name">--shadow-lg</div>
+              <div class="ds-swatch__value">Dropdown popup</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Typography -->
+      <section class="ds-section" id="typography">
+        <h2>Typography</h2>
+        <p class="ds-section__hint">
+          Font stacky <code>--font-sans</code> a <code>--font-mono</code>,
+          inline kód a klávesy.
+        </p>
+        <div class="ds-stage ds-grid">
+          <div class="ds-block">
+            <p class="ds-block__label">--font-sans</p>
+            <p style="margin: 0; font-family: var(--font-sans); font-size: 0.95rem">
+              Sans-serif: rozhraní, popisky, tlačítka. The quick brown fox
+              jumps over the lazy dog. 0123456789.
+            </p>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">--font-mono</p>
+            <p style="margin: 0; font-family: var(--font-mono); font-size: 0.95rem">
+              ui-monospace: <code>code</code>, <code>.kbd</code>, IDs.
+              fn() =&gt; 42;
+            </p>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Keys (.kbd)</p>
+            <p style="margin: 0">
+              <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> otevře
+              command palette, <kbd class="kbd">Esc</kbd> ji zavře.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <section class="ds-section" id="buttons">
+        <h2>Buttons</h2>
+        <p class="ds-section__hint">
+          Komponenta <code>.btn</code> inspirovaná shadcn/ui — 6 variant,
+          velikosti sm/default/lg, ikonková tlačítka a Button Group.
+        </p>
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Variants</p>
+            <div class="ds-row">
+              <button class="btn btn--default" type="button">Default</button>
+              <button class="btn btn--secondary" type="button">Secondary</button>
+              <button class="btn btn--destructive" type="button">Destructive</button>
+              <button class="btn btn--outline" type="button">Outline</button>
+              <button class="btn btn--ghost" type="button">Ghost</button>
+              <button class="btn btn--link" type="button">Link</button>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Sizes</p>
+            <div class="ds-row" style="align-items: center">
+              <button class="btn btn--outline btn--sm" type="button">Small</button>
+              <button class="btn btn--outline" type="button">Default</button>
+              <button class="btn btn--outline btn--lg" type="button">Large</button>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">With icon</p>
+            <div class="ds-row" style="align-items: center">
+              <button class="btn btn--default" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Nový záznam
+              </button>
+              <button class="btn btn--outline" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                  <path d="M21 3v5h-5" />
+                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                  <path d="M3 21v-5h5" />
+                </svg>
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Icon only</p>
+            <div class="ds-row" style="align-items: center">
+              <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Obnovit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                  <path d="M21 3v5h-5" />
+                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                  <path d="M3 21v-5h5" />
+                </svg>
+              </button>
+              <button class="btn btn--outline btn--icon" type="button" aria-label="Obnovit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                  <path d="M21 3v5h-5" />
+                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                  <path d="M3 21v-5h5" />
+                </svg>
+              </button>
+              <button class="btn btn--default btn--icon" type="button" aria-label="Přidat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Disabled</p>
+            <div class="ds-row">
+              <button class="btn btn--default" type="button" disabled>Default</button>
+              <button class="btn btn--outline" type="button" disabled>Outline</button>
+              <button class="btn btn--ghost" type="button" disabled>Ghost</button>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Button group — sousedící tlačítka sdílí okraj</p>
+            <div class="ds-row">
+              <div class="btn-group" role="group" aria-label="Rozsah">
+                <button class="btn btn--outline" type="button">Den</button>
+                <button class="btn btn--outline" type="button">Týden</button>
+                <button class="btn btn--outline" type="button">Měsíc</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Toolbar — ghost tlačítka s oddělovači</p>
+            <div class="ds-row">
+              <div class="btn-group" role="group" aria-label="Nástroje">
+                <button class="btn btn--ghost btn--sm" type="button">Kopírovat</button>
+                <span class="btn-group__separator" aria-hidden></span>
+                <button class="btn btn--ghost btn--sm" type="button">Vložit</button>
+                <span class="btn-group__separator" aria-hidden></span>
+                <button class="btn btn--ghost btn--sm" type="button">Vymazat</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Vertical group</p>
+            <div class="ds-row">
+              <div class="btn-group btn-group--vertical" role="group" aria-label="Navigace">
+                <button class="btn btn--outline" type="button">Nahoru</button>
+                <button class="btn btn--outline" type="button">Doprostřed</button>
+                <button class="btn btn--outline" type="button">Dolů</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inputs -->
+      <section class="ds-section" id="inputs">
+        <h2>Inputs</h2>
+        <p class="ds-section__hint">
+          Komponenta <code>.input</code> — slim border, accent focus ring.
+          Velikosti sm / default / lg.
+        </p>
+        <div class="ds-stage ds-grid" style="max-width: 32rem">
+          <div class="ds-block">
+            <p class="ds-block__label">Small</p>
+            <input class="input input--sm" placeholder="Small input" />
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Default</p>
+            <input class="input" placeholder="Default input" />
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Large</p>
+            <input class="input input--lg" placeholder="Large input" />
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Disabled</p>
+            <input class="input" placeholder="Disabled" disabled />
+          </div>
+        </div>
+      </section>
+
+      <!-- Status -->
+      <section class="ds-section" id="status">
+        <h2>Status indicators</h2>
+        <p class="ds-section__hint">
+          Stavová tečka. <code>connecting</code> navíc pulzuje přes
+          <code>@keyframes kostra-pulse</code>.
+        </p>
+        <div class="ds-stage ds-grid ds-grid--gap-sm">
+          <span class="status"><span class="dot dot--idle" aria-hidden></span> Idle</span>
+          <span class="status"><span class="dot dot--connecting" aria-hidden></span> Connecting…</span>
+          <span class="status"><span class="dot dot--connected" aria-hidden></span> Connected</span>
+          <span class="status"><span class="dot dot--disconnected" aria-hidden></span> Disconnected</span>
+          <span class="status"><span class="dot dot--error" aria-hidden></span> Error</span>
+        </div>
+      </section>
+
+      <!-- Menu -->
+      <section class="ds-section" id="menu">
+        <h2>Dropdown menu</h2>
+        <p class="ds-section__hint">
+          Postavené nad nativním <code>&lt;details&gt;</code> /
+          <code>&lt;summary&gt;</code> — žádný JS pro otevření. Vnitřní
+          <code>.btn</code> se chová jako řádka menu.
+        </p>
+        <div class="ds-stage">
+          <div class="ds-popup-host">
+            <details class="menu" open>
+              <summary>Možnosti ⋮</summary>
+              <div class="menu__popup" role="menu">
+                <button class="btn btn--ghost" type="button" role="menuitem">Reconnect</button>
+                <button class="btn btn--ghost" type="button" role="menuitem">Settings</button>
+                <button class="btn btn--ghost" type="button" role="menuitem" disabled>Zablokovaná akce</button>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Badges -->
+      <section class="ds-section" id="badges">
+        <h2>Badges</h2>
+        <p class="ds-section__hint">
+          Pill chipy pro stavy a kategorie.
+        </p>
+        <div class="ds-stage ds-row">
+          <span class="badge">Default</span>
+          <span class="badge badge--accent">Accent</span>
+          <span class="badge badge--success">Success</span>
+          <span class="badge badge--danger">Danger</span>
+        </div>
+      </section>
+
+      <!-- Card -->
+      <section class="ds-section" id="card">
+        <h2>Card</h2>
+        <p class="ds-section__hint">
+          Kontejner pro skupinu obsahu. Tlačítka, texty, formuláře.
+        </p>
+        <div class="ds-stage">
+          <div class="card" style="max-width: 28rem">
+            <h3 style="margin: 0">Připojit terminál</h3>
+            <p style="margin: 0; color: var(--muted)">
+              Token najdeš v <code>.env</code> souboru serveru.
+            </p>
+            <input class="input input--lg" type="password" placeholder="TOKEN" />
+            <button class="btn btn--default" type="button">Connect</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

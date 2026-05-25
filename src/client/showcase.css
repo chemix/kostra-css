@@ -1,0 +1,175 @@
+/*
+ * Showcase chrome — vrstva NAD design systémem, kterou používají
+ * stránky /html a /preact pro layout galerie (sekce, swatche, popisky).
+ *
+ * Tento soubor není součástí distribuovaného design systému — uživatel,
+ * který si kopíruje kostru do svého projektu, ho většinou nepotřebuje.
+ */
+
+.ds-page {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 2.5rem 1.5rem 6rem;
+}
+
+.ds-header {
+  border-left: 4px solid var(--accent);
+  margin-bottom: 2.5rem;
+  padding: 0.4rem 0 0.4rem 1rem;
+}
+
+.ds-header h1 {
+  font-size: 1.5rem;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+.ds-header p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.4rem 0 0;
+}
+
+.ds-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+}
+
+.ds-toc a {
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: 0.78rem;
+  padding: 0.26rem 0.62rem;
+  text-decoration: none;
+}
+
+.ds-toc a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ds-section {
+  margin-bottom: 3rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.ds-section > h2 {
+  border-bottom: 1px solid var(--line);
+  font-size: 1.05rem;
+  margin: 0 0 0.25rem;
+  padding-bottom: 0.45rem;
+}
+
+.ds-section > .ds-section__hint {
+  color: var(--muted);
+  font-size: 0.84rem;
+  margin: 0 0 1.1rem;
+}
+
+.ds-block {
+  margin-top: 1.3rem;
+}
+
+.ds-block__label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.55rem;
+  text-transform: uppercase;
+}
+
+.ds-stage {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.4rem;
+}
+
+.ds-row {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ds-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.ds-grid--gap-sm {
+  gap: 0.6rem;
+}
+
+/* Color swatches */
+.ds-swatches {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+}
+
+.ds-swatch {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+
+.ds-swatch__chip {
+  border-bottom: 1px solid var(--line-soft);
+  height: 3.2rem;
+}
+
+.ds-swatch__meta {
+  padding: 0.45rem 0.55rem;
+}
+
+.ds-swatch__name {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.ds-swatch__value {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+/* Element pro vizualizaci jedné stupnice (rádius, shadow, …). */
+.ds-scale {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 11rem;
+}
+
+.ds-scale__chip {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft);
+  height: 3.4rem;
+}
+
+.ds-scale__chip--neutral {
+  background: var(--panel);
+  border-color: transparent;
+}
+
+/* Host neutralising absolute positioning so dropdown popups render inline. */
+.ds-popup-host {
+  position: relative;
+}
+
+.ds-popup-host .menu__popup {
+  inset: auto;
+  margin-top: 0.6rem;
+  position: static;
+  width: 100%;
+  max-width: 18rem;
+}

@@ -1,0 +1,471 @@
+import { render } from "preact";
+import type { ComponentChildren, JSX } from "preact";
+
+/**
+ * Showcase design systému kostra v Preactu.
+ *
+ * Renderuje úplně stejný markup a stejné CSS třídy jako /html stránka —
+ * mění se jen syntax (`class` → `className` ne, Preact zvládá obojí; tady
+ * používáme JSX `class` v shodě s nativním HTML).
+ *
+ * Migrace na React = `package.json` alias `"react": "preact/compat"`.
+ */
+
+type SectionProps = {
+  id: string;
+  title: string;
+  hint?: ComponentChildren;
+  children: ComponentChildren;
+};
+
+function Section({ id, title, hint, children }: SectionProps) {
+  return (
+    <section class="ds-section" id={id}>
+      <h2>{title}</h2>
+      {hint && <p class="ds-section__hint">{hint}</p>}
+      {children}
+    </section>
+  );
+}
+
+function Block({ label, children }: { label: string; children: ComponentChildren }) {
+  return (
+    <div class="ds-block">
+      <p class="ds-block__label">{label}</p>
+      {children}
+    </div>
+  );
+}
+
+type ColorToken = { name: string; value: string; note: string };
+const colorTokens: ColorToken[] = [
+  { name: "--bg", value: "#f4f4f2", note: "App background" },
+  { name: "--panel", value: "#fbfbfa", note: "Panels, cards" },
+  { name: "--panel-2", value: "#f0f0ed", note: "Inset / menu" },
+  { name: "--panel-soft", value: "#ffffff", note: "Hover surface" },
+  { name: "--line", value: "#c8c8c2", note: "Default border" },
+  { name: "--line-soft", value: "#deded9", note: "Subtle border" },
+  { name: "--text", value: "#171a1f", note: "Primary text" },
+  { name: "--muted", value: "#626760", note: "Secondary text" },
+  { name: "--accent", value: "#2458a6", note: "Links, focus" },
+  { name: "--accent-soft", value: "#e7eefb", note: "Accent fill" },
+  { name: "--danger", value: "#b42318", note: "Errors" },
+  { name: "--success", value: "#16803c", note: "Connected" },
+  { name: "--warning", value: "#a15c00", note: "Connecting / warn" },
+];
+
+type ScaleToken = { name: string; value: string; note: string };
+const radiusTokens: ScaleToken[] = [
+  { name: "--radius-xs", value: "4px", note: "kbd, code, drobné chipy" },
+  { name: "--radius-sm", value: "6px", note: "tlačítka, inputy" },
+  { name: "--radius-md", value: "8px", note: "panely, dropdowny" },
+  { name: "--radius-lg", value: "14px", note: "velký floating panel" },
+  { name: "--radius-pill", value: "999px", note: "pill, tag, dot" },
+];
+
+const shadowTokens: Array<{ name: string; note: string }> = [
+  { name: "--shadow-sm", note: "Outline button v klidu" },
+  { name: "--shadow-md", note: "Filled button" },
+  { name: "--shadow-lg", note: "Dropdown popup" },
+];
+
+const statusStates: Array<{ key: string; label: string }> = [
+  { key: "idle", label: "Idle" },
+  { key: "connecting", label: "Connecting…" },
+  { key: "connected", label: "Connected" },
+  { key: "disconnected", label: "Disconnected" },
+  { key: "error", label: "Error" },
+];
+
+const iconProps: JSX.SVGAttributes<SVGSVGElement> = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  "stroke-width": 2,
+  "stroke-linecap": "round",
+  "stroke-linejoin": "round",
+  "aria-hidden": "true",
+};
+
+function IconPlus() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function IconRefresh() {
+  return (
+    <svg {...iconProps}>
+      <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+      <path d="M3 21v-5h5" />
+    </svg>
+  );
+}
+
+const toc: Array<[string, string]> = [
+  ["colors", "Colors"],
+  ["radii", "Radii"],
+  ["shadows", "Shadows"],
+  ["typography", "Typography"],
+  ["buttons", "Buttons"],
+  ["inputs", "Inputs"],
+  ["status", "Status"],
+  ["menu", "Menu"],
+  ["badges", "Badges"],
+  ["card", "Card"],
+];
+
+function Showcase() {
+  return (
+    <div class="ds-page">
+      <header class="ds-header">
+        <h1>kostra — Preact showcase</h1>
+        <p>
+          Stejný design system přes Preact. Stejné třídy, stejný layout —
+          jen JSX místo statického HTML. <a href="/">← zpět na intro</a>
+          {" · "}<a href="/html">/html verze →</a>
+        </p>
+        <ul class="ds-toc">
+          {toc.map(([id, label]) => (
+            <li key={id}>
+              <a href={`#${id}`}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </header>
+
+      <Section
+        id="colors"
+        title="Colors"
+        hint={
+          <>
+            CSS custom properties z <code>:root</code>. Hodnoty platí pro
+            světlé schéma; <code>color-scheme</code> je{" "}
+            <code>light dark</code>.
+          </>
+        }
+      >
+        <div class="ds-swatches">
+          {colorTokens.map((token) => (
+            <div class="ds-swatch" key={token.name}>
+              <div
+                class="ds-swatch__chip"
+                style={{ background: `var(${token.name})` }}
+              />
+              <div class="ds-swatch__meta">
+                <div class="ds-swatch__name">{token.name}</div>
+                <div class="ds-swatch__value">
+                  {token.value} · {token.note}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        id="radii"
+        title="Radii"
+        hint="Pětistupňová škála od interního detailu po pill."
+      >
+        <div class="ds-stage ds-row">
+          {radiusTokens.map((token) => (
+            <div class="ds-scale" key={token.name}>
+              <div
+                class="ds-scale__chip"
+                style={{ borderRadius: `var(${token.name})` }}
+              />
+              <div>
+                <div class="ds-swatch__name">{token.name}</div>
+                <div class="ds-swatch__value">
+                  {token.value} · {token.note}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        id="shadows"
+        title="Shadows"
+        hint="Tři stupně elevace — od jemného outline buttonu po zvednutý dropdown."
+      >
+        <div class="ds-stage ds-row">
+          {shadowTokens.map((token) => (
+            <div class="ds-scale" key={token.name}>
+              <div
+                class="ds-scale__chip ds-scale__chip--neutral"
+                style={{
+                  boxShadow: `var(${token.name})`,
+                  borderRadius: "var(--radius-md)",
+                }}
+              />
+              <div>
+                <div class="ds-swatch__name">{token.name}</div>
+                <div class="ds-swatch__value">{token.note}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        id="typography"
+        title="Typography"
+        hint={
+          <>
+            Font stacky <code>--font-sans</code> a <code>--font-mono</code>,
+            inline kód a klávesy.
+          </>
+        }
+      >
+        <div class="ds-stage ds-grid">
+          <Block label="--font-sans">
+            <p
+              style={{
+                margin: 0,
+                fontFamily: "var(--font-sans)",
+                fontSize: "0.95rem",
+              }}
+            >
+              Sans-serif: rozhraní, popisky, tlačítka. The quick brown fox
+              jumps over the lazy dog. 0123456789.
+            </p>
+          </Block>
+          <Block label="--font-mono">
+            <p
+              style={{
+                margin: 0,
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.95rem",
+              }}
+            >
+              ui-monospace: <code>code</code>, <code>.kbd</code>, IDs.
+              fn() =&gt; 42;
+            </p>
+          </Block>
+          <Block label="Keys (.kbd)">
+            <p style={{ margin: 0 }}>
+              <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> otevře
+              command palette, <kbd class="kbd">Esc</kbd> ji zavře.
+            </p>
+          </Block>
+        </div>
+      </Section>
+
+      <Section
+        id="buttons"
+        title="Buttons"
+        hint="Šest variant, tři velikosti, ikonková tlačítka a Button Group."
+      >
+        <div class="ds-stage">
+          <Block label="Variants">
+            <div class="ds-row">
+              <button class="btn btn--default" type="button">Default</button>
+              <button class="btn btn--secondary" type="button">Secondary</button>
+              <button class="btn btn--destructive" type="button">Destructive</button>
+              <button class="btn btn--outline" type="button">Outline</button>
+              <button class="btn btn--ghost" type="button">Ghost</button>
+              <button class="btn btn--link" type="button">Link</button>
+            </div>
+          </Block>
+
+          <Block label="Sizes">
+            <div class="ds-row" style={{ alignItems: "center" }}>
+              <button class="btn btn--outline btn--sm" type="button">Small</button>
+              <button class="btn btn--outline" type="button">Default</button>
+              <button class="btn btn--outline btn--lg" type="button">Large</button>
+            </div>
+          </Block>
+
+          <Block label="With icon">
+            <div class="ds-row" style={{ alignItems: "center" }}>
+              <button class="btn btn--default" type="button">
+                <IconPlus />
+                Nový záznam
+              </button>
+              <button class="btn btn--outline" type="button">
+                <IconRefresh />
+                Refresh
+              </button>
+            </div>
+          </Block>
+
+          <Block label="Icon only">
+            <div class="ds-row" style={{ alignItems: "center" }}>
+              <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Obnovit">
+                <IconRefresh />
+              </button>
+              <button class="btn btn--outline btn--icon" type="button" aria-label="Obnovit">
+                <IconRefresh />
+              </button>
+              <button class="btn btn--default btn--icon" type="button" aria-label="Přidat">
+                <IconPlus />
+              </button>
+            </div>
+          </Block>
+
+          <Block label="Disabled">
+            <div class="ds-row">
+              <button class="btn btn--default" type="button" disabled>Default</button>
+              <button class="btn btn--outline" type="button" disabled>Outline</button>
+              <button class="btn btn--ghost" type="button" disabled>Ghost</button>
+            </div>
+          </Block>
+
+          <Block label="Button group — sousedící tlačítka sdílí okraj">
+            <div class="ds-row">
+              <div class="btn-group" role="group" aria-label="Rozsah">
+                <button class="btn btn--outline" type="button">Den</button>
+                <button class="btn btn--outline" type="button">Týden</button>
+                <button class="btn btn--outline" type="button">Měsíc</button>
+              </div>
+            </div>
+          </Block>
+
+          <Block label="Toolbar — ghost tlačítka s oddělovači">
+            <div class="ds-row">
+              <div class="btn-group" role="group" aria-label="Nástroje">
+                <button class="btn btn--ghost btn--sm" type="button">Kopírovat</button>
+                <span class="btn-group__separator" aria-hidden />
+                <button class="btn btn--ghost btn--sm" type="button">Vložit</button>
+                <span class="btn-group__separator" aria-hidden />
+                <button class="btn btn--ghost btn--sm" type="button">Vymazat</button>
+              </div>
+            </div>
+          </Block>
+
+          <Block label="Vertical group">
+            <div class="ds-row">
+              <div class="btn-group btn-group--vertical" role="group" aria-label="Navigace">
+                <button class="btn btn--outline" type="button">Nahoru</button>
+                <button class="btn btn--outline" type="button">Doprostřed</button>
+                <button class="btn btn--outline" type="button">Dolů</button>
+              </div>
+            </div>
+          </Block>
+        </div>
+      </Section>
+
+      <Section
+        id="inputs"
+        title="Inputs"
+        hint={
+          <>
+            Komponenta <code>.input</code> — slim border, accent focus ring.
+            Velikosti sm / default / lg.
+          </>
+        }
+      >
+        <div class="ds-stage ds-grid" style={{ maxWidth: "32rem" }}>
+          <Block label="Small">
+            <input class="input input--sm" placeholder="Small input" />
+          </Block>
+          <Block label="Default">
+            <input class="input" placeholder="Default input" />
+          </Block>
+          <Block label="Large">
+            <input class="input input--lg" placeholder="Large input" />
+          </Block>
+          <Block label="Disabled">
+            <input class="input" placeholder="Disabled" disabled />
+          </Block>
+        </div>
+      </Section>
+
+      <Section
+        id="status"
+        title="Status indicators"
+        hint={
+          <>
+            Stavová tečka. <code>connecting</code> navíc pulzuje přes{" "}
+            <code>@keyframes kostra-pulse</code>.
+          </>
+        }
+      >
+        <div class="ds-stage ds-grid ds-grid--gap-sm">
+          {statusStates.map((state) => (
+            <span class="status" key={state.key}>
+              <span class={`dot dot--${state.key}`} aria-hidden />
+              <span>{state.label}</span>
+            </span>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        id="menu"
+        title="Dropdown menu"
+        hint={
+          <>
+            Postavené nad nativním <code>&lt;details&gt;</code> /{" "}
+            <code>&lt;summary&gt;</code> — žádný JS pro otevření.
+          </>
+        }
+      >
+        <div class="ds-stage">
+          <div class="ds-popup-host">
+            <details class="menu" open>
+              <summary>Možnosti ⋮</summary>
+              <div class="menu__popup" role="menu">
+                <button class="btn btn--ghost" type="button" role="menuitem">
+                  Reconnect
+                </button>
+                <button class="btn btn--ghost" type="button" role="menuitem">
+                  Settings
+                </button>
+                <button
+                  class="btn btn--ghost"
+                  type="button"
+                  role="menuitem"
+                  disabled
+                >
+                  Zablokovaná akce
+                </button>
+              </div>
+            </details>
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        id="badges"
+        title="Badges"
+        hint="Pill chipy pro stavy a kategorie."
+      >
+        <div class="ds-stage ds-row">
+          <span class="badge">Default</span>
+          <span class="badge badge--accent">Accent</span>
+          <span class="badge badge--success">Success</span>
+          <span class="badge badge--danger">Danger</span>
+        </div>
+      </Section>
+
+      <Section
+        id="card"
+        title="Card"
+        hint="Kontejner pro skupinu obsahu."
+      >
+        <div class="ds-stage">
+          <div class="card" style={{ maxWidth: "28rem" }}>
+            <h3 style={{ margin: 0 }}>Připojit terminál</h3>
+            <p style={{ margin: 0, color: "var(--muted)" }}>
+              Token najdeš v <code>.env</code> souboru serveru.
+            </p>
+            <input class="input input--lg" type="password" placeholder="TOKEN" />
+            <button class="btn btn--default" type="button">Connect</button>
+          </div>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+const root = document.getElementById("root");
+if (!root) throw new Error("Missing #root element");
+render(<Showcase />, root);
