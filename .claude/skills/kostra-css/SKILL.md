@@ -11,7 +11,7 @@ This skill is the **portable** form of kostra — when installed in another proj
 
 ## When to use
 
-- The user is building UI in a project that has adopted kostra (look for `kostra.css` linked anywhere, or `--accent`/`--panel`/`--radius-sm` tokens in stylesheets).
+- The user is building UI in a project that has adopted kostra (look for `kostra.css` linked anywhere, or kostra classes like `.btn--default`/`.menu__popup` in markup).
 - The user asks for a quick design system or styled HTML without bringing in Tailwind / shadcn / a component library.
 - The user explicitly references kostra ("použij kostru", "drop-in kostra.css").
 
@@ -109,10 +109,12 @@ Dot modifiers: `--connecting` (pulses), `--connected` / `--ok`, `--idle` / `--di
 
 ### `.badge` — pill chip
 
-Variants: `--accent`, `--success`, `--danger` (default is muted).
+Variants: `--default`, `--secondary`, `--outline`, `--destructive` (shadcn vocabulary; bare `.badge` is muted) plus `--success` as a kostra extension.
 
 ```html
+<span class="badge badge--default">New</span>
 <span class="badge badge--success">Stable</span>
+<span class="badge badge--destructive">Failed</span>
 ```
 
 ### `.kbd` — keycap
@@ -125,18 +127,31 @@ Variants: `--accent`, `--success`, `--danger` (default is muted).
 
 When you need to extend kostra (a custom component, an inline style), reach for tokens — never hardcode colors or radii.
 
+Color tokens implement the **shadcn theme contract** (same names, same semantics — e.g. `--muted` is a subtle *background*, muted *text* is `--muted-foreground`; `--primary` is the action color, `--accent` a subtle hover/soft background):
+
 | Group     | Tokens |
 |-----------|--------|
-| Surfaces  | `--bg`, `--panel`, `--panel-2`, `--panel-soft`, `--surface-translucent` |
-| Lines     | `--line`, `--line-soft`, `--line-strong` |
-| Text      | `--text`, `--muted`, `--on-accent`, `--on-danger` |
-| Accent    | `--accent`, `--accent-soft`, `--accent-strong` |
-| Semantic  | `--danger`, `--danger-strong`, `--success`, `--warning` |
+| Surfaces  | `--background`, `--card` (+`--card-foreground`), `--popover` (+`--popover-foreground`), `--muted` |
+| Text      | `--foreground`, `--muted-foreground` |
+| Action    | `--primary` (+`--primary-foreground`), `--accent` (+`--accent-foreground`) |
+| Semantic  | `--destructive` (+`--destructive-foreground`) |
+| Borders   | `--border`, `--input` (border color of inputs), `--ring` (focus ring color) |
+| Radii     | `--radius` (8px base), derived `--radius-sm` (6), `--radius-xs` (4), `--radius-lg` (14) |
+
+Kostra extensions beyond the contract (a migrating project brings these itself):
+
+| Group     | Tokens |
+|-----------|--------|
+| Semantic  | `--success`, `--warning` |
+| Borders   | `--border-soft`, `--border-strong` |
+| Surfaces  | `--surface-translucent` |
+| Focus     | `--ring-destructive` |
+| Radii     | `--radius-pill` |
 | Type      | `--font-sans`, `--font-mono` |
-| Radii     | `--radius-xs` (4), `--radius-sm` (6), `--radius-md` (8), `--radius-lg` (14), `--radius-pill` |
 | Shadows   | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
 | Motion    | `--transition-base`, `--transition-with-shadow` |
-| Focus     | `--ring-accent`, `--ring-danger` |
+
+Hover shades have no tokens — components derive them via `color-mix(in oklab, var(--primary) 88%, var(--foreground))` and similar.
 
 Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every token re-resolves, you do not write dark variants yourself.
 
@@ -156,13 +171,34 @@ When the user asks for a styled component, look here before improvising.
 
 - **Don't** wrap classes in a React/Preact component "for type safety". Kostra is CSS-first; the class is the API. A `<Button variant="default">` shim leaks the design system into TypeScript and breaks the drop-in promise.
 - **Don't** add `cva`, `clsx`, `tailwind-merge` or any class-builder. Strings only.
-- **Don't** rename or shadow the tokens (`--brand-color` over `--accent`). The point of shadcn-aligned naming is migration without markup changes — keep that escape hatch.
+- **Don't** rename or shadow the tokens (`--brand-color` over `--primary`). The tokens implement the shadcn theme contract — keep that escape hatch intact.
 - **Don't** mix kostra with a competing system on the same page. Pick one.
 - **Don't** edit `kostra.css` in place for project-specific tweaks. Override tokens in your own stylesheet:
   ```css
-  :root { --accent: oklch(0.6 0.2 250); }
+  :root { --primary: oklch(0.6 0.2 250); }
   ```
 - **Don't** introduce JS for primitives kostra already covers natively (dropdown via `<details>`, disabled via `disabled` attribute).
+
+## Exit strategy → shadcn
+
+Kostra is built to be outgrown. Tokens implement the shadcn theme contract and class variants copy the shadcn vocabulary, so migrating to Tailwind + shadcn/ui is a stylesheet swap plus a mechanical class-to-component rename (codemod-friendly):
+
+| kostra class | shadcn component |
+|---|---|
+| `.btn` (+ `--default/--secondary/--destructive/--outline/--ghost/--link`, `--sm/--lg/--icon`) | `Button` (`variant`/`size` props, same names) |
+| `.btn-group` (+ `--vertical`) | `ButtonGroup` |
+| `.badge` (+ `--default/--secondary/--outline/--destructive`) | `Badge` (same variant names; `--success` is a kostra extension) |
+| `.input` (+ `--sm/--lg`) | `Input` |
+| `.card` | `Card` |
+| `.menu` / `.menu__popup` | `DropdownMenu` |
+| `.kbd` | `Kbd` |
+| `.dot` / `.status` | no shadcn counterpart — kostra extension, keep or replace ad hoc |
+
+Example: `class="btn btn--outline btn--sm"` → `<Button variant="outline" size="sm">`.
+
+**Rule for mixed projects:** in a project where shadcn is already running, build new UI in shadcn and swap kostra classes out opportunistically (when you touch the code anyway) — do not start new kostra surfaces there. The kostra `:root`/dark token block stays as the shadcn theme, so both systems share one visual identity during the transition.
+
+The full migration cheat-sheet (token table including legacy pre-rename names, class table, `@theme inline` recipe) lives in `MAPPING.md` in the kostra source repo.
 
 ## When kostra is the wrong tool
 

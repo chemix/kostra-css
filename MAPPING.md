@@ -1,0 +1,129 @@
+# MAPPING.md — migrační tahák kostra → Tailwind + shadcn/ui
+
+Kostra je stavěná na přerůst: tokeny přímo implementují shadcn theme kontrakt
+a varianty tříd kopírují shadcn slovník. Migrace je proto záměna stylesheetu
+plus mechanický rename tříd na komponenty (jde napsat i codemodem).
+
+## 1. Tokeny
+
+### Tokeny shadcn kontraktu — identita
+
+Tyto tokeny **jsou** shadcn theme kontrakt, jméno i sémantika 1:1. Žádné
+mapování není potřeba — shadcn projekt je spotřebuje beze změny:
+
+`--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`,
+`--popover-foreground`, `--primary`, `--primary-foreground`, `--muted`,
+`--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`,
+`--destructive-foreground`, `--border`, `--input`, `--ring`, `--radius`.
+
+Pozn. k sémantice (shodná se shadcn): `--muted` je tlumené **pozadí** (tlumený
+text je `--muted-foreground`); `--accent` je jemné hover/subtle **pozadí**
+(primární akční barva je `--primary`); `--input` je **barva rámečku** input
+prvků; `--ring` je **barva** focus ringu (ring sám se skládá v komponentě).
+
+Odvozené radiusy `--radius-sm/-xs/-lg` počítá kostra `calc()`em z `--radius`,
+stejně jako shadcn — celou škálu ladí jedno číslo.
+
+### Kostra extensions — mimo kontrakt
+
+Shadcn kontrakt tyhle tokeny nemá; migrující projekt si je donese sám
+(běžná shadcn thémata je stejně doplňují):
+
+| kostra token | poznámka pro shadcn projekt |
+|---|---|
+| `--success`, `--warning` | doplň jako vlastní tokeny (běžná praxe v shadcn thématech) |
+| `--border-soft`, `--border-strong` | odstíny borderů; případně nahraď `--border` + opacity utility |
+| `--surface-translucent` | translucentní surface pro ghost/trigger stavy |
+| `--ring-destructive` | ring destruktivních akcí; v shadcn se řeší v komponentě (`focus-visible:ring-destructive/20`) |
+| `--radius-pill` | ekvivalent `rounded-full` |
+| `--font-sans`, `--font-mono` | mapuj na `--font-sans`/`--font-mono` v `@theme` |
+| `--shadow-sm/-md/-lg` | mapuj na Tailwind shadow škálu, nebo ponech |
+| `--transition-base`, `--transition-with-shadow` | v Tailwindu řeší `transition-*` utility |
+
+Hover odstíny tokeny nemají — komponenty je skládají přes
+`color-mix(in oklab, var(--primary) 88%, var(--foreground))`
+(shadcn ekvivalent: `bg-primary/90`).
+
+### Historické mapování — stará kostra → dnešní tokeny
+
+Pro konzumenty migrující ze staré kostry (před renamem, např. warpwrap).
+Stejný rename jako proběhl v kostře; pozor na dvě sémantické pasti
+(`--muted` a `--accent` dnes existují s novým významem):
+
+| starý název | nový název | poznámka |
+|---|---|---|
+| `--bg` | `--background` | |
+| `--text` | `--foreground` | |
+| `--panel` | `--card` | |
+| `--panel-soft` | `--card` | sloučeno do `--card` |
+| `--panel-2` | `--muted` | tlumené pozadí |
+| `--muted` | `--muted-foreground` | ⚠️ starý `--muted` byl text; dnešní `--muted` je pozadí |
+| `--line` | `--border` | |
+| `--line-soft` | `--border-soft` | extension |
+| `--line-strong` | `--border-strong` | extension |
+| `--accent` | `--primary` | ⚠️ starý `--accent` byl akční barva; dnešní `--accent` je subtle bg |
+| `--accent-soft` | `--accent` | |
+| `--accent-strong` | zrušen | hover přes `color-mix(in oklab, var(--primary) 88%, var(--foreground))` |
+| `--on-accent` | `--primary-foreground` | |
+| `--danger` | `--destructive` | |
+| `--danger-strong` | zrušen | hover přes `color-mix` s `--destructive` |
+| `--on-danger` | `--destructive-foreground` | |
+| `--ring-accent` | `--ring` | barva ringu; ring se skládá v komponentě (`box-shadow: 0 0 0 3px var(--ring)`) |
+| `--ring-danger` | `--ring-destructive` | extension |
+| `--radius-md` | `--radius` | základ škály (8px); `--radius-sm/-xs/-lg` se odvozují `calc()`em |
+
+## 2. Třídy → shadcn komponenty
+
+| kostra třída | shadcn | varianty |
+|---|---|---|
+| `.btn` | `Button` | `btn--default` → `variant="default"` · `btn--secondary` → `variant="secondary"` · `btn--destructive` → `variant="destructive"` · `btn--outline` → `variant="outline"` · `btn--ghost` → `variant="ghost"` · `btn--link` → `variant="link"` · `btn--sm` → `size="sm"` · `btn--lg` → `size="lg"` · `btn--icon` → `size="icon"` |
+| `.btn-group` | `ButtonGroup` | `btn-group--vertical` → `orientation="vertical"` · `btn-group__separator` → `ButtonGroupSeparator` |
+| `.badge` | `Badge` | `badge--default` → `variant="default"` · `badge--secondary` → `variant="secondary"` · `badge--outline` → `variant="outline"` · `badge--destructive` → `variant="destructive"` · `badge--success` → bez protějšku (kostra extension, donést vlastní variantu) |
+| `.input` | `Input` | `input--sm`/`input--lg` → vlastní size prop/třída (shadcn Input má jednu velikost) |
+| `.card` | `Card` | obsahové děti → `CardHeader`/`CardContent`/`CardFooter` |
+| `.menu` + `.menu__popup` | `DropdownMenu` | `<summary>` → `DropdownMenuTrigger`, `.menu__popup` → `DropdownMenuContent`, položky → `DropdownMenuItem` |
+| `.kbd` | `Kbd` | |
+| `.dot`, `.status` | — | bez protějšku, kostra extension; ponechat nebo nahradit ad hoc |
+
+Příklad renamu:
+
+```html
+<!-- kostra -->
+<button class="btn btn--outline btn--sm">Refresh</button>
+```
+
+```tsx
+// shadcn
+<Button variant="outline" size="sm">Refresh</Button>
+```
+
+Pravidlo pro smíšené projekty: kde už shadcn běží, staví se nové UI v shadcn
+a kostra třídy se vyměňují oportunisticky (když se kód stejně sahá).
+
+## 3. Kostra `:root` jako shadcn théma
+
+`:root` + dark blok z `kostra.css` **je** hotové shadcn théma — vizuální
+identita projektu přežije migraci beze změny. V cílovém Tailwind v4 + shadcn
+projektu:
+
+```css
+/* globals.css cílového shadcn projektu */
+@import "tailwindcss";
+
+/* sem se vloží :root + dark blok z kostra.css beze změny */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  /* … standardní shadcn @theme inline mapování zbylých tokenů … */
+}
+```
+
+Po dobu přechodu můžou `kostra.css` a Tailwind běžet vedle sebe: komponentová
+pravidla kostry žijí v `@layer kostra`, takže nevrstvené Tailwind utility je
+deterministicky přepíšou. Tokenové `:root`/dark bloky jsou nevrstvené — vidí
+je obě strany.

@@ -4,9 +4,13 @@
  * Drop tento jeden soubor do projektu (statické HTML, Preact, React, Vue,
  * cokoliv) a používej třídy. Žádné JS hooky, žádné build kroky.
  *
- * Pojmenování tokenů koresponduje s shadcn/Tailwind konvencí (--background,
- * --foreground, --primary, ...), takže pozdější migrace na velkou knihovnu
- * = záměna stylesheet, ne přepis šablon.
+ * Tokeny přímo implementují shadcn theme kontrakt (--background, --foreground,
+ * --primary, --ring, --radius, ...) — :root/dark blok níže lze vložit do
+ * shadcn projektu jako hotové théma. Navíc pár kostra extensions
+ * (--success, --warning, --border-soft, ...), v kódu zřetelně oddělených.
+ *
+ * Komponentová pravidla žijí v @layer kostra — nevrstvené utility konzumenta
+ * (např. Tailwind) je deterministicky přepíšou. Migrační tahák: MAPPING.md.
  */
 
 :root {

@@ -13,6 +13,7 @@ zároveň aktualizuje kopii uvnitř Claude Code skillu
 ```text
 /var/www/kostra/
 ├── README.md
+├── MAPPING.md            # migrační tahák kostra → shadcn/ui
 ├── package.json          # jediná dep: preact
 ├── tsconfig.json         # Bun JSX přes preact
 ├── .env.example
@@ -81,8 +82,13 @@ ve cílovém projektu ví, jak kostru použít, hned po instalaci.
 ## Filozofie
 
 - **CSS-first.** Třída je celé API. Žádné komponentní wrappery.
-- **Vyměnitelné.** Tokeny pojmenované podle shadcn/Tailwind konvence —
-  migrace na velkou knihovnu je záměna stylesheet.
+- **Vyměnitelné.** Tokeny přímo implementují shadcn theme kontrakt
+  (`--background`, `--primary`, `--muted-foreground`, `--radius`, …) a
+  varianty tříd kopírují shadcn slovník. Migrace na Tailwind + shadcn/ui
+  je pak záměna stylesheetu + mechanický rename tříd na komponenty
+  (`btn btn--outline btn--sm` → `<Button variant="outline" size="sm">`);
+  `:root`/dark blok z `kostra.css` lze vložit do shadcn projektu jako
+  hotové théma. Detailní tahák: [MAPPING.md](./MAPPING.md).
 - **Bez závislostí.** Každý projekt má vlastní zkopírovaný snapshot
   `styles.css`. Žádný npm balík, žádný semver.
 - **Showcase je dokumentace.** `/html` a `/preact` stránky jsou zdroj

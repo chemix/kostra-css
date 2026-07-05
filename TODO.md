@@ -237,12 +237,12 @@ Zdroj pravdy je `src/client/styles.css`; `bun run build:css` z něj generuje
 
 3. [x] **`@layer kostra`** kolem komponentní části (tokenové `:root`/dark bloky nechat venku).
 
-4. [ ] **Build + verifikace:** `bun run build:css`, `bun test`, `bun run dev` a vizuální
+4. [x] **Build + verifikace:** `bun run build:css`, `bun test`, `bun run dev` a vizuální
    kontrola `/`, `/html`, `/preact` (light i dark). Grep kontrola, že staré názvy
    zmizely: `grep -nE 'var\(--(bg|text|panel|line|accent-soft|accent-strong|danger|on-accent)\b' public/kostra.css` → prázdné
    (pozor: `var(--accent)` a `var(--muted)` teď existují legitimně s novým významem).
 
-5. [ ] **Dokumentace:** README „Filozofie" a hlavička CSS teď budou konečně pravdivé —
+5. [x] **Dokumentace:** README „Filozofie" a hlavička CSS teď budou konečně pravdivé —
    přeformulovat na „tokeny = shadcn theme kontrakt, `:root` blok lze vložit do
    shadcn projektu jako théma". Do `SKILL.md` přidat sekci **„Exit strategy →
    shadcn"** s mapovací tabulkou tříd (btn→Button, badge→Badge, menu→DropdownMenu,
