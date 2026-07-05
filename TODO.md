@@ -235,7 +235,7 @@ Zdroj pravdy je `src/client/styles.css`; `bun run build:css` z něj generuje
    `badge--destructive` (i v showcase stránkách `src/client/pages/html/index.html`,
    `src/client/pages/preact/main.tsx` a `.claude/skills/kostra-css/examples/`).
 
-3. [ ] **`@layer kostra`** kolem komponentní části (tokenové `:root`/dark bloky nechat venku).
+3. [x] **`@layer kostra`** kolem komponentní části (tokenové `:root`/dark bloky nechat venku).
 
 4. [ ] **Build + verifikace:** `bun run build:css`, `bun test`, `bun run dev` a vizuální
    kontrola `/`, `/html`, `/preact` (light i dark). Grep kontrola, že staré názvy
