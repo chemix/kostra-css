@@ -506,18 +506,31 @@ code {
   white-space: nowrap;
 }
 
-.badge--accent {
-  background: var(--accent);
+.badge--default {
+  background: var(--primary);
   border-color: transparent;
-  color: var(--accent-foreground);
+  color: var(--primary-foreground);
 }
 
-.badge--danger {
-  background: rgba(180, 35, 24, 0.12);
-  border-color: transparent;
-  color: var(--destructive);
+.badge--secondary {
+  background: var(--muted);
+  border-color: var(--border-soft);
+  color: var(--foreground);
 }
 
+.badge--outline {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.badge--destructive {
+  background: var(--destructive);
+  border-color: transparent;
+  color: var(--destructive-foreground);
+}
+
+/* kostra extension (shadcn Badge nemá success variantu) */
 .badge--success {
   background: rgba(22, 128, 60, 0.12);
   border-color: transparent;

@@ -231,7 +231,7 @@ Zdroj pravdy je `src/client/styles.css`; `bun run build:css` z něj generuje
    `--on-danger` prošel na `--destructive-foreground` (sed výše ho přejmenuje
    ve dvou krocích — ověřit grepem).
 
-2. [ ] **Varianty:** `badge--accent` → `badge--default`, `badge--danger` →
+2. [x] **Varianty:** `badge--accent` → `badge--default`, `badge--danger` →
    `badge--destructive` (i v showcase stránkách `src/client/pages/html/index.html`,
    `src/client/pages/preact/main.tsx` a `.claude/skills/kostra-css/examples/`).
 
