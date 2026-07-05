@@ -15,7 +15,7 @@ describe("kostra project", () => {
 
   test("design-system stylesheet exists and exposes the core tokens", async () => {
     const css = await Bun.file("src/client/styles.css").text();
-    for (const token of ["--bg", "--text", "--accent", "--radius-sm", "--shadow-md"]) {
+    for (const token of ["--background", "--foreground", "--primary", "--radius-sm", "--shadow-md"]) {
       expect(css).toContain(token);
     }
   });

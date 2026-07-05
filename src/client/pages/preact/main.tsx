@@ -39,17 +39,16 @@ function Block({ label, children }: { label: string; children: ComponentChildren
 
 type ColorToken = { name: string; value: string; note: string };
 const colorTokens: ColorToken[] = [
-  { name: "--bg", value: "#f4f4f2", note: "App background" },
-  { name: "--panel", value: "#fbfbfa", note: "Panels, cards" },
-  { name: "--panel-2", value: "#f0f0ed", note: "Inset / menu" },
-  { name: "--panel-soft", value: "#ffffff", note: "Hover surface" },
-  { name: "--line", value: "#c8c8c2", note: "Default border" },
-  { name: "--line-soft", value: "#deded9", note: "Subtle border" },
-  { name: "--text", value: "#171a1f", note: "Primary text" },
-  { name: "--muted", value: "#626760", note: "Secondary text" },
-  { name: "--accent", value: "#2458a6", note: "Links, focus" },
-  { name: "--accent-soft", value: "#e7eefb", note: "Accent fill" },
-  { name: "--danger", value: "#b42318", note: "Errors" },
+  { name: "--background", value: "#f4f4f2", note: "App background" },
+  { name: "--card", value: "#fbfbfa", note: "Cards, panels" },
+  { name: "--muted", value: "#f0f0ed", note: "Muted bg, inset" },
+  { name: "--border", value: "#c8c8c2", note: "Default border" },
+  { name: "--border-soft", value: "#deded9", note: "Subtle border" },
+  { name: "--foreground", value: "#171a1f", note: "Primary text" },
+  { name: "--muted-foreground", value: "#626760", note: "Secondary text" },
+  { name: "--primary", value: "#2458a6", note: "Primary action, links" },
+  { name: "--accent", value: "#e7eefb", note: "Subtle fill, hover" },
+  { name: "--destructive", value: "#b42318", note: "Errors" },
   { name: "--success", value: "#16803c", note: "Connected" },
   { name: "--warning", value: "#a15c00", note: "Connecting / warn" },
 ];
@@ -58,7 +57,7 @@ type ScaleToken = { name: string; value: string; note: string };
 const radiusTokens: ScaleToken[] = [
   { name: "--radius-xs", value: "4px", note: "kbd, code, drobné chipy" },
   { name: "--radius-sm", value: "6px", note: "tlačítka, inputy" },
-  { name: "--radius-md", value: "8px", note: "panely, dropdowny" },
+  { name: "--radius", value: "8px", note: "panely, dropdowny" },
   { name: "--radius-lg", value: "14px", note: "velký floating panel" },
   { name: "--radius-pill", value: "999px", note: "pill, tag, dot" },
 ];
@@ -202,7 +201,7 @@ function Showcase() {
                 class="ds-scale__chip ds-scale__chip--neutral"
                 style={{
                   boxShadow: `var(${token.name})`,
-                  borderRadius: "var(--radius-md)",
+                  borderRadius: "var(--radius)",
                 }}
               />
               <div>
@@ -454,7 +453,7 @@ function Showcase() {
         <div class="ds-stage">
           <div class="card" style={{ maxWidth: "28rem" }}>
             <h3 style={{ margin: 0 }}>Připojit terminál</h3>
-            <p style={{ margin: 0, color: "var(--muted)" }}>
+            <p style={{ margin: 0, color: "var(--muted-foreground)" }}>
               Token najdeš v <code>.env</code> souboru serveru.
             </p>
             <input class="input input--lg" type="password" placeholder="TOKEN" />
