@@ -251,7 +251,7 @@ Zdroj pravdy je `src/client/styles.css`; `bun run build:css` z něj generuje
    třídy se vyměňují oportunisticky. Vytvořit `MAPPING.md` (tokeny i třídy) jako
    samostatný migrační tahák.
 
-6. [ ] **AGENTS.md:** doplnit pravidla — varianty podle shadcn, žádné Tailwind-kolizní
+6. [x] **AGENTS.md:** doplnit pravidla — varianty podle shadcn, žádné Tailwind-kolizní
    utility, JS-vyžadující komponenty do kostry nepatří (dialog/tabs/tooltip =
    území Base UI/shadcn; drží to kostru minimální a migrační hranici čistou).
 

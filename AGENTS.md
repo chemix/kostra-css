@@ -34,6 +34,9 @@ to render those pages locally during development.
   skill folder (`SKILL.md` + `kostra.css` + `examples/`) is the
   drop-in plugin form — copy it into another project's
   `.claude/skills/` and Claude there knows how to use kostra.
+- `MAPPING.md` — migration cheat-sheet (kostra tokens/classes →
+  Tailwind + shadcn/ui equivalents). Update it whenever you add or
+  rename a token or component class.
 - `src/client/showcase.css` — **not** part of the design system. It is
   the page chrome used by `/html` and `/preact` (`.ds-*` classes for
   the swatches, table-of-contents, section layout). Do not put
@@ -63,13 +66,38 @@ change a token/class in `styles.css`, update both showcases.
 
 - The class name is the entire API. No `cva`, no `clsx`, no component
   wrappers. Examples live in the showcases.
-- Token names follow shadcn/Tailwind convention (`--bg`, `--accent`,
-  `--radius-md`, `--shadow-lg`, …) so the stylesheet is swappable for a
-  full UI library without rewriting markup.
+- Tokens directly implement the **shadcn theme contract**
+  (`--background`, `--foreground`, `--primary`, `--muted-foreground`,
+  `--ring`, `--radius`, …) — the `:root`/dark block is a drop-in shadcn
+  theme. Tokens beyond the contract (`--success`, `--warning`,
+  `--border-soft`, …) are kostra extensions and are separated by an
+  explicit `/* kostra extensions */` comment in the CSS. The full
+  token/class mapping lives in `MAPPING.md`.
+- Layer structure: token `:root`/dark blocks are **unlayered** (both
+  kostra and a coexisting Tailwind see them); all component rules live
+  in `@layer kostra`, so a consumer's unlayered utilities (e.g.
+  Tailwind) deterministically override kostra without specificity wars.
 - Interactive primitives use native HTML wherever possible — e.g. the
   dropdown is `<details>/<summary>` with no JS.
-- `color-scheme: light dark` is set on `:root`; tokens hold light values
-  today, dark overrides go in the same file when added.
+- `color-scheme: light dark` is set on `:root`; light values and dark
+  overrides (`prefers-color-scheme: dark`) live in the same file.
+
+#### Component and naming rules
+
+- **Variants follow shadcn:** every new kostra component takes its name
+  and variant names from the corresponding shadcn component
+  (`ui.shadcn.com/docs/components`) — e.g. `.btn--outline`,
+  `.badge--destructive`. When no shadcn counterpart exists (dot/status,
+  `badge--success`), it is a kostra extension and must be marked as
+  such in the CSS.
+- **No Tailwind-colliding utilities:** never introduce utility classes
+  that collide with Tailwind names (`.flex`, `.text-sm`, `.gap-2`, …).
+  Kostra coexists with Tailwind via `@layer`; colliding class names
+  would break that coexistence.
+- **No JS-requiring components:** dialog, tabs, tooltip and similar do
+  not belong in kostra — that is Base UI/shadcn territory. This keeps
+  kostra minimal and the migration boundary clean. Interactivity only
+  through native HTML (the `<details>/<summary>` pattern).
 
 ### Preact specifics
 
@@ -85,8 +113,8 @@ change a token/class in `styles.css`, update both showcases.
 `tests/skeleton.test.ts` enforces:
 
 - `dependencies` is exactly `["preact"]` — do not add runtime deps.
-- `styles.css` contains the core tokens (`--bg`, `--text`, `--accent`,
-  `--radius-sm`, `--shadow-md`).
+- `styles.css` contains the core tokens (`--background`, `--foreground`,
+  `--primary`, `--radius-sm`, `--shadow-md`).
 - `server.ts` keeps the three showcase routes wired.
 - `public/kostra.css` and `.claude/skills/kostra-css/kostra.css` match
   `src/client/styles.css` byte-for-byte. Drift → run `bun run build:css`.
