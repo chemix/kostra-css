@@ -52,6 +52,9 @@ bun run dev
 Server běží na `http://127.0.0.1:3032`. Otevři `/`, `/html`, `/preact`
 podle toho, co chceš ladit.
 
+Pozor: dev server ukazuje změny hned, ale na produkci se projeví až po
+`bun run build` (viz [Produkce](#produkce)).
+
 Pro smoke test:
 
 ```bash
