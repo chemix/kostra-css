@@ -9,18 +9,28 @@ bun install          # install (single runtime dep: preact)
 bun run dev          # Bun.serve with --watch, http://127.0.0.1:3032
 bun start            # same server without watch
 bun run build:css    # sync src/client/styles.css → public/ + skill
+bun run build        # build:css + static production build into dist/
 bun test             # run tests/skeleton.test.ts
 bun test tests/skeleton.test.ts -t "stylesheet"   # single test by name
 ```
 
 Host/port override via `KOSTRA_HOST` / `KOSTRA_PORT` (see `.env.example`).
-There is no build step — the server imports HTML/TSX directly via Bun's native HTML loader.
+The dev server has no build step — it imports HTML/TSX directly via Bun's
+native HTML loader.
 
 ## Architecture
 
 Kostra is a **single-file CSS design system** (`src/client/styles.css`) plus
 two showcase pages that double as documentation. The Bun server exists only
 to render those pages locally during development.
+
+**Production is static.** https://kostra.lithium.klab.cz is served by nginx
+directly from `dist/` (`/etc/nginx/sites-available/kostra.conf`); there is no
+runtime process. `scripts/build.ts` pre-bundles the pages (including the
+Preact TSX) with `Bun.build()` and keeps the same URL structure (`/`, `/html`,
+`/preact`, plus `/kostra.css` as downloadable distributable). After changing
+any showcase content or CSS, run `bun run build` to refresh `dist/`
+(gitignored).
 
 ### What ships vs. what doesn't
 

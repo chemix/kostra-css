@@ -19,8 +19,10 @@ zároveň aktualizuje kopii uvnitř Claude Code skillu
 ├── .env.example
 ├── public/
 │   └── kostra.css        # finální distribuovaný CSS (build artefakt)
+├── scripts/
+│   └── build.ts          # statický produkční build do dist/
 ├── src/
-│   ├── server.ts         # Bun.serve, 3 routy + /healthz
+│   ├── server.ts         # dev server (Bun.serve, 3 routy + /healthz)
 │   └── client/
 │       ├── index.html    # /  — intro / dokumentace
 │       ├── styles.css    # zdrojový design system (edituj zde)
@@ -56,6 +58,17 @@ Pro smoke test:
 curl -sS http://127.0.0.1:3032/healthz
 bun test
 ```
+
+## Produkce
+
+https://kostra.lithium.klab.cz servíruje nginx staticky z `dist/`
+(gitignored) — žádná běžící služba. Po změně obsahu nebo CSS spusť:
+
+```bash
+bun run build   # build:css + Bun.build do dist/ (/, /html, /preact, /kostra.css)
+```
+
+Bun server (`bun run dev`) slouží jen pro lokální vývoj s hot-reloadem.
 
 ## Použití v novém projektu
 
