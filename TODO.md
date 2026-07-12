@@ -1,8 +1,12 @@
-# IDEA_NEXT: Drobné follow-upy po sladění se shadcn kontraktem
+# TODO: Drobné follow-upy po sladění se shadcn kontraktem
 
 *Stav k 2026-07-05. Nálezy QA z realizace epicu „Sladit kostru se shadcn theme
 kontraktem" (commity `2cd82d0`…`a9be7df`), které byly mimo rozsah tehdejších celků.
 Žádný není blokující; každý je samostatně commitovatelný.*
+
+*Doplněno 2026-07-12: úkoly 1–4 hotové (kostra `2beb910`…`a46b306`, warpwrap
+`530a59b`). Úkoly 5–6 jsou nové nálezy z jejich realizace — hlavně z ostrého
+běhu sed skriptu při renamu warpwrapu.*
 
 ## Obsah
 
@@ -10,6 +14,8 @@ kontraktem" (commity `2cd82d0`…`a9be7df`), které byly mimo rozsah tehdejšíc
 2. [x] [Doplnit `--secondary` / `--secondary-foreground`](#2-doplnit---secondary----secondary-foreground)
 3. [x] [Označit Status dot jako kostra extension v CSS](#3-označit-status-dot-jako-kostra-extension-v-css)
 4. [x] [Provést rename tokenů ve warpwrapu](#4-provést-rename-tokenů-ve-warpwrapu)
+5. [ ] [Opravit sed skript a poznámky v MAPPING.md podle ostrého běhu](#5-opravit-sed-skript-a-poznámky-v-mappingmd-podle-ostrého-běhu)
+6. [ ] [Uklidit zbytky po renamu ve warpwrapu](#6-uklidit-zbytky-po-renamu-ve-warpwrapu)
 
 ---
 
@@ -85,3 +91,57 @@ kostry, nebo označit za lokální odchylku).
 **Hotovo, když:** warpwrap nepoužívá žádný starý název tokenu (grep dle
 MAPPING.md), vizuální kontrola light+dark beze změn a drift je rozhodnutý
 (port, nebo zdokumentovaná odchylka).
+
+## 5. Opravit sed skript a poznámky v MAPPING.md podle ostrého běhu
+
+**Kde:** `MAPPING.md`, sekce „Historické mapování" (sed skript + poznámky u
+tabulky starý→nový).
+
+**Co:** Ostrý běh při renamu warpwrapu (commit `530a59b` tamtéž) odhalil tři
+vady dokumentace:
+
+a) Tvrzení, že skript přejmenuje `--on-danger` „ve dvou krocích", je mylné —
+   pattern `s/--danger/--destructive/` na `--on-danger` nematchne (před
+   „danger" je jen jedna pomlčka). Developer to musel řešit ručně.
+b) Skript nepokrývá `--ring-accent`, `--ring-danger` ani `--radius-md`,
+   ačkoli v tabulce jsou. Ring pár navíc mění sémantiku (hotový box-shadow →
+   jen barva), takže nejde o prostý rename — na místech použití je potřeba
+   ruční kompozice `box-shadow: 0 0 0 3px var(--ring)`.
+c) Chybí varování, že sed zasáhne i ne-CSS stringy. Reálný případ: CLI flag
+   `--dangerously-skip-permissions` v TSX string literálu skončil jako
+   neexistující `--destructiveously-skip-permissions` — chytila to až QA.
+
+**Akce:** Doplnit do skriptu `-e 's/--on-danger/--destructive-foreground/g'`
+**před** řádek s `--danger` (a smazat mylnou poznámku o dvou krocích);
+u `--ring-*`/`--radius-md` buď doplnit sed řádky, nebo je explicitně označit
+za ruční kroky s postupem; přidat varování „skript pouštěj jen na CSS, u
+TSX/TS/HTML projdi zásahy ručně" + doporučený post-check (grep na zkomolená
+slova — nové názvy následované dalším písmenem, např. `destructiveously`).
+
+**Hotovo, když:** skript aplikovaný na fixture se všemi starými názvy z
+tabulky přejmenuje vše včetně `--on-danger`; žádné tvrzení v MAPPING.md
+neodporuje skutečnému chování skriptu; varování před ne-CSS stringy a
+post-check jsou v sekci uvedené.
+
+## 6. Uklidit zbytky po renamu ve warpwrapu
+
+**Kde:** `/var/www/warpwrap` — **mimo tento repozitář**, samostatná session
+(nebo subagent) tamtéž.
+
+**Co:** Nálezy z realizace úkolu 4, vědomě ponechané mimo rozsah renamu:
+
+a) Kořenový `agent.html` (mimo `src/`) má vlastní izolovanou mini-paletu se
+   staro-stylovými názvy tokenů, ale jinými hodnotami — bez vazby na
+   `styles.css`. Rozhodnout: převést na nové názvy/kostří tokeny, nebo u
+   palety zdokumentovat, že je záměrně izolovaná.
+b) `--primary-border-softer` je definovaný, ale nikde nepoužitý (nepoužitý
+   byl už před renamem). Smazat, nebo najít použití.
+c) Tailwind scanner generuje mrtvou utility `text-(--danger)` z prózy ve
+   warpwrap `TODO.md` — bez efektu, ale šum v generovaném CSS. Zvážit
+   vyloučení markdownů ze scanneru (`@source` konfigurace), nebo přeformulovat
+   text.
+
+**Hotovo, když:** všechna tři místa mají rozhodnutí provedené a zapsané
+(úprava, nebo komentář se zdůvodněním); `bun test` warpwrapu zelený a
+rozpracované WIP soubory (`src/auth.ts`, `src/client/App.tsx`,
+`tests/auth.test.ts`) zůstaly nedotčené.
