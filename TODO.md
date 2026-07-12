@@ -9,7 +9,7 @@ kontraktem" (commity `2cd82d0`…`a9be7df`), které byly mimo rozsah tehdejšíc
 1. [x] [Zpřesnit formulaci migrace na intro stránce](#1-zpřesnit-formulaci-migrace-na-intro-stránce)
 2. [x] [Doplnit `--secondary` / `--secondary-foreground`](#2-doplnit---secondary----secondary-foreground)
 3. [x] [Označit Status dot jako kostra extension v CSS](#3-označit-status-dot-jako-kostra-extension-v-css)
-4. [ ] [Provést rename tokenů ve warpwrapu](#4-provést-rename-tokenů-ve-warpwrapu)
+4. [x] [Provést rename tokenů ve warpwrapu](#4-provést-rename-tokenů-ve-warpwrapu)
 
 ---
 
