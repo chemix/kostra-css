@@ -26,6 +26,7 @@
           <li><a href="#form-controls">Form controls</a></li>
           <li><a href="#status">Status</a></li>
           <li><a href="#menu">Menu</a></li>
+          <li><a href="#dialog">Dialog</a></li>
           <li><a href="#badges">Badges</a></li>
           <li><a href="#card">Card</a></li>
         </ul>
@@ -500,6 +501,37 @@
               </div>
             </details>
           </div>
+        </div>
+      </section>
+
+      <!-- Dialog -->
+      <section class="ds-section" id="dialog">
+        <h2>Dialog</h2>
+        <p class="ds-section__hint">
+          Nativní <code>&lt;dialog&gt;</code> — otevření přes
+          <code>showModal()</code>, zavření přes
+          <code>&lt;form method="dialog"&gt;</code>. Kostra dodává jen CSS;
+          otevírací tlačítko níže má jediný řádek inline skriptu.
+        </p>
+        <div class="ds-stage">
+          <button
+            class="btn btn--outline"
+            type="button"
+            onclick="document.getElementById('demo-dialog').showModal()"
+          >
+            Otevřít dialog
+          </button>
+          <dialog class="dialog" id="demo-dialog">
+            <h3 style="margin: 0">Restartovat server?</h3>
+            <p style="margin: 0; color: var(--muted-foreground)">
+              Aktivní session budou odpojeny. Server naběhne zpátky během
+              pár sekund.
+            </p>
+            <form method="dialog" class="dialog__footer">
+              <button class="btn btn--outline" value="cancel">Zrušit</button>
+              <button class="btn btn--default" value="restart">Restartovat</button>
+            </form>
+          </dialog>
         </div>
       </section>
 

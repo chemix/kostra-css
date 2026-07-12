@@ -121,6 +121,7 @@ const toc: Array<[string, string]> = [
   ["form-controls", "Form controls"],
   ["status", "Status"],
   ["menu", "Menu"],
+  ["dialog", "Dialog"],
   ["badges", "Badges"],
   ["card", "Card"],
 ];
@@ -489,6 +490,43 @@ function Showcase() {
               </div>
             </details>
           </div>
+        </div>
+      </Section>
+
+      <Section
+        id="dialog"
+        title="Dialog"
+        hint={
+          <>
+            Nativní <code>&lt;dialog&gt;</code> — otevření přes{" "}
+            <code>showModal()</code>, zavření přes{" "}
+            <code>&lt;form method="dialog"&gt;</code>. Kostra dodává jen CSS;
+            otevírací tlačítko má jednořádkový handler.
+          </>
+        }
+      >
+        <div class="ds-stage">
+          <button
+            class="btn btn--outline"
+            type="button"
+            onClick={() =>
+              (document.getElementById("demo-dialog") as HTMLDialogElement)
+                .showModal()
+            }
+          >
+            Otevřít dialog
+          </button>
+          <dialog class="dialog" id="demo-dialog">
+            <h3 style={{ margin: 0 }}>Restartovat server?</h3>
+            <p style={{ margin: 0, color: "var(--muted-foreground)" }}>
+              Aktivní session budou odpojeny. Server naběhne zpátky během
+              pár sekund.
+            </p>
+            <form method="dialog" class="dialog__footer">
+              <button class="btn btn--outline" value="cancel">Zrušit</button>
+              <button class="btn btn--default" value="restart">Restartovat</button>
+            </form>
+          </dialog>
         </div>
       </Section>
 

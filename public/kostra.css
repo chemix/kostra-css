@@ -55,6 +55,11 @@
   /* Barva focus ringu destruktivních akcí (protějšek --ring). */
   --ring-destructive: rgba(180, 35, 24, 0.2);
 
+  /* Podklad ::backdrop pod modálním dialogem — ztmavení stránky.
+   * Světlé schéma tmavne přes --foreground, tmavé přes --background;
+   * jediný color-mix výraz obě schémata nepokryje, proto token. */
+  --overlay: color-mix(in oklab, var(--foreground) 45%, transparent);
+
   /* Chevron selectu — data-URI neumí currentColor, proto token
    * s barvou --muted-foreground, přebarvený v dark bloku. */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23626760' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -100,6 +105,7 @@
     --border-strong: #3f4651;
     --surface-translucent: rgba(255, 255, 255, 0.04);
     --ring-destructive: rgba(239, 83, 80, 0.25);
+    --overlay: color-mix(in oklab, var(--background) 80%, transparent);
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
     --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -541,6 +547,56 @@
   .menu__popup .btn:disabled {
     background: transparent;
     color: var(--muted-foreground);
+  }
+
+  /* === Dialog (.dialog) ============================================= */
+  /* Nativní <dialog> — druhá levitující plocha vedle .menu__popup.
+   * Otevírání/zavírání je čistě nativní: dialog.showModal() a
+   * <form method="dialog">; kostra žádný JS nedodává. */
+  .dialog {
+    background: var(--popover);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    color: var(--popover-foreground);
+    max-width: 32rem;
+    padding: 1.25rem 1.4rem;
+    transition: opacity 150ms ease, translate 150ms ease;
+    width: calc(100% - 2rem);
+  }
+
+  /* Vertikální rytmus a reset nadpisů shodné s .card. */
+  .dialog > * + * {
+    margin-top: 0.6rem;
+  }
+  .dialog > h1,
+  .dialog > h2,
+  .dialog > h3 {
+    margin-top: 0;
+  }
+
+  /* Ztmavení stránky pod modálem. */
+  .dialog::backdrop {
+    background: var(--overlay);
+  }
+
+  /* Jemná open animace: @starting-style dodá stav prvního renderu po
+   * showModal(). Záměrně jen otevření — zavírací animace by chtěla
+   * transition na display/overlay s allow-discrete (křehké napříč
+   * prohlížeči) a close má být okamžitý. */
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      translate: 0 0.4rem;
+    }
+  }
+
+  /* Řádek akcí zarovnaný doprava; mapuje se na shadcn DialogFooter. */
+  .dialog__footer {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
   }
 
   /* === Status dot =================================================== */

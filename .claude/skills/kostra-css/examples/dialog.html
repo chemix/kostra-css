@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra — dialog</title>
+    <link rel="stylesheet" href="../kostra.css" />
+    <style>
+      body { padding: 2rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Dialog</h1>
+    <p>
+      Postaveno nad nativním <code>&lt;dialog&gt;</code> — otevření přes
+      <code>showModal()</code>, zavření přes
+      <code>&lt;form method="dialog"&gt;</code>. Kostra dodává jen CSS;
+      jediný JS je jednořádkové otevření na tlačítku.
+    </p>
+
+    <button
+      class="btn btn--outline"
+      type="button"
+      onclick="document.getElementById('demo-dialog').showModal()"
+    >
+      Otevřít dialog
+    </button>
+
+    <dialog class="dialog" id="demo-dialog">
+      <h3 style="margin: 0">Restartovat server?</h3>
+      <p style="margin: 0; color: var(--muted-foreground)">
+        Aktivní session budou odpojeny. Server naběhne zpátky během
+        pár sekund.
+      </p>
+      <form method="dialog" class="dialog__footer">
+        <button class="btn btn--outline" value="cancel">Zrušit</button>
+        <button class="btn btn--default" value="restart">Restartovat</button>
+      </form>
+    </dialog>
+  </body>
+</html>

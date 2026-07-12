@@ -5,7 +5,7 @@ description: Minimalistický CSS design system nad nativními HTML prvky. Use wh
 
 # kostra-css
 
-Kostra is a one-file CSS design system. Drop `kostra.css` into a project, write classes in the markup, and you have shadcn-shaped buttons, inputs, selects, textareas, dropdowns, status indicators and badges without a build step, framework, or runtime dependency.
+Kostra is a one-file CSS design system. Drop `kostra.css` into a project, write classes in the markup, and you have shadcn-shaped buttons, inputs, selects, textareas, dropdowns, dialogs, status indicators and badges without a build step, framework, or runtime dependency.
 
 This skill is the **portable** form of kostra — when installed in another project, it brings the canonical `kostra.css` alongside this documentation. The contract is the same as in the source repo at `/var/www/kostra`: the class name is the entire API.
 
@@ -118,6 +118,28 @@ The card adds vertical rhythm between its direct children automatically; do not 
 
 No JS. `<details>` handles open/close. `.btn` inside `.menu__popup` is auto-restyled to look like a menu item.
 
+### `.dialog` — modal over native `<dialog>`
+
+Kostra ships only the CSS — open with the native `dialog.showModal()` (one line of script on the trigger), close with `<form method="dialog">`. The `::backdrop` dims the page via the `--overlay` token; `.dialog__footer` right-aligns the action row (maps to shadcn `DialogFooter`). Direct children get the same vertical rhythm as `.card`.
+
+```html
+<button class="btn btn--outline"
+        onclick="document.getElementById('confirm').showModal()">
+  Otevřít dialog
+</button>
+
+<dialog class="dialog" id="confirm">
+  <h3 style="margin: 0">Restartovat server?</h3>
+  <p style="margin: 0; color: var(--muted-foreground)">Aktivní session budou odpojeny.</p>
+  <form method="dialog" class="dialog__footer">
+    <button class="btn btn--outline" value="cancel">Zrušit</button>
+    <button class="btn btn--default" value="restart">Restartovat</button>
+  </form>
+</dialog>
+```
+
+Do not add a close-on-backdrop-click script or a focus trap — `showModal()` handles focus and <kbd>Esc</kbd> natively.
+
 ### `.status` + `.dot` — connection indicator
 
 ```html
@@ -167,6 +189,7 @@ Kostra extensions beyond the contract (a migrating project brings these itself):
 | Borders   | `--border-soft`, `--border-strong` |
 | Surfaces  | `--surface-translucent` |
 | Focus     | `--ring-destructive` |
+| Overlay   | `--overlay` (dialog `::backdrop` scrim) |
 | Icons     | `--select-chevron` (SVG data-URI, recolored in the dark block) |
 | Radii     | `--radius-pill` |
 | Type      | `--font-sans`, `--font-mono` |
@@ -185,6 +208,7 @@ Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every token
 - `input.html` — sizes, disabled, full-width field in a card, select, textarea.
 - `card.html` — connect-terminal pattern.
 - `menu.html` — dropdown anchored bottom-right.
+- `dialog.html` — modal confirm over native `<dialog>` + `showModal()`.
 - `status.html` — connecting / connected / error states.
 
 When the user asks for a styled component, look here before improvising.
@@ -199,7 +223,7 @@ When the user asks for a styled component, look here before improvising.
   ```css
   :root { --primary: oklch(0.6 0.2 250); }
   ```
-- **Don't** introduce JS for primitives kostra already covers natively (dropdown via `<details>`, disabled via `disabled` attribute).
+- **Don't** introduce JS for primitives kostra already covers natively (dropdown via `<details>`, modal via `<dialog>` + `showModal()`, disabled via `disabled` attribute).
 
 ## Exit strategy → shadcn
 
@@ -215,6 +239,7 @@ Kostra is built to be outgrown. Tokens implement the shadcn theme contract and c
 | `.textarea` | `Textarea` |
 | `.card` | `Card` |
 | `.menu` / `.menu__popup` | `DropdownMenu` |
+| `.dialog` / `.dialog__footer` | `Dialog` (`DialogContent` / `DialogFooter`) |
 | `.kbd` | `Kbd` |
 | `.dot` / `.status` | no shadcn counterpart — kostra extension, keep or replace ad hoc |
 

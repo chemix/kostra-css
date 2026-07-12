@@ -10,7 +10,7 @@ commitovatelný.*
 
 1. [x] [Select (`.select`)](#1-select-select)
 2. [x] [Textarea (`.textarea`)](#2-textarea-textarea)
-3. [ ] [Dialog (`.dialog` nad nativním `<dialog>`)](#3-dialog-dialog-nad-nativním-dialog)
+3. [x] [Dialog (`.dialog` nad nativním `<dialog>`)](#3-dialog-dialog-nad-nativním-dialog)
 4. [ ] [Datová tabulka (`.table`)](#4-datová-tabulka-table)
 5. [ ] [Datagrid (`.table--grid`)](#5-datagrid-table--grid)
 6. [ ] [Koncept karty (`.card__*` anatomie)](#6-koncept-karty-card__-anatomie)

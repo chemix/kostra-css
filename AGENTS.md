@@ -104,10 +104,13 @@ change a token/class in `styles.css`, update both showcases.
   that collide with Tailwind names (`.flex`, `.text-sm`, `.gap-2`, …).
   Kostra coexists with Tailwind via `@layer`; colliding class names
   would break that coexistence.
-- **No JS-requiring components:** dialog, tabs, tooltip and similar do
-  not belong in kostra — that is Base UI/shadcn territory. This keeps
-  kostra minimal and the migration boundary clean. Interactivity only
-  through native HTML (the `<details>/<summary>` pattern).
+- **No components requiring their own JS:** anything that needs
+  kostra-shipped JS (tabs, tooltip and similar) does not belong in
+  kostra — that is Base UI/shadcn territory. This keeps kostra minimal
+  and the migration boundary clean. Native interactive HTML is fine:
+  the `<details>/<summary>` dropdown and `<dialog>` + `showModal()`
+  (a line of inline script in the consumer/showcase is OK; `kostra.css`
+  itself ships zero JS).
 
 ### Preact specifics
 

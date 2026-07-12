@@ -39,6 +39,7 @@ Shadcn kontrakt tyhle tokeny nemá; migrující projekt si je donese sám
 | `--border-soft`, `--border-strong` | odstíny borderů; případně nahraď `--border` + opacity utility |
 | `--surface-translucent` | translucentní surface pro ghost/trigger stavy |
 | `--ring-destructive` | ring destruktivních akcí; v shadcn se řeší v komponentě (`focus-visible:ring-destructive/20`) |
+| `--overlay` | podklad `::backdrop` modálního dialogu; shadcn řeší v komponentě (`DialogOverlay`, `bg-black/50`) |
 | `--select-chevron` | SVG data-URI chevronu pro `.select`; shadcn řeší ikonou v komponentě (`ChevronDownIcon`) |
 | `--radius-pill` | ekvivalent `rounded-full` |
 | `--font-sans`, `--font-mono` | mapuj na `--font-sans`/`--font-mono` v `@theme` |
@@ -152,6 +153,7 @@ Pak ručně:
 | `.textarea` | `Textarea` | |
 | `.card` | `Card` | obsahové děti → `CardHeader`/`CardContent`/`CardFooter` |
 | `.menu` + `.menu__popup` | `DropdownMenu` | `<summary>` → `DropdownMenuTrigger`, `.menu__popup` → `DropdownMenuContent`, položky → `DropdownMenuItem` |
+| `.dialog` | `Dialog` | `<dialog class="dialog">` → `DialogContent`, otevírací tlačítko → `DialogTrigger`, titulek/text → `DialogTitle`/`DialogDescription`, `.dialog__footer` → `DialogFooter`; `::backdrop` → `DialogOverlay` |
 | `.kbd` | `Kbd` | |
 | `.dot`, `.status` | — | bez protějšku, kostra extension; ponechat nebo nahradit ad hoc |
 
