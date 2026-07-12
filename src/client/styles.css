@@ -346,6 +346,7 @@
     pointer-events: none;
   }
 
+  /* kostra extensions (shadcn Input má jednu velikost) */
   .input--sm {
     font-size: 0.84rem;
     height: 1.8rem;
@@ -449,6 +450,7 @@
   }
 
   /* === Status dot =================================================== */
+  /* kostra extension (shadcn nemá protějšek) */
   .status {
     align-items: center;
     color: var(--muted-foreground);
