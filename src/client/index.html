@@ -136,9 +136,14 @@
             je celé API.
           </li>
           <li>
-            <strong>Vyměnitelné.</strong> Tokeny pojmenované podle
-            shadcn/Tailwind konvence — migrace na velkou knihovnu je
-            záměna stylesheet, ne přepis šablon.
+            <strong>Vyměnitelné.</strong> Tokeny přímo implementují
+            shadcn theme kontrakt a varianty tříd kopírují shadcn
+            slovník — migrace na Tailwind + shadcn/ui je záměna
+            stylesheetu plus mechanický rename tříd na komponenty
+            (<code>btn btn--outline btn--sm</code> →
+            <code>&lt;Button variant="outline" size="sm"&gt;</code>),
+            struktura šablon zůstává. Detailní tahák:
+            <code>MAPPING.md</code> v repu.
           </li>
           <li>
             <strong>Bez závislostí.</strong> Žádný npm balík, žádné
