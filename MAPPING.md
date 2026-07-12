@@ -72,6 +72,37 @@ Stejný rename jako proběhl v kostře; pozor na dvě sémantické pasti
 | `--ring-danger` | `--ring-destructive` | extension |
 | `--radius-md` | `--radius` | základ škály (8px); `--radius-sm/-xs/-lg` se odvozují `calc()`em |
 
+Rename provede tenhle sed (stejný, jakým prošla kostra). Pozor na pořadí —
+`--accent` a `--muted` se „recyklují“, proto placeholdery:
+
+```bash
+f=src/client/styles.css
+sed -i \
+  -e 's/--accent-soft/--__ACCENT__/g' \
+  -e 's/--accent-strong/--__PRIMARY_HOVER__/g' \
+  -e 's/--accent\b/--primary/g' \
+  -e 's/--__ACCENT__/--accent/g' \
+  -e 's/--on-accent/--primary-foreground/g' \
+  -e 's/--muted\b/--muted-foreground/g' \
+  -e 's/--panel-2/--muted/g' \
+  -e 's/--panel-soft/--card/g' \
+  -e 's/--panel\b/--card/g' \
+  -e 's/--line-soft/--border-soft/g' \
+  -e 's/--line-strong/--border-strong/g' \
+  -e 's/--line\b/--border/g' \
+  -e 's/--bg\b/--background/g' \
+  -e 's/--text\b/--foreground/g' \
+  -e 's/--danger-strong/--__DESTR_HOVER__/g' \
+  -e 's/--danger/--destructive/g' \
+  -e 's/--on-destructive/--destructive-foreground/g' \
+  "$f"
+```
+
+Pak ručně: výskyty `--__PRIMARY_HOVER__`/`--__DESTR_HOVER__` nahradit
+color-mixem (viz výše), sloučit případné duplicitní `--card` definice a
+grepem ověřit, že `--on-danger` prošel na `--destructive-foreground`
+(sed ho přejmenovává ve dvou krocích).
+
 ## 2. Třídy → shadcn komponenty
 
 | kostra třída | shadcn | varianty |

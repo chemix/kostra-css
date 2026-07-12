@@ -1,7 +1,7 @@
 # IDEA_NEXT: Drobné follow-upy po sladění se shadcn kontraktem
 
-*Stav k 2026-07-05. Nálezy QA z realizace TODO.md („Sladit kostru se shadcn theme
-kontraktem", commity `2cd82d0`…`a9be7df`), které byly mimo rozsah tehdejších celků.
+*Stav k 2026-07-05. Nálezy QA z realizace epicu „Sladit kostru se shadcn theme
+kontraktem" (commity `2cd82d0`…`a9be7df`), které byly mimo rozsah tehdejších celků.
 Žádný není blokující; každý je samostatně commitovatelný.*
 
 ## Obsah
@@ -32,8 +32,9 @@ přesněji: záměna stylesheetu **+ mechanický rename tříd na komponenty**
 **Kde:** `src/client/styles.css` (`:root` + dark blok), návazně `MAPPING.md`,
 `SKILL.md`, showcase swatche.
 
-**Co:** Referenční shadcn kontrakt (TODO.md sekce „Referenční shadcn theme
-kontrakt") obsahuje `--secondary`/`--secondary-foreground`, kostra je nemá.
+**Co:** Referenční shadcn theme kontrakt obsahuje
+`--secondary`/`--secondary-foreground`, kostra je nemá — seznam v MAPPING.md
+(„Tokeny shadcn kontraktu — identita") je proto o tenhle pár kratší.
 Tvrzení „`:root` blok = hotové shadcn théma" je tak o chlup silnější než realita —
 migrující projekt si dnes musí secondary pár doplnit sám.
 
@@ -44,9 +45,10 @@ být alias hodnoty `--muted`, `--secondary-foreground` = `--foreground`; kompone
 nezmění). Zvážit, zda tím `badge--secondary` zároveň nesrovnat se shadcn
 (transparent border místo `--border-soft` — viz poznámka QA z celku 2).
 
-**Hotovo, když:** všech 20 tokenů kontraktu z TODO.md existuje v `:root` i dark
-bloku, `bun test` zelený, dokumentace (MAPPING.md „identita s kontraktem",
-SKILL.md tabulka) aktualizovaná a swatche v obou showcase doplněné.
+**Hotovo, když:** všech 20 tokenů shadcn kontraktu (18 ze seznamu v MAPPING.md
++ doplněný secondary pár) existuje v `:root` i dark bloku, `bun test` zelený,
+dokumentace (MAPPING.md „identita s kontraktem", SKILL.md tabulka)
+aktualizovaná a swatche v obou showcase doplněné.
 
 ## 3. Označit Status dot jako kostra extension v CSS
 
@@ -71,11 +73,11 @@ repozitář**, samostatná session ve warpwrapu.
 
 **Co:** Warpwrap masivně používá staré názvy (`--muted` 53×, `--accent` 40×,
 `--line` 30×, `--panel-2` 22×, …) ve staré sémantice. Dokud rename neproběhne,
-je nekompatibilní s novou kostrou; detaily v TODO.md sekci 6.
+je nekompatibilní s novou kostrou.
 
-**Akce:** Spustit tamtéž stejný sed skript s placeholdery (TODO.md krok 1);
-`MAPPING.md` v tomto repu slouží jako tahák včetně historické tabulky
-starý→nový a varování před dvěma sémantickými pastmi (`--accent`, `--muted`).
+**Akce:** Spustit tamtéž sed skript s placeholdery z `MAPPING.md` (sekce
+„Historické mapování"); tamtéž je i tabulka starý→nový a varování před dvěma
+sémantickými pastmi (`--accent`, `--muted`).
 Při té příležitosti rozhodnout známý drift: `.more-menu__popup` vs. kostří
 `.menu__popup` a lokální token `--accent-border-soft` (zpětně portovat do
 kostry, nebo označit za lokální odchylku).
