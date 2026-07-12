@@ -312,6 +312,9 @@ function Showcase() {
               <button class="btn btn--default btn--icon" type="button" aria-label="Přidat">
                 <IconPlus />
               </button>
+              <button class="btn btn--default btn--icon btn--lg" type="button" aria-label="Přidat">
+                <IconPlus />
+              </button>
             </div>
           </Block>
 
@@ -389,7 +392,9 @@ function Showcase() {
         hint={
           <>
             Stavová tečka. <code>connecting</code> navíc pulzuje přes{" "}
-            <code>@keyframes kostra-pulse</code>.
+            <code>@keyframes kostra-pulse</code>. <code>dot--ok</code> a{" "}
+            <code>dot--danger</code> jsou aliasy pro <code>connected</code> a{" "}
+            <code>error</code>.
           </>
         }
       >
