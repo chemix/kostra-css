@@ -14,7 +14,7 @@ běhu sed skriptu při renamu warpwrapu.*
 2. [x] [Doplnit `--secondary` / `--secondary-foreground`](#2-doplnit---secondary----secondary-foreground)
 3. [x] [Označit Status dot jako kostra extension v CSS](#3-označit-status-dot-jako-kostra-extension-v-css)
 4. [x] [Provést rename tokenů ve warpwrapu](#4-provést-rename-tokenů-ve-warpwrapu)
-5. [ ] [Opravit sed skript a poznámky v MAPPING.md podle ostrého běhu](#5-opravit-sed-skript-a-poznámky-v-mappingmd-podle-ostrého-běhu)
+5. [x] [Opravit sed skript a poznámky v MAPPING.md podle ostrého běhu](#5-opravit-sed-skript-a-poznámky-v-mappingmd-podle-ostrého-běhu)
 6. [ ] [Uklidit zbytky po renamu ve warpwrapu](#6-uklidit-zbytky-po-renamu-ve-warpwrapu)
 
 ---

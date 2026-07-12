@@ -51,8 +51,9 @@ Hover odstíny tokeny nemají — komponenty je skládají přes
 ### Historické mapování — stará kostra → dnešní tokeny
 
 Pro konzumenty migrující ze staré kostry (před renamem, např. warpwrap).
-Stejný rename jako proběhl v kostře; pozor na dvě sémantické pasti
-(`--muted` a `--accent` dnes existují s novým významem):
+Stejný rename jako proběhl v kostře; pozor na sémantické pasti — `--muted`
+a `--accent` dnes existují s novým významem a `--ring-*` mění obsah
+(hotový box-shadow → jen barva):
 
 | starý název | nový název | poznámka |
 |---|---|---|
@@ -72,21 +73,26 @@ Stejný rename jako proběhl v kostře; pozor na dvě sémantické pasti
 | `--danger` | `--destructive` | |
 | `--danger-strong` | zrušen | hover přes `color-mix` s `--destructive` |
 | `--on-danger` | `--destructive-foreground` | |
-| `--ring-accent` | `--ring` | barva ringu; ring se skládá v komponentě (`box-shadow: 0 0 0 3px var(--ring)`) |
-| `--ring-danger` | `--ring-destructive` | extension |
+| `--ring-accent` | `--ring` | ⚠️ ruční krok, sed ho nedělá — starý token byl hotový box-shadow, nový je jen barva; ring se skládá v komponentě (`box-shadow: 0 0 0 3px var(--ring)`) |
+| `--ring-danger` | `--ring-destructive` | ⚠️ ruční krok, stejná změna sémantiky (box-shadow → barva); extension |
 | `--radius-md` | `--radius` | základ škály (8px); `--radius-sm/-xs/-lg` se odvozují `calc()`em |
 
-Rename provede tenhle sed (stejný, jakým prošla kostra). Pozor na pořadí —
-`--accent` a `--muted` se „recyklují“, proto placeholdery:
+Rename provede tenhle sed (verze opravená po ostrém běhu na warpwrapu —
+doplněn `--on-danger`, `--radius-md` a `\b` u `--danger`). Na pořadí
+záleží: delší/specifičtější pattern musí stát před kratším, který je v něm
+obsažený (`--accent-*` před `--accent`, `--on-danger` a `--danger-strong`
+před `--danger`; případný budoucí řádek na `--radius` by musel až za
+`--radius-md`). `--accent` a `--muted` se navíc „recyklují“, proto
+placeholdery:
 
 ```bash
 f=src/client/styles.css
 sed -i \
   -e 's/--accent-soft/--__ACCENT__/g' \
   -e 's/--accent-strong/--__PRIMARY_HOVER__/g' \
+  -e 's/--on-accent/--primary-foreground/g' \
   -e 's/--accent\b/--primary/g' \
   -e 's/--__ACCENT__/--accent/g' \
-  -e 's/--on-accent/--primary-foreground/g' \
   -e 's/--muted\b/--muted-foreground/g' \
   -e 's/--panel-2/--muted/g' \
   -e 's/--panel-soft/--card/g' \
@@ -97,15 +103,41 @@ sed -i \
   -e 's/--bg\b/--background/g' \
   -e 's/--text\b/--foreground/g' \
   -e 's/--danger-strong/--__DESTR_HOVER__/g' \
-  -e 's/--danger/--destructive/g' \
-  -e 's/--on-destructive/--destructive-foreground/g' \
+  -e 's/--on-danger/--destructive-foreground/g' \
+  -e 's/--danger\b/--destructive/g' \
+  -e 's/--radius-md\b/--radius/g' \
   "$f"
 ```
 
-Pak ručně: výskyty `--__PRIMARY_HOVER__`/`--__DESTR_HOVER__` nahradit
-color-mixem (viz výše), sloučit případné duplicitní `--card` definice a
-grepem ověřit, že `--on-danger` prošel na `--destructive-foreground`
-(sed ho přejmenovává ve dvou krocích).
+⚠️ **Skript pouštěj jen na CSS soubory.** Sed nezná kontext — v TSX/TS/HTML
+přepíše i obyčejné stringy. Reálný případ z warpwrapu: CLI flag
+`--dangerously-skip-permissions` v TSX literálu skončil jako neexistující
+`--destructiveously-skip-permissions` (dnešní `\b` u `--danger` právě tohle
+blokuje, ale např. doslovné `--text` nebo `--bg` v ne-CSS stringu projde
+pořád). Zásahy mimo CSS projdi ručně přes `git diff`. Post-check na
+zkomoleniny — nový název přilepený rovnou k dalšímu písmenu:
+
+```bash
+grep -rnE -- '--(background|foreground|card|muted|accent|primary|border|destructive|ring|radius)[a-z]' src/
+```
+
+Prázdný výstup = žádný rename nepřetekl do delšího slova (artefakt typu
+`--destructiveously`).
+
+Pak ručně:
+
+- výskyty `--__PRIMARY_HOVER__`/`--__DESTR_HOVER__` nahradit color-mixem
+  (viz výše) a sloučit duplicitní `--card` definice (vznikají z `--panel`
+  i `--panel-soft`);
+- `--ring-accent` a `--ring-danger` skript **záměrně nepřejmenovává**,
+  protože nejde o prostý rename — mění se sémantika. Starý token byl hotový
+  box-shadow (`box-shadow: var(--ring-accent)`), nové `--ring` /
+  `--ring-destructive` jsou jen **barvy**. Postup: v definici tokenu ponech
+  jen barvu ringu a přejmenuj (`--ring-accent` → `--ring`, `--ring-danger`
+  → `--ring-destructive`); na každém místě použití slož ring v komponentě:
+  `box-shadow: 0 0 0 3px var(--ring)` (resp. `var(--ring-destructive)`).
+  Slepý sed by nechal barvu tam, kde se čeká celý box-shadow, a focus ring
+  by tiše zmizel.
 
 ## 2. Třídy → shadcn komponenty
 
