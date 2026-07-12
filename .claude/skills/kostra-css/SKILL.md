@@ -104,6 +104,25 @@ Visual twin of `.input` for `<textarea>`. Vertical resize only; grows with conte
 
 The card adds vertical rhythm between its direct children automatically; do not wrap them in extra `<div>`s.
 
+For structured cards there is an optional shadcn-shaped anatomy: `.card__header` (grid with room for `.card__action` on the right — typically a `.btn--ghost.btn--icon` or a badge), `.card__title`, `.card__description`, and `.card__footer` (actions right-aligned above a top hairline, consistent with `.dialog__footer`). There is **no** `.card__content` — content stays a direct child of the card and the rhythm handles spacing:
+
+```html
+<div class="card">
+  <div class="card__header">
+    <h3 class="card__title">Production database</h3>
+    <p class="card__description">Primary PostgreSQL cluster, eu-central.</p>
+    <button class="btn btn--ghost btn--icon card__action" aria-label="Options">…</button>
+  </div>
+  <p style="margin: 0">Last backup ran 2 hours ago.</p>
+  <div class="card__footer">
+    <button class="btn btn--outline btn--sm">Backups</button>
+    <button class="btn btn--default btn--sm">Open console</button>
+  </div>
+</div>
+```
+
+A bare `.card` without any `.card__*` element renders exactly as before — the anatomy is opt-in.
+
 ### `.table` — data table on native `<table>`
 
 Reading table with shadcn Table semantics: no outer frame, no zebra — bottom hairlines between rows and a subtle row hover only. `<caption>` renders muted below the table. Kostra deliberately ships no scroll behavior: when the table can overflow horizontally, wrap it in your own `overflow-x: auto` container (do not add scrolling to the table itself).
@@ -230,7 +249,7 @@ Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every token
 
 - `button.html` — variants, sizes, icons, button-group, toolbar.
 - `input.html` — sizes, disabled, full-width field in a card, select, textarea.
-- `card.html` — connect-terminal pattern.
+- `card.html` — connect-terminal pattern + structured anatomy (`card__header`/`card__footer`).
 - `menu.html` — dropdown anchored bottom-right.
 - `dialog.html` — modal confirm over native `<dialog>` + `showModal()`.
 - `table.html` — reading table with caption + dense datagrid with sticky header in a scroll container.
@@ -262,7 +281,7 @@ Kostra is built to be outgrown. Tokens implement the shadcn theme contract and c
 | `.input` (+ `--sm/--lg`) | `Input` |
 | `.select` (+ `--sm/--lg` — kostra extension) | `Select` (`SelectTrigger`/`SelectContent`/`SelectItem`) |
 | `.textarea` | `Textarea` |
-| `.card` | `Card` |
+| `.card` (+ `__header/__title/__description/__action/__footer`) | `Card` (`CardHeader`/`CardTitle`/`CardDescription`/`CardAction`/`CardFooter`; `CardContent` = direct child of the card) |
 | `.table` (native `thead`/`tbody`/`tr`/`th`/`td`/`caption`) | `Table` (`TableHeader`/`TableBody`/`TableRow`/`TableHead`/`TableCell`/`TableCaption`) |
 | `.table--grid` | no shadcn counterpart — kostra extension (shadcn DataTable is a TanStack component); keep or replace with your own DataTable |
 | `.menu` / `.menu__popup` | `DropdownMenu` |

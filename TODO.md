@@ -13,7 +13,7 @@ commitovatelný.*
 3. [x] [Dialog (`.dialog` nad nativním `<dialog>`)](#3-dialog-dialog-nad-nativním-dialog)
 4. [x] [Datová tabulka (`.table`)](#4-datová-tabulka-table)
 5. [x] [Datagrid (`.table--grid`)](#5-datagrid-table--grid)
-6. [ ] [Koncept karty (`.card__*` anatomie)](#6-koncept-karty-card__-anatomie)
+6. [x] [Koncept karty (`.card__*` anatomie)](#6-koncept-karty-card__-anatomie)
 
 ---
 

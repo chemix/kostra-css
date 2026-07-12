@@ -151,7 +151,7 @@ Pak ručně:
 | `.input` | `Input` | `input--sm`/`input--lg` → vlastní size prop/třída (shadcn Input má jednu velikost) |
 | `.select` | `Select` | nativní `<select>` → `SelectTrigger`/`SelectContent`/`SelectItem`; `select--sm`/`select--lg` → kostra extension (shadcn Select má jednu velikost) |
 | `.textarea` | `Textarea` | |
-| `.card` | `Card` | obsahové děti → `CardHeader`/`CardContent`/`CardFooter` |
+| `.card` | `Card` | `card__header` → `CardHeader` · `card__title` → `CardTitle` · `card__description` → `CardDescription` · `card__action` → `CardAction` · `card__footer` → `CardFooter`; `CardContent` nemá kostra třídu — jeho roli plní přímý potomek karty (vertikální rytmus), při migraci obsahové děti obal do `CardContent` |
 | `.table` | `Table` | nativní sub-elementy → komponenty: `<thead>` → `TableHeader` · `<tbody>` → `TableBody` · `<tr>` → `TableRow` · `<th>` → `TableHead` · `<td>` → `TableCell` · `<caption>` → `TableCaption` |
 | `.table--grid` | — | bez protějšku, kostra extension (shadcn DataTable je TanStack komponenta, ne styl); ponechat, nebo nahradit vlastní DataTable |
 | `.menu` + `.menu__popup` | `DropdownMenu` | `<summary>` → `DropdownMenuTrigger`, `.menu__popup` → `DropdownMenuContent`, položky → `DropdownMenuItem` |

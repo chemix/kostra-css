@@ -555,16 +555,51 @@
       <section class="ds-section" id="card">
         <h2>Card</h2>
         <p class="ds-section__hint">
-          Kontejner pro skupinu obsahu. Tlačítka, texty, formuláře.
+          Kontejner pro skupinu obsahu. Holá karta spravuje vertikální
+          rytmus přímých potomků sama; anatomie <code>.card__*</code>
+          (shadcn CardHeader/CardTitle/CardDescription/CardAction/CardFooter)
+          je volitelná nadstavba. CardContent ekvivalent neexistuje —
+          obsahem je přímý potomek karty.
         </p>
         <div class="ds-stage">
-          <div class="card" style="max-width: 28rem">
-            <h3 style="margin: 0">Připojit terminál</h3>
-            <p style="margin: 0; color: var(--muted-foreground)">
-              Token najdeš v <code>.env</code> souboru serveru.
-            </p>
-            <input class="input input--lg" type="password" placeholder="TOKEN" />
-            <button class="btn btn--default" type="button">Connect</button>
+          <div class="ds-block">
+            <p class="ds-block__label">Holá karta (rytmus přímých potomků)</p>
+            <div class="card" style="max-width: 28rem">
+              <h3 style="margin: 0">Připojit terminál</h3>
+              <p style="margin: 0; color: var(--muted-foreground)">
+                Token najdeš v <code>.env</code> souboru serveru.
+              </p>
+              <input class="input input--lg" type="password" placeholder="TOKEN" />
+              <button class="btn btn--default" type="button">Connect</button>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Plná anatomie (.card__header … .card__footer)</p>
+            <div class="card" style="max-width: 28rem">
+              <div class="card__header">
+                <h3 class="card__title">Produkční databáze</h3>
+                <p class="card__description">Primární PostgreSQL cluster, eu-central.</p>
+                <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Možnosti">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="5" r="1" />
+                    <circle cx="12" cy="12" r="1" />
+                    <circle cx="12" cy="19" r="1" />
+                  </svg>
+                </button>
+              </div>
+              <p style="margin: 0">
+                Poslední záloha proběhla před 2 hodinami. Replikace na
+                standby uzel běží bez zpoždění.
+              </p>
+              <span class="status">
+                <span class="dot dot--connected" aria-hidden></span> primary online
+              </span>
+              <div class="card__footer">
+                <button class="btn btn--outline btn--sm" type="button">Zálohy</button>
+                <button class="btn btn--default btn--sm" type="button">Otevřít konzoli</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>

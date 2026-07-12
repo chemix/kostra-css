@@ -460,6 +460,11 @@
   }
 
   /* === Card (.card) ================================================= */
+  /* Holý .card s přímými potomky je plnohodnotná karta — o svislé
+   * mezery se stará rytmus níže. Anatomie .card__* (slovník shadcn:
+   * CardHeader/CardTitle/CardDescription/CardAction/CardFooter) je
+   * volitelná nadstavba. CardContent ekvivalent kostra záměrně nemá —
+   * jeho roli plní přímý potomek karty. */
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -470,10 +475,60 @@
   .card > * + * {
     margin-top: 0.6rem;
   }
+  /* Reset nadpisů pro holou kartu. Strukturovaný markup používá
+   * .card__title; selektor zůstává kvůli zpětné kompatibilitě. */
   .card > h1,
   .card > h2,
   .card > h3 {
     margin-top: 0;
+  }
+
+  /* Hlavička: jednosloupcový grid; s .card__action přepne :has() na
+   * 1fr auto a akce sedí vpravo přes obě řádky (title + description),
+   * jako shadcn CardHeader s CardAction. Sloupec i gap vznikají jen
+   * s akcí — bez ní by nulový auto track pořád držel column-gap. */
+  .card__header {
+    display: grid;
+    row-gap: 0.25rem;
+  }
+  .card__header:has(.card__action) {
+    column-gap: 0.75rem;
+    grid-template-columns: 1fr auto;
+  }
+  .card__header > :not(.card__action) {
+    grid-column: 1;
+  }
+  .card__action {
+    align-self: start;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+  }
+
+  .card__title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  .card__description {
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  /* Patka akcí — zarovnání a gap shodné s .dialog__footer. Full-bleed:
+   * záporné okraje vytáhnou horní linku až k hranám karty (vzhled
+   * shadcn CardFooter s border-t) a spodní padding karty přebírá
+   * patka; margin shorthand zároveň přebíjí rytmus .card > * + *. */
+  .card__footer {
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin: 1rem -1.4rem -1.25rem;
+    padding: 1rem 1.4rem 1.25rem;
   }
 
   /* === Table (.table) =============================================== */

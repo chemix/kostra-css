@@ -39,6 +39,32 @@
           <button class="btn btn--ghost btn--sm">Rerun</button>
         </div>
       </div>
+
+      <!-- Plná anatomie (shadcn slovník): .card__header s .card__title,
+           .card__description a .card__action vpravo; obsah je přímý
+           potomek karty (CardContent ekvivalent neexistuje); .card__footer
+           odděluje akce horní linkou a zarovnává je doprava. -->
+      <div class="card">
+        <div class="card__header">
+          <h3 class="card__title">Produkční databáze</h3>
+          <p class="card__description">Primární PostgreSQL cluster, eu-central.</p>
+          <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Možnosti">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="5" r="1" />
+              <circle cx="12" cy="12" r="1" />
+              <circle cx="12" cy="19" r="1" />
+            </svg>
+          </button>
+        </div>
+        <p style="margin: 0">
+          Poslední záloha proběhla před 2 hodinami. Replikace na standby
+          uzel běží bez zpoždění.
+        </p>
+        <div class="card__footer">
+          <button class="btn btn--outline btn--sm">Zálohy</button>
+          <button class="btn btn--default btn--sm">Otevřít konzoli</button>
+        </div>
+      </div>
     </div>
   </body>
 </html>
