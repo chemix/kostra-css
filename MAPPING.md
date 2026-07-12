@@ -152,6 +152,8 @@ Pak ručně:
 | `.select` | `Select` | nativní `<select>` → `SelectTrigger`/`SelectContent`/`SelectItem`; `select--sm`/`select--lg` → kostra extension (shadcn Select má jednu velikost) |
 | `.textarea` | `Textarea` | |
 | `.card` | `Card` | obsahové děti → `CardHeader`/`CardContent`/`CardFooter` |
+| `.table` | `Table` | nativní sub-elementy → komponenty: `<thead>` → `TableHeader` · `<tbody>` → `TableBody` · `<tr>` → `TableRow` · `<th>` → `TableHead` · `<td>` → `TableCell` · `<caption>` → `TableCaption` |
+| `.table--grid` | — | bez protějšku, kostra extension (shadcn DataTable je TanStack komponenta, ne styl); ponechat, nebo nahradit vlastní DataTable |
 | `.menu` + `.menu__popup` | `DropdownMenu` | `<summary>` → `DropdownMenuTrigger`, `.menu__popup` → `DropdownMenuContent`, položky → `DropdownMenuItem` |
 | `.dialog` | `Dialog` | `<dialog class="dialog">` → `DialogContent`, otevírací tlačítko → `DialogTrigger`, titulek/text → `DialogTitle`/`DialogDescription`, `.dialog__footer` → `DialogFooter`; `::backdrop` → `DialogOverlay` |
 | `.kbd` | `Kbd` | |

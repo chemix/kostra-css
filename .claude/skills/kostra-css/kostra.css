@@ -476,6 +476,103 @@
     margin-top: 0;
   }
 
+  /* === Table (.table) =============================================== */
+  /* Čtecí tabulka nad nativním <table> — sémantika shadcn Table.
+   * Žádný vnější rámeček ani zebra; řádky dělí jen spodní linka
+   * --border-soft. Responsivita je věc konzumenta: přetékající tabulku
+   * obal do kontejneru s overflow-x: auto (kostra scroll nevnucuje). */
+  .table {
+    border-collapse: collapse;
+    caption-side: bottom;
+    font-size: 0.9rem;
+    width: 100%;
+  }
+
+  /* Linku nese buňka, ne <tr>: collapsed border na řádku vlastní
+   * tabulka, a pod sticky hlavičkou (.table--grid) by při scrollu
+   * ujel spolu s obsahem. */
+  .table th,
+  .table td {
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .table thead th {
+    color: var(--muted-foreground);
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  /* Poslední řádek bez linky (shadcn [&_tr:last-child]:border-0). */
+  .table tbody tr:last-child th,
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* shadcn hover:bg-muted/50 — poloviční síla přes color-mix. */
+  .table tbody tr:hover {
+    background: color-mix(in oklab, var(--muted) 50%, transparent);
+  }
+
+  .table caption {
+    color: var(--muted-foreground);
+    font-size: 0.84rem;
+    margin-top: 0.75rem;
+    text-align: left;
+  }
+
+  /* kostra extension (shadcn protějšek nemá — jeho DataTable je
+   * TanStack komponenta, ne styl). Hustá aplikační mřížka pro logy,
+   * záznamy a metriky: kompaktní buňky, mono data s tabular-nums,
+   * svislé dělicí linky, sticky hlavička. Zebra ani tady ne — hover
+   * a linky stačí, drží to tichý technický vzhled. */
+  .table--grid {
+    /* Separate místo collapse: sticky hlavička si musí linky odnést
+     * s sebou, collapsed borders by zůstaly u tabulky a odscrollovaly. */
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .table--grid th,
+  .table--grid td {
+    padding: 0.375rem 0.5rem;
+  }
+
+  /* Svislé dělicí linky sloupců — mezi všemi sousedními buňkami,
+   * včetně přechodu řádková hlavička (<th scope="row">) → td. */
+  .table--grid :is(th, td) + :is(th, td) {
+    border-left: 1px solid var(--border-soft);
+  }
+
+  /* Data v mono s tabular-nums — číslice drží ve sloupcích pod sebou.
+   * Hlavička zůstává sans: popisky nejsou data a kontrast sans/mono
+   * odděluje obě vrstvy i při malém písmu. */
+  .table--grid td {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Řádková hlavička (<th scope="row">) v tbody: velikost drží s td,
+   * ale záměrně zůstává sans s weight 500 — je to popisková buňka,
+   * ne datová, takže nese stejný kontrast sans/mono jako thead. */
+  .table--grid tbody th {
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* Sticky drží uvnitř scroll kontejneru konzumenta (max-height +
+   * overflow: auto); --background zakryje projíždějící řádky. */
+  .table--grid thead th {
+    background: var(--background);
+    font-size: 0.76rem;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
   /* === Dropdown menu (details/summary) ============================== */
   .menu {
     position: relative;

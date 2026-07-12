@@ -29,6 +29,7 @@
           <li><a href="#dialog">Dialog</a></li>
           <li><a href="#badges">Badges</a></li>
           <li><a href="#card">Card</a></li>
+          <li><a href="#table">Table</a></li>
         </ul>
       </header>
 
@@ -564,6 +565,93 @@
             </p>
             <input class="input input--lg" type="password" placeholder="TOKEN" />
             <button class="btn btn--default" type="button">Connect</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section class="ds-section" id="table">
+        <h2>Table</h2>
+        <p class="ds-section__hint">
+          <code>.table</code> — čtecí tabulka nad nativním
+          <code>&lt;table&gt;</code>: žádný rámeček ani zebra, jen spodní
+          linky a hover řádku. <code>.table--grid</code> (kostra extension)
+          zhustí mřížku pro aplikační data — mono buňky s tabular-nums,
+          svislé linky, sticky hlavička. Responsivitu řeší konzument
+          obalem s <code>overflow-x: auto</code>.
+        </p>
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Datová tabulka (.table)</p>
+            <!-- Responsivita je věc konzumenta: obal s overflow-x: auto. -->
+            <div style="overflow-x: auto">
+              <table class="table">
+                <caption>Přehled služeb — stav k 12. 7. 2026.</caption>
+                <thead>
+                  <tr>
+                    <th>Služba</th>
+                    <th>Verze</th>
+                    <th>Prostředí</th>
+                    <th>Stav</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>kostra</td>
+                    <td><code>2.3.0</code></td>
+                    <td>production</td>
+                    <td><span class="status"><span class="dot dot--connected" aria-hidden></span> běží</span></td>
+                  </tr>
+                  <tr>
+                    <td>warpwrap</td>
+                    <td><code>1.8.4</code></td>
+                    <td>production</td>
+                    <td><span class="status"><span class="dot dot--connecting" aria-hidden></span> nasazuje se</span></td>
+                  </tr>
+                  <tr>
+                    <td>lithium-api</td>
+                    <td><code>0.12.1</code></td>
+                    <td>staging</td>
+                    <td><span class="status"><span class="dot dot--error" aria-hidden></span> chyba</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">
+              Datagrid (.table--grid) — sticky hlavička ve scroll kontejneru
+            </p>
+            <div
+              style="max-height: 13rem; overflow: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-sm)"
+            >
+              <table class="table table--grid">
+                <thead>
+                  <tr>
+                    <th>Čas</th>
+                    <th>Metoda</th>
+                    <th>Cesta</th>
+                    <th>Status</th>
+                    <th>Trvání</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>09:41:02</td><td>GET</td><td>/healthz</td><td>200</td><td>2 ms</td></tr>
+                  <tr><td>09:41:07</td><td>GET</td><td>/api/sessions</td><td>200</td><td>38 ms</td></tr>
+                  <tr><td>09:41:11</td><td>POST</td><td>/api/sessions</td><td>201</td><td>54 ms</td></tr>
+                  <tr><td>09:41:19</td><td>GET</td><td>/api/sessions/8f31</td><td>200</td><td>21 ms</td></tr>
+                  <tr><td>09:41:23</td><td>PATCH</td><td>/api/sessions/8f31</td><td>200</td><td>47 ms</td></tr>
+                  <tr><td>09:41:30</td><td>GET</td><td>/api/metrics?range=1h</td><td>200</td><td>112 ms</td></tr>
+                  <tr><td>09:41:34</td><td>DELETE</td><td>/api/sessions/2c77</td><td>204</td><td>33 ms</td></tr>
+                  <tr><td>09:41:41</td><td>GET</td><td>/api/logs?tail=50</td><td>200</td><td>89 ms</td></tr>
+                  <tr><td>09:41:48</td><td>POST</td><td>/api/deploy</td><td>202</td><td>641 ms</td></tr>
+                  <tr><td>09:41:52</td><td>GET</td><td>/api/deploy/status</td><td>200</td><td>18 ms</td></tr>
+                  <tr><td>09:41:57</td><td>GET</td><td>/api/deploy/status</td><td>200</td><td>17 ms</td></tr>
+                  <tr><td>09:42:03</td><td>GET</td><td>/healthz</td><td>200</td><td>2 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>

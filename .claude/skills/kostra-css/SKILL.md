@@ -5,7 +5,7 @@ description: Minimalistický CSS design system nad nativními HTML prvky. Use wh
 
 # kostra-css
 
-Kostra is a one-file CSS design system. Drop `kostra.css` into a project, write classes in the markup, and you have shadcn-shaped buttons, inputs, selects, textareas, dropdowns, dialogs, status indicators and badges without a build step, framework, or runtime dependency.
+Kostra is a one-file CSS design system. Drop `kostra.css` into a project, write classes in the markup, and you have shadcn-shaped buttons, inputs, selects, textareas, dropdowns, dialogs, tables, status indicators and badges without a build step, framework, or runtime dependency.
 
 This skill is the **portable** form of kostra — when installed in another project, it brings the canonical `kostra.css` alongside this documentation. The contract is the same as in the source repo at `/var/www/kostra`: the class name is the entire API.
 
@@ -103,6 +103,30 @@ Visual twin of `.input` for `<textarea>`. Vertical resize only; grows with conte
 ```
 
 The card adds vertical rhythm between its direct children automatically; do not wrap them in extra `<div>`s.
+
+### `.table` — data table on native `<table>`
+
+Reading table with shadcn Table semantics: no outer frame, no zebra — bottom hairlines between rows and a subtle row hover only. `<caption>` renders muted below the table. Kostra deliberately ships no scroll behavior: when the table can overflow horizontally, wrap it in your own `overflow-x: auto` container (do not add scrolling to the table itself).
+
+```html
+<table class="table">
+  <caption>Přehled služeb</caption>
+  <thead>
+    <tr><th>Služba</th><th>Verze</th><th>Stav</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>kostra</td><td><code>2.3.0</code></td><td>běží</td></tr>
+  </tbody>
+</table>
+```
+
+`.table--grid` (kostra extension — shadcn's DataTable is a TanStack component, not a style) densifies the table into an application datagrid: compact cells, mono `td` data with `tabular-nums`, vertical column hairlines and a sticky header. The sticky header works inside *your* scroll container — give the wrapper `max-height` + `overflow: auto`:
+
+```html
+<div style="max-height: 14rem; overflow: auto">
+  <table class="table table--grid">…</table>
+</div>
+```
 
 ### `.menu` — dropdown over `<details>`
 
@@ -209,6 +233,7 @@ Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every token
 - `card.html` — connect-terminal pattern.
 - `menu.html` — dropdown anchored bottom-right.
 - `dialog.html` — modal confirm over native `<dialog>` + `showModal()`.
+- `table.html` — reading table with caption + dense datagrid with sticky header in a scroll container.
 - `status.html` — connecting / connected / error states.
 
 When the user asks for a styled component, look here before improvising.
@@ -238,6 +263,8 @@ Kostra is built to be outgrown. Tokens implement the shadcn theme contract and c
 | `.select` (+ `--sm/--lg` — kostra extension) | `Select` (`SelectTrigger`/`SelectContent`/`SelectItem`) |
 | `.textarea` | `Textarea` |
 | `.card` | `Card` |
+| `.table` (native `thead`/`tbody`/`tr`/`th`/`td`/`caption`) | `Table` (`TableHeader`/`TableBody`/`TableRow`/`TableHead`/`TableCell`/`TableCaption`) |
+| `.table--grid` | no shadcn counterpart — kostra extension (shadcn DataTable is a TanStack component); keep or replace with your own DataTable |
 | `.menu` / `.menu__popup` | `DropdownMenu` |
 | `.dialog` / `.dialog__footer` | `Dialog` (`DialogContent` / `DialogFooter`) |
 | `.kbd` | `Kbd` |

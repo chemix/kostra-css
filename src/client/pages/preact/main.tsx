@@ -82,6 +82,22 @@ const statusStates: Array<{ key: string; label: string }> = [
   { key: "error", label: "Error" },
 ];
 
+/** Řádky datagrid ukázky: čas, metoda, cesta, status, trvání. */
+const requestLog: Array<[string, string, string, string, string]> = [
+  ["09:41:02", "GET", "/healthz", "200", "2 ms"],
+  ["09:41:07", "GET", "/api/sessions", "200", "38 ms"],
+  ["09:41:11", "POST", "/api/sessions", "201", "54 ms"],
+  ["09:41:19", "GET", "/api/sessions/8f31", "200", "21 ms"],
+  ["09:41:23", "PATCH", "/api/sessions/8f31", "200", "47 ms"],
+  ["09:41:30", "GET", "/api/metrics?range=1h", "200", "112 ms"],
+  ["09:41:34", "DELETE", "/api/sessions/2c77", "204", "33 ms"],
+  ["09:41:41", "GET", "/api/logs?tail=50", "200", "89 ms"],
+  ["09:41:48", "POST", "/api/deploy", "202", "641 ms"],
+  ["09:41:52", "GET", "/api/deploy/status", "200", "18 ms"],
+  ["09:41:57", "GET", "/api/deploy/status", "200", "17 ms"],
+  ["09:42:03", "GET", "/healthz", "200", "2 ms"],
+];
+
 const iconProps: JSX.SVGAttributes<SVGSVGElement> = {
   viewBox: "0 0 24 24",
   fill: "none",
@@ -124,6 +140,7 @@ const toc: Array<[string, string]> = [
   ["dialog", "Dialog"],
   ["badges", "Badges"],
   ["card", "Card"],
+  ["table", "Table"],
 ];
 
 function Showcase() {
@@ -558,6 +575,106 @@ function Showcase() {
             <input class="input input--lg" type="password" placeholder="TOKEN" />
             <button class="btn btn--default" type="button">Connect</button>
           </div>
+        </div>
+      </Section>
+
+      <Section
+        id="table"
+        title="Table"
+        hint={
+          <>
+            <code>.table</code> — čtecí tabulka nad nativním{" "}
+            <code>&lt;table&gt;</code>: žádný rámeček ani zebra, jen spodní
+            linky a hover řádku. <code>.table--grid</code> (kostra extension)
+            zhustí mřížku pro aplikační data — mono buňky s tabular-nums,
+            svislé linky, sticky hlavička. Responsivitu řeší konzument
+            obalem s <code>overflow-x: auto</code>.
+          </>
+        }
+      >
+        <div class="ds-stage">
+          <Block label="Datová tabulka (.table)">
+            {/* Responsivita je věc konzumenta: obal s overflow-x: auto. */}
+            <div style={{ overflowX: "auto" }}>
+              <table class="table">
+                <caption>Přehled služeb — stav k 12. 7. 2026.</caption>
+                <thead>
+                  <tr>
+                    <th>Služba</th>
+                    <th>Verze</th>
+                    <th>Prostředí</th>
+                    <th>Stav</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>kostra</td>
+                    <td><code>2.3.0</code></td>
+                    <td>production</td>
+                    <td>
+                      <span class="status">
+                        <span class="dot dot--connected" aria-hidden /> běží
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>warpwrap</td>
+                    <td><code>1.8.4</code></td>
+                    <td>production</td>
+                    <td>
+                      <span class="status">
+                        <span class="dot dot--connecting" aria-hidden /> nasazuje se
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>lithium-api</td>
+                    <td><code>0.12.1</code></td>
+                    <td>staging</td>
+                    <td>
+                      <span class="status">
+                        <span class="dot dot--error" aria-hidden /> chyba
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </Block>
+
+          <Block label="Datagrid (.table--grid) — sticky hlavička ve scroll kontejneru">
+            <div
+              style={{
+                maxHeight: "13rem",
+                overflow: "auto",
+                border: "1px solid var(--border-soft)",
+                borderRadius: "var(--radius-sm)",
+              }}
+            >
+              <table class="table table--grid">
+                <thead>
+                  <tr>
+                    <th>Čas</th>
+                    <th>Metoda</th>
+                    <th>Cesta</th>
+                    <th>Status</th>
+                    <th>Trvání</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {requestLog.map(([time, method, path, status, duration]) => (
+                    <tr key={`${time}-${path}`}>
+                      <td>{time}</td>
+                      <td>{method}</td>
+                      <td>{path}</td>
+                      <td>{status}</td>
+                      <td>{duration}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Block>
         </div>
       </Section>
     </div>
