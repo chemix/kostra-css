@@ -47,6 +47,12 @@ const colorTokens: ColorToken[] = [
   { name: "--foreground", value: "#171a1f", note: "Primary text" },
   { name: "--muted-foreground", value: "#626760", note: "Secondary text" },
   { name: "--primary", value: "#2458a6", note: "Primary action, links" },
+  { name: "--secondary", value: "= --muted", note: "Secondary action bg" },
+  {
+    name: "--secondary-foreground",
+    value: "= --foreground",
+    note: "Text on secondary",
+  },
   { name: "--accent", value: "#e7eefb", note: "Subtle fill, hover" },
   { name: "--destructive", value: "#b42318", note: "Errors" },
   { name: "--success", value: "#16803c", note: "Connected" },

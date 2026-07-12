@@ -12,14 +12,18 @@ Tyto tokeny **jsou** shadcn theme kontrakt, jméno i sémantika 1:1. Žádné
 mapování není potřeba — shadcn projekt je spotřebuje beze změny:
 
 `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`,
-`--popover-foreground`, `--primary`, `--primary-foreground`, `--muted`,
-`--muted-foreground`, `--accent`, `--accent-foreground`, `--destructive`,
-`--destructive-foreground`, `--border`, `--input`, `--ring`, `--radius`.
+`--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`,
+`--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`,
+`--accent-foreground`, `--destructive`, `--destructive-foreground`,
+`--border`, `--input`, `--ring`, `--radius`.
 
 Pozn. k sémantice (shodná se shadcn): `--muted` je tlumené **pozadí** (tlumený
-text je `--muted-foreground`); `--accent` je jemné hover/subtle **pozadí**
-(primární akční barva je `--primary`); `--input` je **barva rámečku** input
-prvků; `--ring` je **barva** focus ringu (ring sám se skládá v komponentě).
+text je `--muted-foreground`); `--secondary` je pozadí sekundárních akcí —
+v kostře alias `var(--muted)` (`--secondary-foreground` = `--foreground`),
+shadcn projekt může oba odladit nezávisle; `--accent` je jemné hover/subtle
+**pozadí** (primární akční barva je `--primary`); `--input` je **barva
+rámečku** input prvků; `--ring` je **barva** focus ringu (ring sám se skládá
+v komponentě).
 
 Odvozené radiusy `--radius-sm/-xs/-lg` počítá kostra `calc()`em z `--radius`,
 stejně jako shadcn — celou škálu ladí jedno číslo.

@@ -127,13 +127,13 @@ Variants: `--default`, `--secondary`, `--outline`, `--destructive` (shadcn vocab
 
 When you need to extend kostra (a custom component, an inline style), reach for tokens — never hardcode colors or radii.
 
-Color tokens implement the **shadcn theme contract** (same names, same semantics — e.g. `--muted` is a subtle *background*, muted *text* is `--muted-foreground`; `--primary` is the action color, `--accent` a subtle hover/soft background):
+Color tokens implement the **shadcn theme contract** (same names, same semantics — e.g. `--muted` is a subtle *background*, muted *text* is `--muted-foreground`; `--primary` is the action color, `--secondary` the secondary-action surface (in kostra an alias of `--muted`), `--accent` a subtle hover/soft background):
 
 | Group     | Tokens |
 |-----------|--------|
 | Surfaces  | `--background`, `--card` (+`--card-foreground`), `--popover` (+`--popover-foreground`), `--muted` |
 | Text      | `--foreground`, `--muted-foreground` |
-| Action    | `--primary` (+`--primary-foreground`), `--accent` (+`--accent-foreground`) |
+| Action    | `--primary` (+`--primary-foreground`), `--secondary` (+`--secondary-foreground`), `--accent` (+`--accent-foreground`) |
 | Semantic  | `--destructive` (+`--destructive-foreground`) |
 | Borders   | `--border`, `--input` (border color of inputs), `--ring` (focus ring color) |
 | Radii     | `--radius` (8px base), derived `--radius-sm` (6), `--radius-xs` (4), `--radius-lg` (14) |

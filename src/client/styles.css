@@ -25,6 +25,8 @@
   --popover-foreground: var(--card-foreground);
   --primary: #2458a6;
   --primary-foreground: #ffffff;
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
   --muted: #f0f0ed;
   --muted-foreground: #626760;
   --accent: #e7eefb;
@@ -77,6 +79,8 @@
     --card: #15181d;
     --primary: #6aa3ff;
     --primary-foreground: #0e1014;
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
     --muted: #1c2026;
     --muted-foreground: #8a93a0;
     --accent: #1a2c47;
@@ -186,8 +190,9 @@
   }
 
   .btn--secondary {
-    background: var(--muted);
+    background: var(--secondary);
     border-color: var(--border-soft);
+    color: var(--secondary-foreground);
   }
   .btn--secondary:hover {
     background: var(--border-soft);
@@ -522,10 +527,15 @@
     color: var(--primary-foreground);
   }
 
+  /*
+   * Border --border-soft (shadcn má transparent): --secondary aliasuje
+   * --muted, které v kostře skoro splývá s --background/--card — bez
+   * borderu by badge zmizel. Stejný důvod jako u bare .badge.
+   */
   .badge--secondary {
-    background: var(--muted);
+    background: var(--secondary);
     border-color: var(--border-soft);
-    color: var(--foreground);
+    color: var(--secondary-foreground);
   }
 
   .badge--outline {
