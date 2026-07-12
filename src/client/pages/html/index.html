@@ -23,6 +23,7 @@
           <li><a href="#typography">Typography</a></li>
           <li><a href="#buttons">Buttons</a></li>
           <li><a href="#inputs">Inputs</a></li>
+          <li><a href="#form-controls">Form controls</a></li>
           <li><a href="#status">Status</a></li>
           <li><a href="#menu">Menu</a></li>
           <li><a href="#badges">Badges</a></li>
@@ -407,6 +408,57 @@
           <div class="ds-block">
             <p class="ds-block__label">Disabled</p>
             <input class="input" placeholder="Disabled" disabled />
+          </div>
+        </div>
+      </section>
+
+      <!-- Form controls -->
+      <section class="ds-section" id="form-controls">
+        <h2>Form controls</h2>
+        <p class="ds-section__hint">
+          <code>.select</code> a <code>.textarea</code> — vizuální dvojčata
+          <code>.input</code> nad nativními prvky. Select nahrazuje nativní
+          šipku chevronem z tokenu, textarea roste s obsahem přes
+          <code>field-sizing: content</code> (progressive enhancement).
+        </p>
+        <div class="ds-stage ds-grid" style="max-width: 32rem">
+          <div class="ds-block">
+            <p class="ds-block__label">Select — small</p>
+            <select class="select select--sm" aria-label="Prostředí (small)">
+              <option>Production</option>
+              <option>Staging</option>
+              <option>Development</option>
+            </select>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Select — default</p>
+            <select class="select" aria-label="Prostředí (default)">
+              <option>Production</option>
+              <option>Staging</option>
+              <option>Development</option>
+            </select>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Select — large</p>
+            <select class="select select--lg" aria-label="Prostředí (large)">
+              <option>Production</option>
+              <option>Staging</option>
+              <option>Development</option>
+            </select>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Select — disabled</p>
+            <select class="select" aria-label="Prostředí (disabled)" disabled>
+              <option>Production</option>
+            </select>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Textarea</p>
+            <textarea class="textarea" placeholder="Poznámka k nasazení…"></textarea>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Textarea — disabled</p>
+            <textarea class="textarea" placeholder="Disabled" disabled></textarea>
           </div>
         </div>
       </section>

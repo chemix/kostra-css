@@ -39,6 +39,7 @@ Shadcn kontrakt tyhle tokeny nemá; migrující projekt si je donese sám
 | `--border-soft`, `--border-strong` | odstíny borderů; případně nahraď `--border` + opacity utility |
 | `--surface-translucent` | translucentní surface pro ghost/trigger stavy |
 | `--ring-destructive` | ring destruktivních akcí; v shadcn se řeší v komponentě (`focus-visible:ring-destructive/20`) |
+| `--select-chevron` | SVG data-URI chevronu pro `.select`; shadcn řeší ikonou v komponentě (`ChevronDownIcon`) |
 | `--radius-pill` | ekvivalent `rounded-full` |
 | `--font-sans`, `--font-mono` | mapuj na `--font-sans`/`--font-mono` v `@theme` |
 | `--shadow-sm/-md/-lg` | mapuj na Tailwind shadow škálu, nebo ponech |
@@ -147,6 +148,8 @@ Pak ručně:
 | `.btn-group` | `ButtonGroup` | `btn-group--vertical` → `orientation="vertical"` · `btn-group__separator` → `ButtonGroupSeparator` |
 | `.badge` | `Badge` | `badge--default` → `variant="default"` · `badge--secondary` → `variant="secondary"` · `badge--outline` → `variant="outline"` · `badge--destructive` → `variant="destructive"` · `badge--success` → bez protějšku (kostra extension, donést vlastní variantu) |
 | `.input` | `Input` | `input--sm`/`input--lg` → vlastní size prop/třída (shadcn Input má jednu velikost) |
+| `.select` | `Select` | nativní `<select>` → `SelectTrigger`/`SelectContent`/`SelectItem`; `select--sm`/`select--lg` → kostra extension (shadcn Select má jednu velikost) |
+| `.textarea` | `Textarea` | |
 | `.card` | `Card` | obsahové děti → `CardHeader`/`CardContent`/`CardFooter` |
 | `.menu` + `.menu__popup` | `DropdownMenu` | `<summary>` → `DropdownMenuTrigger`, `.menu__popup` → `DropdownMenuContent`, položky → `DropdownMenuItem` |
 | `.kbd` | `Kbd` | |

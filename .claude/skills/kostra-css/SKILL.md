@@ -5,7 +5,7 @@ description: Minimalistický CSS design system nad nativními HTML prvky. Use wh
 
 # kostra-css
 
-Kostra is a one-file CSS design system. Drop `kostra.css` into a project, write classes in the markup, and you have shadcn-shaped buttons, inputs, dropdowns, status indicators and badges without a build step, framework, or runtime dependency.
+Kostra is a one-file CSS design system. Drop `kostra.css` into a project, write classes in the markup, and you have shadcn-shaped buttons, inputs, selects, textareas, dropdowns, status indicators and badges without a build step, framework, or runtime dependency.
 
 This skill is the **portable** form of kostra — when installed in another project, it brings the canonical `kostra.css` alongside this documentation. The contract is the same as in the source repo at `/var/www/kostra`: the class name is the entire API.
 
@@ -68,6 +68,27 @@ Sizes: `--sm`, `--lg`. Disabled via the native `disabled` attribute.
 ```html
 <input class="input input--lg" placeholder="Token">
 <input class="input" disabled>
+```
+
+### `.select` — native select
+
+Visual twin of `.input` on a native `<select>` — no JS, the native arrow is replaced by a chevron from the `--select-chevron` token. Sizes `--sm`, `--lg` are a kostra extension (shadcn Select has a single size). `<select multiple>` is out of scope.
+
+```html
+<select class="select">
+  <option>Production</option>
+  <option>Staging</option>
+</select>
+<select class="select select--sm" disabled>…</select>
+```
+
+### `.textarea` — multiline text field
+
+Visual twin of `.input` for `<textarea>`. Vertical resize only; grows with content via `field-sizing: content` where supported (with a max-height cap). No size modifiers — height is driven by `rows`/`min-height`.
+
+```html
+<textarea class="textarea" placeholder="Poznámka…"></textarea>
+<textarea class="textarea" disabled></textarea>
 ```
 
 ### `.card` — content container
@@ -146,6 +167,7 @@ Kostra extensions beyond the contract (a migrating project brings these itself):
 | Borders   | `--border-soft`, `--border-strong` |
 | Surfaces  | `--surface-translucent` |
 | Focus     | `--ring-destructive` |
+| Icons     | `--select-chevron` (SVG data-URI, recolored in the dark block) |
 | Radii     | `--radius-pill` |
 | Type      | `--font-sans`, `--font-mono` |
 | Shadows   | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
@@ -160,7 +182,7 @@ Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every token
 `examples/` ships ready-to-paste snippets that mirror what the canonical showcase renders:
 
 - `button.html` — variants, sizes, icons, button-group, toolbar.
-- `input.html` — sizes, disabled, full-width field in a card.
+- `input.html` — sizes, disabled, full-width field in a card, select, textarea.
 - `card.html` — connect-terminal pattern.
 - `menu.html` — dropdown anchored bottom-right.
 - `status.html` — connecting / connected / error states.
@@ -189,6 +211,8 @@ Kostra is built to be outgrown. Tokens implement the shadcn theme contract and c
 | `.btn-group` (+ `--vertical`) | `ButtonGroup` |
 | `.badge` (+ `--default/--secondary/--outline/--destructive`) | `Badge` (same variant names; `--success` is a kostra extension) |
 | `.input` (+ `--sm/--lg`) | `Input` |
+| `.select` (+ `--sm/--lg` — kostra extension) | `Select` (`SelectTrigger`/`SelectContent`/`SelectItem`) |
+| `.textarea` | `Textarea` |
 | `.card` | `Card` |
 | `.menu` / `.menu__popup` | `DropdownMenu` |
 | `.kbd` | `Kbd` |

@@ -118,6 +118,7 @@ const toc: Array<[string, string]> = [
   ["typography", "Typography"],
   ["buttons", "Buttons"],
   ["inputs", "Inputs"],
+  ["form-controls", "Form controls"],
   ["status", "Status"],
   ["menu", "Menu"],
   ["badges", "Badges"],
@@ -382,6 +383,54 @@ function Showcase() {
           </Block>
           <Block label="Disabled">
             <input class="input" placeholder="Disabled" disabled />
+          </Block>
+        </div>
+      </Section>
+
+      <Section
+        id="form-controls"
+        title="Form controls"
+        hint={
+          <>
+            <code>.select</code> a <code>.textarea</code> — vizuální dvojčata{" "}
+            <code>.input</code> nad nativními prvky. Select nahrazuje nativní
+            šipku chevronem z tokenu, textarea roste s obsahem přes{" "}
+            <code>field-sizing: content</code> (progressive enhancement).
+          </>
+        }
+      >
+        <div class="ds-stage ds-grid" style={{ maxWidth: "32rem" }}>
+          <Block label="Select — small">
+            <select class="select select--sm" aria-label="Prostředí (small)">
+              <option>Production</option>
+              <option>Staging</option>
+              <option>Development</option>
+            </select>
+          </Block>
+          <Block label="Select — default">
+            <select class="select" aria-label="Prostředí (default)">
+              <option>Production</option>
+              <option>Staging</option>
+              <option>Development</option>
+            </select>
+          </Block>
+          <Block label="Select — large">
+            <select class="select select--lg" aria-label="Prostředí (large)">
+              <option>Production</option>
+              <option>Staging</option>
+              <option>Development</option>
+            </select>
+          </Block>
+          <Block label="Select — disabled">
+            <select class="select" aria-label="Prostředí (disabled)" disabled>
+              <option>Production</option>
+            </select>
+          </Block>
+          <Block label="Textarea">
+            <textarea class="textarea" placeholder="Poznámka k nasazení…" />
+          </Block>
+          <Block label="Textarea — disabled">
+            <textarea class="textarea" placeholder="Disabled" disabled />
           </Block>
         </div>
       </Section>
