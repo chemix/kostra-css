@@ -568,7 +568,8 @@ function Showcase() {
           <>
             Kontejner pro skupinu obsahu. Holá karta spravuje vertikální
             rytmus přímých potomků sama; anatomie <code>.card__*</code>{" "}
-            (shadcn CardHeader/CardTitle/CardDescription/CardAction/CardFooter)
+            (shadcn CardHeader / CardTitle / CardDescription / CardAction /
+            CardFooter)
             je volitelná nadstavba. CardContent ekvivalent neexistuje —
             obsahem je přímý potomek karty.
           </>
