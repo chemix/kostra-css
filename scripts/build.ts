@@ -1,5 +1,7 @@
-// Statický build pro produkci: nginx servíruje dist/ přímo, žádný runtime server.
-// URL struktura musí zůstat shodná s dev serverem: /, /html, /preact.
+// Static production build. All asset and nav URLs are relative, so dist/
+// can be hosted from any base path (GitHub Pages project subpath, a domain
+// root, file server, …). URL structure mirrors the dev server: /, /html,
+// /preact, plus /kostra.css as the downloadable distributable.
 import { cp, rename, rm } from "node:fs/promises";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -14,8 +16,7 @@ const result = await Bun.build({
   ],
   outdir: `${root}dist`,
   root: `${root}src/client`,
-  // Absolutní cesty k assetům, aby šlo HTML soubory přesunout na finální URL.
-  publicPath: "/",
+  // No publicPath: Bun emits relative asset references.
   minify: true,
 });
 
@@ -24,20 +25,20 @@ if (!result.success) {
   process.exit(1);
 }
 
-// Bun zachovává adresářovou strukturu zdrojů (pages/html, pages/preact);
-// veřejné URL jsou ale /html a /preact.
+// Bun preserves the source directory structure (pages/html, pages/preact);
+// the public URLs are /html and /preact.
 await rename(`${root}dist/pages/html`, `${root}dist/html`);
 await rename(`${root}dist/pages/preact`, `${root}dist/preact`);
 await rm(`${root}dist/pages`, { recursive: true });
 
-// Bun skládá publicPath + relativní cestu na "/../../chunk-*"; prohlížeče to
-// normalizují na "/chunk-*", ale v HTML chceme rovnou čisté kořenové cesty.
+// The moved pages now sit one level deep instead of two, so their relative
+// chunk references need one "../" stripped.
 for (const page of [`${root}dist/html/index.html`, `${root}dist/preact/index.html`]) {
   const html = await Bun.file(page).text();
-  await Bun.write(page, html.replaceAll('="/../../chunk-', '="/chunk-'));
+  await Bun.write(page, html.replaceAll('="../../chunk-', '="../chunk-'));
 }
 
-// Distributable ke stažení z webu.
+// Distributable, downloadable from the site.
 await cp(`${root}public/kostra.css`, `${root}dist/kostra.css`);
 
 console.log(`built ${result.outputs.length} outputs into dist/`);

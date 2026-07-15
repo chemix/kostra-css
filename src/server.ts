@@ -12,6 +12,8 @@ const server = Bun.serve({
     "/": index,
     "/html": htmlShowcase,
     "/preact": preactShowcase,
+    "/kostra.css": () =>
+      new Response(Bun.file(new URL("../public/kostra.css", import.meta.url).pathname)),
     "/healthz": new Response("ok\n", {
       headers: { "content-type": "text/plain; charset=utf-8" },
     }),
@@ -20,7 +22,7 @@ const server = Bun.serve({
 
 console.log(
   `kostra listening on http://${server.hostname}:${server.port}\n` +
-    `  /         — intro + jak používat\n` +
+    `  /         — intro + how to use\n` +
     `  /html     — plain HTML showcase\n` +
     `  /preact   — Preact showcase\n` +
     `  /healthz  — smoke endpoint`,

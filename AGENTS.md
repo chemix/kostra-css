@@ -24,13 +24,14 @@ Kostra is a **single-file CSS design system** (`src/client/styles.css`) plus
 two showcase pages that double as documentation. The Bun server exists only
 to render those pages locally during development.
 
-**Production is static.** https://kostra.lithium.klab.cz is served by nginx
-directly from `dist/` (`/etc/nginx/sites-available/kostra.conf`); there is no
-runtime process. `scripts/build.ts` pre-bundles the pages (including the
-Preact TSX) with `Bun.build()` and keeps the same URL structure (`/`, `/html`,
-`/preact`, plus `/kostra.css` as downloadable distributable). After changing
-any showcase content or CSS, run `bun run build` to refresh `dist/`
-(gitignored).
+**Production is static.** The public showcase is the `dist/` build deployed
+to GitHub Pages by CI (`.github/workflows/pages.yml`); there is no runtime
+process. `scripts/build.ts` pre-bundles the pages (including the Preact TSX)
+with `Bun.build()` and keeps the same URL structure (`/`, `/html`, `/preact`,
+plus `/kostra.css` as downloadable distributable), using relative asset and
+nav URLs so the output works from any base path (GitHub Pages serves it
+under a `/kostra-css/` subpath). Run `bun run build` to reproduce the build
+locally in `dist/` (gitignored).
 
 ### What ships vs. what doesn't
 
