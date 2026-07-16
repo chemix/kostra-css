@@ -1,5 +1,9 @@
 {
   "name": "kostra",
+  "description": "Minimalist single-file CSS design system over native HTML elements — shadcn-shaped tokens and classes, zero JS dependencies.",
+  "license": "MIT",
+  "repository": "github:chemix/kostra-css",
+  "homepage": "https://chemix.github.io/kostra-css/",
   "module": "src/server.ts",
   "type": "module",
   "private": true,
