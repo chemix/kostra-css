@@ -1,9 +1,9 @@
 /*
- * Showcase chrome — vrstva NAD design systémem, kterou používají
- * stránky /html a /preact pro layout galerie (sekce, swatche, popisky).
+ * Showcase chrome — a layer ON TOP of the design system, used by the
+ * /html and /preact pages for the gallery layout (sections, swatches, captions).
  *
- * Tento soubor není součástí distribuovaného design systému — uživatel,
- * který si kopíruje kostru do svého projektu, ho většinou nepotřebuje.
+ * This file is not part of the distributed design system — a user
+ * copying kostra into their own project usually does not need it.
  */
 
 .ds-page {
@@ -70,8 +70,8 @@
   color: var(--muted-foreground);
   font-size: 0.84rem;
   margin: 0 0 1.1rem;
-  /* Hint texty obsahují dlouhé technické tokeny (názvy tříd, shadcn
-     anatomie) — pojistka proti horizontálnímu přetečení na mobilu. */
+  /* Hint texts contain long technical tokens (class names, shadcn
+     anatomy) — a safeguard against horizontal overflow on mobile. */
   overflow-wrap: anywhere;
 }
 
@@ -146,7 +146,7 @@
   font-size: 0.74rem;
 }
 
-/* Element pro vizualizaci jedné stupnice (rádius, shadow, …). */
+/* Element for visualizing a single scale (radius, shadow, …). */
 .ds-scale {
   display: grid;
   gap: 0.4rem;

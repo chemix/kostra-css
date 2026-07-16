@@ -1,22 +1,24 @@
 /*
- * kostra — minimalistický CSS design system nad nativními HTML prvky.
+ * kostra — a minimalist CSS design system on top of native HTML elements.
  *
- * Drop tento jeden soubor do projektu (statické HTML, Preact, React, Vue,
- * cokoliv) a používej třídy. Žádné JS hooky, žádné build kroky.
+ * Drop this single file into a project (static HTML, Preact, React, Vue,
+ * anything) and use the classes. No JS hooks, no build steps.
  *
- * Tokeny přímo implementují shadcn theme kontrakt (--background, --foreground,
- * --primary, --ring, --radius, ...) — :root/dark blok níže lze vložit do
- * shadcn projektu jako hotové théma. Navíc pár kostra extensions
- * (--success, --warning, --border-soft, ...), v kódu zřetelně oddělených.
+ * Tokens directly implement the shadcn theme contract (--background,
+ * --foreground, --primary, --ring, --radius, ...) — the :root/dark block
+ * below can be pasted into a shadcn project as a finished theme. Plus a few
+ * kostra extensions (--success, --warning, --border-soft, ...), clearly
+ * separated in the code.
  *
- * Komponentová pravidla žijí v @layer kostra — nevrstvené utility konzumenta
- * (např. Tailwind) je deterministicky přepíšou. Migrační tahák: MAPPING.md.
+ * Component rules live in @layer kostra — the consumer's unlayered utilities
+ * (e.g. Tailwind) deterministically override them. Migration cheat sheet:
+ * MAPPING.md.
  */
 
 :root {
   color-scheme: light dark;
 
-  /* === Colors — shadcn theme kontrakt ============================== */
+  /* === Colors — shadcn theme contract ============================== */
   --background: #f4f4f2;
   --foreground: #171a1f;
   --card: #fbfbfa;
@@ -37,31 +39,32 @@
   --input: var(--border);
   --ring: #e7eefb;
 
-  /* === Radii — celou škálu ladí jedno číslo ======================== */
-  --radius: 0.5rem; /* 8px — panely, dropdowny */
-  --radius-sm: calc(var(--radius) - 2px); /* 6px — tlačítka, inputy */
+  /* === Radii — one number tunes the whole scale ==================== */
+  --radius: 0.5rem; /* 8px — panels, dropdowns */
+  --radius-sm: calc(var(--radius) - 2px); /* 6px — buttons, inputs */
   --radius-xs: calc(var(--radius) - 4px); /* 4px — kbd, code */
-  --radius-lg: calc(var(--radius) + 6px); /* 14px — velké floating panely */
+  --radius-lg: calc(var(--radius) + 6px); /* 14px — large floating panels */
 
-  /* === kostra extensions (nad rámec shadcn kontraktu) ============== */
+  /* === kostra extensions (beyond the shadcn contract) ============== */
   --success: #16803c;
   --warning: #a15c00;
   --border-soft: #deded9;
   --border-strong: #8f928a;
 
-  /* Tlumený translucentní surface (trigger tlačítka, ghost stavy). */
+  /* Muted translucent surface (trigger buttons, ghost states). */
   --surface-translucent: rgba(255, 255, 255, 0.34);
 
-  /* Barva focus ringu destruktivních akcí (protějšek --ring). */
+  /* Focus ring color for destructive actions (counterpart of --ring). */
   --ring-destructive: rgba(180, 35, 24, 0.2);
 
-  /* Podklad ::backdrop pod modálním dialogem — ztmavení stránky.
-   * Světlé schéma tmavne přes --foreground, tmavé přes --background;
-   * jediný color-mix výraz obě schémata nepokryje, proto token. */
+  /* The ::backdrop surface under a modal dialog — dims the page.
+   * The light scheme darkens via --foreground, the dark one via
+   * --background; a single color-mix expression can't cover both
+   * schemes, hence a token. */
   --overlay: color-mix(in oklab, var(--foreground) 45%, transparent);
 
-  /* Chevron selectu — data-URI neumí currentColor, proto token
-   * s barvou --muted-foreground, přebarvený v dark bloku. */
+  /* Select chevron — a data-URI can't use currentColor, hence a token
+   * with the --muted-foreground color, recolored in the dark block. */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23626760' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --radius-pill: 999px;
@@ -115,9 +118,9 @@
 }
 
 /*
- * Všechna pravidla níže žijí ve vrstvě `kostra`. Nevrstvené styly konzumenta
- * (např. Tailwind utility) je deterministicky přepíšou; tokenové :root/dark
- * bloky výše zůstávají nevrstvené, aby je viděly obě strany.
+ * All rules below live in the `kostra` layer. The consumer's unlayered styles
+ * (e.g. Tailwind utilities) deterministically override them; the token
+ * :root/dark blocks above stay unlayered so both sides can see them.
  */
 @layer kostra {
   * {
@@ -357,7 +360,7 @@
     pointer-events: none;
   }
 
-  /* kostra extensions (shadcn Input má jednu velikost) */
+  /* kostra extensions (shadcn Input has a single size) */
   .input--sm {
     font-size: 0.84rem;
     height: 1.8rem;
@@ -371,8 +374,8 @@
   }
 
   /* === Select (.select) ============================================= */
-  /* Vizuální dvojče .input nad nativním <select>; nativní šipku
-   * nahrazuje chevron z tokenu --select-chevron. */
+  /* Visual twin of .input on top of a native <select>; the native arrow
+   * is replaced by the chevron from the --select-chevron token. */
   .select {
     appearance: none;
     background: var(--card);
@@ -405,7 +408,7 @@
     pointer-events: none;
   }
 
-  /* kostra extensions (shadcn Select má jednu velikost) */
+  /* kostra extensions (shadcn Select has a single size) */
   .select--sm {
     background-position: right 0.6rem center;
     font-size: 0.84rem;
@@ -421,8 +424,8 @@
   }
 
   /* === Textarea (.textarea) ========================================= */
-  /* Vizuální dvojče .input pro víceřádkový text. Velikosti nemá
-   * (shodně se shadcn Textarea) — výšku řídí rows/min-height. */
+  /* Visual twin of .input for multi-line text. No size variants
+   * (matching shadcn Textarea) — height is driven by rows/min-height. */
   .textarea {
     background: var(--card);
     border: 1px solid var(--input);
@@ -430,9 +433,9 @@
     color: var(--foreground);
     font: inherit;
     font-size: 0.9rem;
-    min-height: 6.5rem; /* ~4 řádky */
+    min-height: 6.5rem; /* ~4 rows */
     padding: 0.45rem 0.75rem;
-    resize: vertical; /* horizontální resize rozbíjí layout */
+    resize: vertical; /* horizontal resize breaks the layout */
     transition: var(--transition-with-shadow);
     width: 100%;
   }
@@ -450,8 +453,8 @@
     pointer-events: none;
   }
 
-  /* Progressive enhancement: textarea roste s obsahem; max-height jen
-   * tady, aby v ostatních prohlížečích neomezovala ruční resize. */
+  /* Progressive enhancement: the textarea grows with content; max-height
+   * only here so it doesn't limit manual resize in other browsers. */
   @supports (field-sizing: content) {
     .textarea {
       field-sizing: content;
@@ -460,11 +463,11 @@
   }
 
   /* === Card (.card) ================================================= */
-  /* Holý .card s přímými potomky je plnohodnotná karta — o svislé
-   * mezery se stará rytmus níže. Anatomie .card__* (slovník shadcn:
-   * CardHeader/CardTitle/CardDescription/CardAction/CardFooter) je
-   * volitelná nadstavba. CardContent ekvivalent kostra záměrně nemá —
-   * jeho roli plní přímý potomek karty. */
+  /* A bare .card with direct children is a full-fledged card — the
+   * rhythm below takes care of vertical spacing. The .card__* anatomy
+   * (shadcn vocabulary: CardHeader/CardTitle/CardDescription/CardAction/
+   * CardFooter) is an optional add-on. Kostra deliberately has no
+   * CardContent equivalent — a direct child of the card plays its role. */
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -475,18 +478,19 @@
   .card > * + * {
     margin-top: 0.6rem;
   }
-  /* Reset nadpisů pro holou kartu. Strukturovaný markup používá
-   * .card__title; selektor zůstává kvůli zpětné kompatibilitě. */
+  /* Heading reset for a bare card. Structured markup uses
+   * .card__title; the selector stays for backward compatibility. */
   .card > h1,
   .card > h2,
   .card > h3 {
     margin-top: 0;
   }
 
-  /* Hlavička: jednosloupcový grid; s .card__action přepne :has() na
-   * 1fr auto a akce sedí vpravo přes obě řádky (title + description),
-   * jako shadcn CardHeader s CardAction. Sloupec i gap vznikají jen
-   * s akcí — bez ní by nulový auto track pořád držel column-gap. */
+  /* Header: a single-column grid; with .card__action, :has() switches
+   * to 1fr auto and the action sits on the right across both rows
+   * (title + description), like shadcn CardHeader with CardAction. The
+   * column and gap appear only with an action — without one, the
+   * zero-width auto track would still keep the column-gap. */
   .card__header {
     display: grid;
     row-gap: 0.25rem;
@@ -518,10 +522,11 @@
     margin: 0;
   }
 
-  /* Patka akcí — zarovnání a gap shodné s .dialog__footer. Full-bleed:
-   * záporné okraje vytáhnou horní linku až k hranám karty (vzhled
-   * shadcn CardFooter s border-t) a spodní padding karty přebírá
-   * patka; margin shorthand zároveň přebíjí rytmus .card > * + *. */
+  /* Action footer — alignment and gap match .dialog__footer. Full-bleed:
+   * negative margins pull the top rule out to the card edges (the look
+   * of shadcn CardFooter with border-t) and the footer takes over the
+   * card's bottom padding; the margin shorthand also overrides the
+   * .card > * + * rhythm. */
   .card__footer {
     border-top: 1px solid var(--border-soft);
     display: flex;
@@ -532,10 +537,11 @@
   }
 
   /* === Table (.table) =============================================== */
-  /* Čtecí tabulka nad nativním <table> — sémantika shadcn Table.
-   * Žádný vnější rámeček ani zebra; řádky dělí jen spodní linka
-   * --border-soft. Responsivita je věc konzumenta: přetékající tabulku
-   * obal do kontejneru s overflow-x: auto (kostra scroll nevnucuje). */
+  /* A reading table on top of a native <table> — shadcn Table
+   * semantics. No outer frame or zebra striping; rows are separated
+   * only by a --border-soft bottom rule. Responsiveness is the
+   * consumer's job: wrap an overflowing table in a container with
+   * overflow-x: auto (kostra doesn't force scrolling). */
   .table {
     border-collapse: collapse;
     caption-side: bottom;
@@ -543,9 +549,9 @@
     width: 100%;
   }
 
-  /* Linku nese buňka, ne <tr>: collapsed border na řádku vlastní
-   * tabulka, a pod sticky hlavičkou (.table--grid) by při scrollu
-   * ujel spolu s obsahem. */
+  /* The rule is carried by the cell, not the <tr>: a collapsed border
+   * on a row is owned by the table, and under a sticky header
+   * (.table--grid) it would slide away with the content on scroll. */
   .table th,
   .table td {
     border-bottom: 1px solid var(--border-soft);
@@ -560,13 +566,13 @@
     font-weight: 500;
   }
 
-  /* Poslední řádek bez linky (shadcn [&_tr:last-child]:border-0). */
+  /* Last row without a rule (shadcn [&_tr:last-child]:border-0). */
   .table tbody tr:last-child th,
   .table tbody tr:last-child td {
     border-bottom: 0;
   }
 
-  /* shadcn hover:bg-muted/50 — poloviční síla přes color-mix. */
+  /* shadcn hover:bg-muted/50 — half strength via color-mix. */
   .table tbody tr:hover {
     background: color-mix(in oklab, var(--muted) 50%, transparent);
   }
@@ -578,14 +584,16 @@
     text-align: left;
   }
 
-  /* kostra extension (shadcn protějšek nemá — jeho DataTable je
-   * TanStack komponenta, ne styl). Hustá aplikační mřížka pro logy,
-   * záznamy a metriky: kompaktní buňky, mono data s tabular-nums,
-   * svislé dělicí linky, sticky hlavička. Zebra ani tady ne — hover
-   * a linky stačí, drží to tichý technický vzhled. */
+  /* kostra extension (shadcn has no counterpart — its DataTable is a
+   * TanStack component, not a style). A dense application grid for
+   * logs, records, and metrics: compact cells, mono data with
+   * tabular-nums, vertical column rules, sticky header. No zebra here
+   * either — hover and rules are enough, keeping the quiet technical
+   * look. */
   .table--grid {
-    /* Separate místo collapse: sticky hlavička si musí linky odnést
-     * s sebou, collapsed borders by zůstaly u tabulky a odscrollovaly. */
+    /* Separate instead of collapse: the sticky header must carry its
+     * rules along; collapsed borders would stay with the table and
+     * scroll away. */
     border-collapse: separate;
     border-spacing: 0;
   }
@@ -595,31 +603,31 @@
     padding: 0.375rem 0.5rem;
   }
 
-  /* Svislé dělicí linky sloupců — mezi všemi sousedními buňkami,
-   * včetně přechodu řádková hlavička (<th scope="row">) → td. */
+  /* Vertical column rules — between all adjacent cells, including
+   * the row header (<th scope="row">) → td transition. */
   .table--grid :is(th, td) + :is(th, td) {
     border-left: 1px solid var(--border-soft);
   }
 
-  /* Data v mono s tabular-nums — číslice drží ve sloupcích pod sebou.
-   * Hlavička zůstává sans: popisky nejsou data a kontrast sans/mono
-   * odděluje obě vrstvy i při malém písmu. */
+  /* Data in mono with tabular-nums — digits line up in columns.
+   * The header stays sans: labels aren't data, and the sans/mono
+   * contrast separates the two layers even at small sizes. */
   .table--grid td {
     font-family: var(--font-mono);
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Řádková hlavička (<th scope="row">) v tbody: velikost drží s td,
-   * ale záměrně zůstává sans s weight 500 — je to popisková buňka,
-   * ne datová, takže nese stejný kontrast sans/mono jako thead. */
+  /* Row header (<th scope="row">) in tbody: size matches td, but it
+   * deliberately stays sans with weight 500 — it's a label cell, not
+   * a data cell, so it carries the same sans/mono contrast as thead. */
   .table--grid tbody th {
     font-size: 0.8rem;
     font-weight: 500;
   }
 
-  /* Sticky drží uvnitř scroll kontejneru konzumenta (max-height +
-   * overflow: auto); --background zakryje projíždějící řádky. */
+  /* Sticky holds inside the consumer's scroll container (max-height +
+   * overflow: auto); --background covers the rows passing underneath. */
   .table--grid thead th {
     background: var(--background);
     font-size: 0.76rem;
@@ -676,7 +684,7 @@
     z-index: 40;
   }
 
-  /* .btn uvnitř .menu__popup se chová jako menu položka. */
+  /* A .btn inside .menu__popup behaves as a menu item. */
   .menu__popup .btn {
     border-radius: var(--radius-xs);
     font-size: 0.84rem;
@@ -702,9 +710,9 @@
   }
 
   /* === Dialog (.dialog) ============================================= */
-  /* Nativní <dialog> — druhá levitující plocha vedle .menu__popup.
-   * Otevírání/zavírání je čistě nativní: dialog.showModal() a
-   * <form method="dialog">; kostra žádný JS nedodává. */
+  /* Native <dialog> — the second floating surface next to .menu__popup.
+   * Opening/closing is purely native: dialog.showModal() and
+   * <form method="dialog">; kostra ships no JS. */
   .dialog {
     background: var(--popover);
     border: 1px solid var(--border-soft);
@@ -717,7 +725,7 @@
     width: calc(100% - 2rem);
   }
 
-  /* Vertikální rytmus a reset nadpisů shodné s .card. */
+  /* Vertical rhythm and heading reset match .card. */
   .dialog > * + * {
     margin-top: 0.6rem;
   }
@@ -727,15 +735,15 @@
     margin-top: 0;
   }
 
-  /* Ztmavení stránky pod modálem. */
+  /* Dims the page under the modal. */
   .dialog::backdrop {
     background: var(--overlay);
   }
 
-  /* Jemná open animace: @starting-style dodá stav prvního renderu po
-   * showModal(). Záměrně jen otevření — zavírací animace by chtěla
-   * transition na display/overlay s allow-discrete (křehké napříč
-   * prohlížeči) a close má být okamžitý. */
+  /* Subtle open animation: @starting-style supplies the first-render
+   * state after showModal(). Deliberately open-only — a close animation
+   * would need a transition on display/overlay with allow-discrete
+   * (fragile across browsers), and close should be instant. */
   @starting-style {
     .dialog[open] {
       opacity: 0;
@@ -743,7 +751,7 @@
     }
   }
 
-  /* Řádek akcí zarovnaný doprava; mapuje se na shadcn DialogFooter. */
+  /* Action row aligned right; maps to shadcn DialogFooter. */
   .dialog__footer {
     display: flex;
     gap: 0.5rem;
@@ -752,7 +760,7 @@
   }
 
   /* === Status dot =================================================== */
-  /* kostra extension (shadcn nemá protějšek) */
+  /* kostra extension (shadcn has no counterpart) */
   .status {
     align-items: center;
     color: var(--muted-foreground);
@@ -832,9 +840,10 @@
   }
 
   /*
-   * Border --border-soft (shadcn má transparent): --secondary aliasuje
-   * --muted, které v kostře skoro splývá s --background/--card — bez
-   * borderu by badge zmizel. Stejný důvod jako u bare .badge.
+   * Border --border-soft (shadcn has transparent): --secondary aliases
+   * --muted, which in kostra nearly blends into --background/--card —
+   * without a border the badge would disappear. Same reason as for the
+   * bare .badge.
    */
   .badge--secondary {
     background: var(--secondary);
@@ -854,7 +863,7 @@
     color: var(--destructive-foreground);
   }
 
-  /* kostra extension (shadcn Badge nemá success variantu) */
+  /* kostra extension (shadcn Badge has no success variant) */
   .badge--success {
     background: rgba(22, 128, 60, 0.12);
     border-color: transparent;

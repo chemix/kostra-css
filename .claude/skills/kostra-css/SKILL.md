@@ -1,19 +1,19 @@
 ---
 name: kostra-css
-description: Minimalistický CSS design system nad nativními HTML prvky. Use when the user asks to build a UI, prototype a page, or style HTML/Preact/React/Vue/Svelte markup in a project where kostra has been adopted. Triggers include "udělej tlačítko", "stylize this form", "drop-in design system", "use kostra", or any frontend task on a project where this skill is installed. The skill ships a single drop-in `kostra.css` plus working examples; class name is the whole API.
+description: Minimalist CSS design system over native HTML elements. Use when the user asks to build a UI, prototype a page, or style HTML/Preact/React/Vue/Svelte markup in a project where kostra has been adopted. Triggers include "make a button", "stylize this form", "drop-in design system", "use kostra", or any frontend task on a project where this skill is installed. The skill ships a single drop-in `kostra.css` plus working examples; class name is the whole API.
 ---
 
 # kostra-css
 
 Kostra is a one-file CSS design system. Drop `kostra.css` into a project, write classes in the markup, and you have shadcn-shaped buttons, inputs, selects, textareas, dropdowns, dialogs, tables, status indicators and badges without a build step, framework, or runtime dependency.
 
-This skill is the **portable** form of kostra — when installed in another project, it brings the canonical `kostra.css` alongside this documentation. The contract is the same as in the source repo at `/var/www/kostra`: the class name is the entire API.
+This skill is the **portable** form of kostra — when installed in another project, it brings the canonical `kostra.css` alongside this documentation. The contract is the same as in the kostra source repo: the class name is the entire API.
 
 ## When to use
 
 - The user is building UI in a project that has adopted kostra (look for `kostra.css` linked anywhere, or kostra classes like `.btn--default`/`.menu__popup` in markup).
 - The user asks for a quick design system or styled HTML without bringing in Tailwind / shadcn / a component library.
-- The user explicitly references kostra ("použij kostru", "drop-in kostra.css").
+- The user explicitly references kostra ("use kostra", "drop-in kostra.css").
 
 If the project already has Tailwind, shadcn, MUI, Chakra or similar **and** the user has not asked for kostra, prefer the existing system. Kostra is for projects that deliberately picked a single-file CSS approach.
 
@@ -87,7 +87,7 @@ Visual twin of `.input` on a native `<select>` — no JS, the native arrow is re
 Visual twin of `.input` for `<textarea>`. Vertical resize only; grows with content via `field-sizing: content` where supported (with a max-height cap). No size modifiers — height is driven by `rows`/`min-height`.
 
 ```html
-<textarea class="textarea" placeholder="Poznámka…"></textarea>
+<textarea class="textarea" placeholder="Note…"></textarea>
 <textarea class="textarea" disabled></textarea>
 ```
 
@@ -129,12 +129,12 @@ Reading table with shadcn Table semantics: no outer frame, no zebra — bottom h
 
 ```html
 <table class="table">
-  <caption>Přehled služeb</caption>
+  <caption>Service overview</caption>
   <thead>
-    <tr><th>Služba</th><th>Verze</th><th>Stav</th></tr>
+    <tr><th>Service</th><th>Version</th><th>Status</th></tr>
   </thead>
   <tbody>
-    <tr><td>kostra</td><td><code>2.3.0</code></td><td>běží</td></tr>
+    <tr><td>kostra</td><td><code>2.3.0</code></td><td>running</td></tr>
   </tbody>
 </table>
 ```
@@ -151,7 +151,7 @@ Reading table with shadcn Table semantics: no outer frame, no zebra — bottom h
 
 ```html
 <details class="menu">
-  <summary>Možnosti ⋮</summary>
+  <summary>Options ⋮</summary>
   <div class="menu__popup" role="menu">
     <button class="btn btn--ghost" role="menuitem">Reconnect</button>
     <button class="btn btn--ghost" role="menuitem">Settings</button>
@@ -168,15 +168,15 @@ Kostra ships only the CSS — open with the native `dialog.showModal()` (one lin
 ```html
 <button class="btn btn--outline"
         onclick="document.getElementById('confirm').showModal()">
-  Otevřít dialog
+  Open dialog
 </button>
 
 <dialog class="dialog" id="confirm">
-  <h3 style="margin: 0">Restartovat server?</h3>
-  <p style="margin: 0; color: var(--muted-foreground)">Aktivní session budou odpojeny.</p>
+  <h3 style="margin: 0">Restart server?</h3>
+  <p style="margin: 0; color: var(--muted-foreground)">Active sessions will be disconnected.</p>
   <form method="dialog" class="dialog__footer">
-    <button class="btn btn--outline" value="cancel">Zrušit</button>
-    <button class="btn btn--default" value="restart">Restartovat</button>
+    <button class="btn btn--outline" value="cancel">Cancel</button>
+    <button class="btn btn--default" value="restart">Restart</button>
   </form>
 </dialog>
 ```
@@ -303,7 +303,7 @@ The full migration cheat-sheet (token table including legacy pre-rename names, c
 
 ## Updating the bundled CSS
 
-If you are working inside the kostra source repo (`/var/www/kostra`), the source of truth is `src/client/styles.css`. After editing it, run:
+If you are working inside the kostra source repo, the source of truth is `src/client/styles.css`. After editing it, run:
 
 ```bash
 bun run build:css

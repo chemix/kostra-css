@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>kostra — table</title>
@@ -11,20 +11,20 @@
   <body>
     <h1>Table</h1>
     <p>
-      <code>.table</code> na nativním <code>&lt;table&gt;</code> — čtecí
-      tabulka bez rámečku a zebry, řádky dělí jen spodní linky. Kostra
-      neřeší přetékání: širokou tabulku obal do vlastního kontejneru
-      s <code>overflow-x: auto</code>.
+      <code>.table</code> on a native <code>&lt;table&gt;</code> — a reading
+      table without an outer frame or zebra striping; rows are separated only
+      by bottom rules. Kostra does not handle overflow: wrap a wide table in
+      your own container with <code>overflow-x: auto</code>.
     </p>
 
     <table class="table">
-      <caption>Přehled služeb — stav k 12. 7. 2026.</caption>
+      <caption>Service overview — as of 2026-07-12.</caption>
       <thead>
         <tr>
-          <th>Služba</th>
-          <th>Verze</th>
-          <th>Prostředí</th>
-          <th>Stav</th>
+          <th>Service</th>
+          <th>Version</th>
+          <th>Environment</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody>
@@ -32,28 +32,28 @@
           <td>kostra</td>
           <td><code>2.3.0</code></td>
           <td>production</td>
-          <td><span class="status"><span class="dot dot--connected" aria-hidden></span> běží</span></td>
+          <td><span class="status"><span class="dot dot--connected" aria-hidden></span> running</span></td>
         </tr>
         <tr>
           <td>warpwrap</td>
           <td><code>1.8.4</code></td>
           <td>production</td>
-          <td><span class="status"><span class="dot dot--connecting" aria-hidden></span> nasazuje se</span></td>
+          <td><span class="status"><span class="dot dot--connecting" aria-hidden></span> deploying</span></td>
         </tr>
         <tr>
-          <td>lithium-api</td>
+          <td>billing-api</td>
           <td><code>0.12.1</code></td>
           <td>staging</td>
-          <td><span class="status"><span class="dot dot--error" aria-hidden></span> chyba</span></td>
+          <td><span class="status"><span class="dot dot--error" aria-hidden></span> error</span></td>
         </tr>
       </tbody>
     </table>
 
     <h2>Datagrid (.table--grid)</h2>
     <p>
-      Kostra extension — hustá aplikační mřížka: mono buňky
-      s <code>tabular-nums</code>, svislé dělicí linky, sticky hlavička.
-      Sticky funguje uvnitř <em>tvého</em> scroll kontejneru — dej obalu
+      Kostra extension — a dense application grid: mono cells
+      with <code>tabular-nums</code>, vertical column rules, sticky header.
+      Sticky works inside <em>your</em> scroll container — give the wrapper
       <code>max-height</code> + <code>overflow: auto</code>.
     </p>
 
@@ -61,11 +61,11 @@
       <table class="table table--grid">
         <thead>
           <tr>
-            <th>Čas</th>
-            <th>Metoda</th>
-            <th>Cesta</th>
+            <th>Time</th>
+            <th>Method</th>
+            <th>Path</th>
             <th>Status</th>
-            <th>Trvání</th>
+            <th>Duration</th>
           </tr>
         </thead>
         <tbody>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>kostra — card</title>
@@ -11,13 +11,13 @@
   </head>
   <body>
     <h1>Card</h1>
-    <p>Card spravuje vertikální rytmus mezi přímými potomky sám — žádné extra wrappery.</p>
+    <p>The card manages vertical rhythm between its direct children itself — no extra wrappers.</p>
 
     <div class="grid">
       <div class="card">
-        <h3 style="margin: 0">Připojit terminál</h3>
+        <h3 style="margin: 0">Connect terminal</h3>
         <p style="margin: 0; color: var(--muted-foreground)">
-          Token najdeš v <code>.env</code> souboru serveru.
+          The token lives in the server's <code>.env</code> file.
         </p>
         <input class="input input--lg" type="password" placeholder="TOKEN" />
         <button class="btn btn--default">Connect</button>
@@ -29,7 +29,7 @@
           <span class="badge badge--success" style="margin-left: 0.4rem">stable</span>
         </h3>
         <p style="margin: 0; color: var(--muted-foreground)">
-          Poslední úspěšný build před 12 minutami.
+          Last successful build 12 minutes ago.
         </p>
         <span class="status">
           <span class="dot dot--connected" aria-hidden></span> CI online
@@ -40,15 +40,16 @@
         </div>
       </div>
 
-      <!-- Plná anatomie (shadcn slovník): .card__header s .card__title,
-           .card__description a .card__action vpravo; obsah je přímý
-           potomek karty (CardContent ekvivalent neexistuje); .card__footer
-           odděluje akce horní linkou a zarovnává je doprava. -->
+      <!-- Full anatomy (shadcn vocabulary): .card__header with .card__title,
+           .card__description and .card__action on the right; content is a
+           direct child of the card (there is no CardContent equivalent);
+           .card__footer separates actions with a top hairline and
+           right-aligns them. -->
       <div class="card">
         <div class="card__header">
-          <h3 class="card__title">Produkční databáze</h3>
-          <p class="card__description">Primární PostgreSQL cluster, eu-central.</p>
-          <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Možnosti">
+          <h3 class="card__title">Production database</h3>
+          <p class="card__description">Primary PostgreSQL cluster, eu-central.</p>
+          <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Options">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="5" r="1" />
               <circle cx="12" cy="12" r="1" />
@@ -57,12 +58,12 @@
           </button>
         </div>
         <p style="margin: 0">
-          Poslední záloha proběhla před 2 hodinami. Replikace na standby
-          uzel běží bez zpoždění.
+          Last backup ran 2 hours ago. Replication to the standby
+          node is running with no lag.
         </p>
         <div class="card__footer">
-          <button class="btn btn--outline btn--sm">Zálohy</button>
-          <button class="btn btn--default btn--sm">Otevřít konzoli</button>
+          <button class="btn btn--outline btn--sm">Backups</button>
+          <button class="btn btn--default btn--sm">Open console</button>
         </div>
       </div>
     </div>

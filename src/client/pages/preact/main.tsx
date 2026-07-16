@@ -2,13 +2,13 @@ import { render } from "preact";
 import type { ComponentChildren, JSX } from "preact";
 
 /**
- * Showcase design systému kostra v Preactu.
+ * Showcase of the kostra design system in Preact.
  *
- * Renderuje úplně stejný markup a stejné CSS třídy jako /html stránka —
- * mění se jen syntax (`class` → `className` ne, Preact zvládá obojí; tady
- * používáme JSX `class` v shodě s nativním HTML).
+ * Renders exactly the same markup and the same CSS classes as the /html
+ * page — only the syntax differs (`class` → `className`? No, Preact
+ * handles both; here we use JSX `class` to match native HTML).
  *
- * Migrace na React = `package.json` alias `"react": "preact/compat"`.
+ * Migrating to React = `package.json` alias `"react": "preact/compat"`.
  */
 
 type SectionProps = {
@@ -61,15 +61,15 @@ const colorTokens: ColorToken[] = [
 
 type ScaleToken = { name: string; value: string; note: string };
 const radiusTokens: ScaleToken[] = [
-  { name: "--radius-xs", value: "4px", note: "kbd, code, drobné chipy" },
-  { name: "--radius-sm", value: "6px", note: "tlačítka, inputy" },
-  { name: "--radius", value: "8px", note: "panely, dropdowny" },
-  { name: "--radius-lg", value: "14px", note: "velký floating panel" },
+  { name: "--radius-xs", value: "4px", note: "kbd, code, tiny chips" },
+  { name: "--radius-sm", value: "6px", note: "buttons, inputs" },
+  { name: "--radius", value: "8px", note: "panels, dropdowns" },
+  { name: "--radius-lg", value: "14px", note: "large floating panel" },
   { name: "--radius-pill", value: "999px", note: "pill, tag, dot" },
 ];
 
 const shadowTokens: Array<{ name: string; note: string }> = [
-  { name: "--shadow-sm", note: "Outline button v klidu" },
+  { name: "--shadow-sm", note: "Outline button at rest" },
   { name: "--shadow-md", note: "Filled button" },
   { name: "--shadow-lg", note: "Dropdown popup" },
 ];
@@ -82,7 +82,7 @@ const statusStates: Array<{ key: string; label: string }> = [
   { key: "error", label: "Error" },
 ];
 
-/** Řádky datagrid ukázky: čas, metoda, cesta, status, trvání. */
+/** Rows for the datagrid demo: time, method, path, status, duration. */
 const requestLog: Array<[string, string, string, string, string]> = [
   ["09:41:02", "GET", "/healthz", "200", "2 ms"],
   ["09:41:07", "GET", "/api/sessions", "200", "38 ms"],
@@ -149,9 +149,9 @@ function Showcase() {
       <header class="ds-header">
         <h1>kostra — Preact showcase</h1>
         <p>
-          Stejný design system přes Preact. Stejné třídy, stejný layout —
-          jen JSX místo statického HTML. <a href="/">← zpět na intro</a>
-          {" · "}<a href="/html">/html verze →</a>
+          The same design system via Preact. Same classes, same layout —
+          just JSX instead of static HTML. <a href="../">← back to intro</a>
+          {" · "}<a href="../html">/html version →</a>
         </p>
         <ul class="ds-toc">
           {toc.map(([id, label]) => (
@@ -167,8 +167,8 @@ function Showcase() {
         title="Colors"
         hint={
           <>
-            CSS custom properties z <code>:root</code>. Hodnoty platí pro
-            světlé schéma; <code>color-scheme</code> je{" "}
+            CSS custom properties from <code>:root</code>. Values apply to the
+            light scheme; <code>color-scheme</code> is{" "}
             <code>light dark</code>.
           </>
         }
@@ -194,7 +194,7 @@ function Showcase() {
       <Section
         id="radii"
         title="Radii"
-        hint="Pětistupňová škála od interního detailu po pill."
+        hint="A five-step scale from internal detail to pill."
       >
         <div class="ds-stage ds-row">
           {radiusTokens.map((token) => (
@@ -217,7 +217,7 @@ function Showcase() {
       <Section
         id="shadows"
         title="Shadows"
-        hint="Tři stupně elevace — od jemného outline buttonu po zvednutý dropdown."
+        hint="Three levels of elevation — from a subtle outline button to a raised dropdown."
       >
         <div class="ds-stage ds-row">
           {shadowTokens.map((token) => (
@@ -243,8 +243,8 @@ function Showcase() {
         title="Typography"
         hint={
           <>
-            Font stacky <code>--font-sans</code> a <code>--font-mono</code>,
-            inline kód a klávesy.
+            Font stacks <code>--font-sans</code> and <code>--font-mono</code>,
+            inline code and keys.
           </>
         }
       >
@@ -257,7 +257,7 @@ function Showcase() {
                 fontSize: "0.95rem",
               }}
             >
-              Sans-serif: rozhraní, popisky, tlačítka. The quick brown fox
+              Sans-serif: interface, labels, buttons. The quick brown fox
               jumps over the lazy dog. 0123456789.
             </p>
           </Block>
@@ -275,8 +275,8 @@ function Showcase() {
           </Block>
           <Block label="Keys (.kbd)">
             <p style={{ margin: 0 }}>
-              <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> otevře
-              command palette, <kbd class="kbd">Esc</kbd> ji zavře.
+              <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> opens the
+              command palette, <kbd class="kbd">Esc</kbd> closes it.
             </p>
           </Block>
         </div>
@@ -285,7 +285,12 @@ function Showcase() {
       <Section
         id="buttons"
         title="Buttons"
-        hint="Šest variant, tři velikosti, ikonková tlačítka a Button Group."
+        hint={
+          <>
+            The <code>.btn</code> component, inspired by shadcn/ui — 6 variants,
+            sm/default/lg sizes, icon buttons and Button Group.
+          </>
+        }
       >
         <div class="ds-stage">
           <Block label="Variants">
@@ -311,7 +316,7 @@ function Showcase() {
             <div class="ds-row" style={{ alignItems: "center" }}>
               <button class="btn btn--default" type="button">
                 <IconPlus />
-                Nový záznam
+                New record
               </button>
               <button class="btn btn--outline" type="button">
                 <IconRefresh />
@@ -322,16 +327,16 @@ function Showcase() {
 
           <Block label="Icon only">
             <div class="ds-row" style={{ alignItems: "center" }}>
-              <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Obnovit">
+              <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Refresh">
                 <IconRefresh />
               </button>
-              <button class="btn btn--outline btn--icon" type="button" aria-label="Obnovit">
+              <button class="btn btn--outline btn--icon" type="button" aria-label="Refresh">
                 <IconRefresh />
               </button>
-              <button class="btn btn--default btn--icon" type="button" aria-label="Přidat">
+              <button class="btn btn--default btn--icon" type="button" aria-label="Add">
                 <IconPlus />
               </button>
-              <button class="btn btn--default btn--icon btn--lg" type="button" aria-label="Přidat">
+              <button class="btn btn--default btn--icon btn--lg" type="button" aria-label="Add">
                 <IconPlus />
               </button>
             </div>
@@ -345,34 +350,34 @@ function Showcase() {
             </div>
           </Block>
 
-          <Block label="Button group — sousedící tlačítka sdílí okraj">
+          <Block label="Button group — adjacent buttons share an edge">
             <div class="ds-row">
-              <div class="btn-group" role="group" aria-label="Rozsah">
-                <button class="btn btn--outline" type="button">Den</button>
-                <button class="btn btn--outline" type="button">Týden</button>
-                <button class="btn btn--outline" type="button">Měsíc</button>
+              <div class="btn-group" role="group" aria-label="Range">
+                <button class="btn btn--outline" type="button">Day</button>
+                <button class="btn btn--outline" type="button">Week</button>
+                <button class="btn btn--outline" type="button">Month</button>
               </div>
             </div>
           </Block>
 
-          <Block label="Toolbar — ghost tlačítka s oddělovači">
+          <Block label="Toolbar — ghost buttons with separators">
             <div class="ds-row">
-              <div class="btn-group" role="group" aria-label="Nástroje">
-                <button class="btn btn--ghost btn--sm" type="button">Kopírovat</button>
+              <div class="btn-group" role="group" aria-label="Tools">
+                <button class="btn btn--ghost btn--sm" type="button">Copy</button>
                 <span class="btn-group__separator" aria-hidden />
-                <button class="btn btn--ghost btn--sm" type="button">Vložit</button>
+                <button class="btn btn--ghost btn--sm" type="button">Paste</button>
                 <span class="btn-group__separator" aria-hidden />
-                <button class="btn btn--ghost btn--sm" type="button">Vymazat</button>
+                <button class="btn btn--ghost btn--sm" type="button">Clear</button>
               </div>
             </div>
           </Block>
 
           <Block label="Vertical group">
             <div class="ds-row">
-              <div class="btn-group btn-group--vertical" role="group" aria-label="Navigace">
-                <button class="btn btn--outline" type="button">Nahoru</button>
-                <button class="btn btn--outline" type="button">Doprostřed</button>
-                <button class="btn btn--outline" type="button">Dolů</button>
+              <div class="btn-group btn-group--vertical" role="group" aria-label="Navigation">
+                <button class="btn btn--outline" type="button">Top</button>
+                <button class="btn btn--outline" type="button">Middle</button>
+                <button class="btn btn--outline" type="button">Bottom</button>
               </div>
             </div>
           </Block>
@@ -384,8 +389,8 @@ function Showcase() {
         title="Inputs"
         hint={
           <>
-            Komponenta <code>.input</code> — slim border, accent focus ring.
-            Velikosti sm / default / lg.
+            The <code>.input</code> component — slim border, accent focus ring.
+            Sizes sm / default / lg.
           </>
         }
       >
@@ -410,42 +415,42 @@ function Showcase() {
         title="Form controls"
         hint={
           <>
-            <code>.select</code> a <code>.textarea</code> — vizuální dvojčata{" "}
-            <code>.input</code> nad nativními prvky. Select nahrazuje nativní
-            šipku chevronem z tokenu, textarea roste s obsahem přes{" "}
+            <code>.select</code> and <code>.textarea</code> — visual twins of{" "}
+            <code>.input</code> over native elements. Select replaces the native
+            arrow with a chevron from a token, textarea grows with its content via{" "}
             <code>field-sizing: content</code> (progressive enhancement).
           </>
         }
       >
         <div class="ds-stage ds-grid" style={{ maxWidth: "32rem" }}>
           <Block label="Select — small">
-            <select class="select select--sm" aria-label="Prostředí (small)">
+            <select class="select select--sm" aria-label="Environment (small)">
               <option>Production</option>
               <option>Staging</option>
               <option>Development</option>
             </select>
           </Block>
           <Block label="Select — default">
-            <select class="select" aria-label="Prostředí (default)">
+            <select class="select" aria-label="Environment (default)">
               <option>Production</option>
               <option>Staging</option>
               <option>Development</option>
             </select>
           </Block>
           <Block label="Select — large">
-            <select class="select select--lg" aria-label="Prostředí (large)">
+            <select class="select select--lg" aria-label="Environment (large)">
               <option>Production</option>
               <option>Staging</option>
               <option>Development</option>
             </select>
           </Block>
           <Block label="Select — disabled">
-            <select class="select" aria-label="Prostředí (disabled)" disabled>
+            <select class="select" aria-label="Environment (disabled)" disabled>
               <option>Production</option>
             </select>
           </Block>
           <Block label="Textarea">
-            <textarea class="textarea" placeholder="Poznámka k nasazení…" />
+            <textarea class="textarea" placeholder="Deployment note…" />
           </Block>
           <Block label="Textarea — disabled">
             <textarea class="textarea" placeholder="Disabled" disabled />
@@ -458,9 +463,9 @@ function Showcase() {
         title="Status indicators"
         hint={
           <>
-            Stavová tečka. <code>connecting</code> navíc pulzuje přes{" "}
-            <code>@keyframes kostra-pulse</code>. <code>dot--ok</code> a{" "}
-            <code>dot--danger</code> jsou aliasy pro <code>connected</code> a{" "}
+            Status dot. <code>connecting</code> additionally pulses via{" "}
+            <code>@keyframes kostra-pulse</code>. <code>dot--ok</code> and{" "}
+            <code>dot--danger</code> are aliases for <code>connected</code> and{" "}
             <code>error</code>.
           </>
         }
@@ -480,15 +485,16 @@ function Showcase() {
         title="Dropdown menu"
         hint={
           <>
-            Postavené nad nativním <code>&lt;details&gt;</code> /{" "}
-            <code>&lt;summary&gt;</code> — žádný JS pro otevření.
+            Built on native <code>&lt;details&gt;</code> /{" "}
+            <code>&lt;summary&gt;</code> — no JS to open it. The inner{" "}
+            <code>.btn</code> behaves as a menu row.
           </>
         }
       >
         <div class="ds-stage">
           <div class="ds-popup-host">
             <details class="menu" open>
-              <summary>Možnosti ⋮</summary>
+              <summary>Options ⋮</summary>
               <div class="menu__popup" role="menu">
                 <button class="btn btn--ghost" type="button" role="menuitem">
                   Reconnect
@@ -502,7 +508,7 @@ function Showcase() {
                   role="menuitem"
                   disabled
                 >
-                  Zablokovaná akce
+                  Disabled action
                 </button>
               </div>
             </details>
@@ -515,10 +521,10 @@ function Showcase() {
         title="Dialog"
         hint={
           <>
-            Nativní <code>&lt;dialog&gt;</code> — otevření přes{" "}
-            <code>showModal()</code>, zavření přes{" "}
-            <code>&lt;form method="dialog"&gt;</code>. Kostra dodává jen CSS;
-            otevírací tlačítko má jednořádkový handler.
+            Native <code>&lt;dialog&gt;</code> — opened via{" "}
+            <code>showModal()</code>, closed via{" "}
+            <code>&lt;form method="dialog"&gt;</code>. Kostra ships only the CSS;
+            the trigger button below has a one-line open handler.
           </>
         }
       >
@@ -531,17 +537,17 @@ function Showcase() {
                 .showModal()
             }
           >
-            Otevřít dialog
+            Open dialog
           </button>
           <dialog class="dialog" id="demo-dialog">
-            <h3 style={{ margin: 0 }}>Restartovat server?</h3>
+            <h3 style={{ margin: 0 }}>Restart the server?</h3>
             <p style={{ margin: 0, color: "var(--muted-foreground)" }}>
-              Aktivní session budou odpojeny. Server naběhne zpátky během
-              pár sekund.
+              Active sessions will be disconnected. The server comes back
+              up within a few seconds.
             </p>
             <form method="dialog" class="dialog__footer">
-              <button class="btn btn--outline" value="cancel">Zrušit</button>
-              <button class="btn btn--default" value="restart">Restartovat</button>
+              <button class="btn btn--outline" value="cancel">Cancel</button>
+              <button class="btn btn--default" value="restart">Restart</button>
             </form>
           </dialog>
         </div>
@@ -550,7 +556,7 @@ function Showcase() {
       <Section
         id="badges"
         title="Badges"
-        hint="Pill chipy pro stavy a kategorie."
+        hint="Pill chips for states and categories."
       >
         <div class="ds-stage ds-row">
           <span class="badge badge--default">Default</span>
@@ -566,33 +572,33 @@ function Showcase() {
         title="Card"
         hint={
           <>
-            Kontejner pro skupinu obsahu. Holá karta spravuje vertikální
-            rytmus přímých potomků sama; anatomie <code>.card__*</code>{" "}
-            (shadcn CardHeader / CardTitle / CardDescription / CardAction /
+            A container for a group of content. A bare card manages the vertical
+            rhythm of its direct children on its own; the <code>.card__*</code>{" "}
+            anatomy (shadcn CardHeader / CardTitle / CardDescription / CardAction /
             CardFooter)
-            je volitelná nadstavba. CardContent ekvivalent neexistuje —
-            obsahem je přímý potomek karty.
+            is an optional layer. There is no CardContent equivalent —
+            content is a direct child of the card.
           </>
         }
       >
         <div class="ds-stage">
-          <Block label="Holá karta (rytmus přímých potomků)">
+          <Block label="Bare card (direct-children rhythm)">
             <div class="card" style={{ maxWidth: "28rem" }}>
-              <h3 style={{ margin: 0 }}>Připojit terminál</h3>
+              <h3 style={{ margin: 0 }}>Connect a terminal</h3>
               <p style={{ margin: 0, color: "var(--muted-foreground)" }}>
-                Token najdeš v <code>.env</code> souboru serveru.
+                You'll find the token in the server's <code>.env</code> file.
               </p>
               <input class="input input--lg" type="password" placeholder="TOKEN" />
               <button class="btn btn--default" type="button">Connect</button>
             </div>
           </Block>
 
-          <Block label="Plná anatomie (.card__header … .card__footer)">
+          <Block label="Full anatomy (.card__header … .card__footer)">
             <div class="card" style={{ maxWidth: "28rem" }}>
               <div class="card__header">
-                <h3 class="card__title">Produkční databáze</h3>
-                <p class="card__description">Primární PostgreSQL cluster, eu-central.</p>
-                <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Možnosti">
+                <h3 class="card__title">Production database</h3>
+                <p class="card__description">Primary PostgreSQL cluster, eu-central.</p>
+                <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Options">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="5" r="1" />
                     <circle cx="12" cy="12" r="1" />
@@ -601,15 +607,15 @@ function Showcase() {
                 </button>
               </div>
               <p style={{ margin: 0 }}>
-                Poslední záloha proběhla před 2 hodinami. Replikace na
-                standby uzel běží bez zpoždění.
+                The last backup ran 2 hours ago. Replication to the
+                standby node is running with no lag.
               </p>
               <span class="status">
                 <span class="dot dot--connected" aria-hidden /> primary online
               </span>
               <div class="card__footer">
-                <button class="btn btn--outline btn--sm" type="button">Zálohy</button>
-                <button class="btn btn--default btn--sm" type="button">Otevřít konzoli</button>
+                <button class="btn btn--outline btn--sm" type="button">Backups</button>
+                <button class="btn btn--default btn--sm" type="button">Open console</button>
               </div>
             </div>
           </Block>
@@ -621,27 +627,27 @@ function Showcase() {
         title="Table"
         hint={
           <>
-            <code>.table</code> — čtecí tabulka nad nativním{" "}
-            <code>&lt;table&gt;</code>: žádný rámeček ani zebra, jen spodní
-            linky a hover řádku. <code>.table--grid</code> (kostra extension)
-            zhustí mřížku pro aplikační data — mono buňky s tabular-nums,
-            svislé linky, sticky hlavička. Responsivitu řeší konzument
-            obalem s <code>overflow-x: auto</code>.
+            <code>.table</code> — a reading table over native{" "}
+            <code>&lt;table&gt;</code>: no frame, no zebra striping, just bottom
+            rules and row hover. <code>.table--grid</code> (kostra extension)
+            tightens the grid for application data — mono cells with tabular-nums,
+            vertical rules, sticky header. Responsiveness is the consumer's job:
+            wrap it with <code>overflow-x: auto</code>.
           </>
         }
       >
         <div class="ds-stage">
-          <Block label="Datová tabulka (.table)">
-            {/* Responsivita je věc konzumenta: obal s overflow-x: auto. */}
+          <Block label="Data table (.table)">
+            {/* Responsiveness is the consumer's concern: wrap with overflow-x: auto. */}
             <div style={{ overflowX: "auto" }}>
               <table class="table">
-                <caption>Přehled služeb — stav k 12. 7. 2026.</caption>
+                <caption>Service overview — as of July 12, 2026.</caption>
                 <thead>
                   <tr>
-                    <th>Služba</th>
-                    <th>Verze</th>
-                    <th>Prostředí</th>
-                    <th>Stav</th>
+                    <th>Service</th>
+                    <th>Version</th>
+                    <th>Environment</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -651,7 +657,7 @@ function Showcase() {
                     <td>production</td>
                     <td>
                       <span class="status">
-                        <span class="dot dot--connected" aria-hidden /> běží
+                        <span class="dot dot--connected" aria-hidden /> running
                       </span>
                     </td>
                   </tr>
@@ -661,17 +667,17 @@ function Showcase() {
                     <td>production</td>
                     <td>
                       <span class="status">
-                        <span class="dot dot--connecting" aria-hidden /> nasazuje se
+                        <span class="dot dot--connecting" aria-hidden /> deploying
                       </span>
                     </td>
                   </tr>
                   <tr>
-                    <td>lithium-api</td>
+                    <td>billing-api</td>
                     <td><code>0.12.1</code></td>
                     <td>staging</td>
                     <td>
                       <span class="status">
-                        <span class="dot dot--error" aria-hidden /> chyba
+                        <span class="dot dot--error" aria-hidden /> error
                       </span>
                     </td>
                   </tr>
@@ -680,7 +686,7 @@ function Showcase() {
             </div>
           </Block>
 
-          <Block label="Datagrid (.table--grid) — sticky hlavička ve scroll kontejneru">
+          <Block label="Datagrid (.table--grid) — sticky header in a scroll container">
             <div
               style={{
                 maxHeight: "13rem",
@@ -692,11 +698,11 @@ function Showcase() {
               <table class="table table--grid">
                 <thead>
                   <tr>
-                    <th>Čas</th>
-                    <th>Metoda</th>
-                    <th>Cesta</th>
+                    <th>Time</th>
+                    <th>Method</th>
+                    <th>Path</th>
                     <th>Status</th>
-                    <th>Trvání</th>
+                    <th>Duration</th>
                   </tr>
                 </thead>
                 <tbody>

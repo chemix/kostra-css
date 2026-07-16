@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,9 +12,9 @@
       <header class="ds-header">
         <h1>kostra — plain HTML showcase</h1>
         <p>
-          Stejný design system, ale renderovaný v čistém HTML. Žádný
-          framework, žádný JS, žádný build step. <a href="/">← zpět na intro</a>
-          · <a href="/preact">/preact verze →</a>
+          The same design system, rendered in plain HTML. No
+          framework, no JS, no build step. <a href="../">← back to intro</a>
+          · <a href="../preact">/preact version →</a>
         </p>
         <ul class="ds-toc">
           <li><a href="#colors">Colors</a></li>
@@ -37,8 +37,8 @@
       <section class="ds-section" id="colors">
         <h2>Colors</h2>
         <p class="ds-section__hint">
-          CSS custom properties z <code>:root</code>. Hodnoty platí pro
-          světlé schéma; <code>color-scheme</code> je <code>light dark</code>.
+          CSS custom properties from <code>:root</code>. Values apply to the
+          light scheme; <code>color-scheme</code> is <code>light dark</code>.
         </p>
         <div class="ds-swatches">
           <div class="ds-swatch">
@@ -146,35 +146,35 @@
       <section class="ds-section" id="radii">
         <h2>Radii</h2>
         <p class="ds-section__hint">
-          Pětistupňová škála od interního detailu po pill.
+          A five-step scale from internal detail to pill.
         </p>
         <div class="ds-stage ds-row">
           <div class="ds-scale">
             <div class="ds-scale__chip" style="border-radius: var(--radius-xs)"></div>
             <div>
               <div class="ds-swatch__name">--radius-xs</div>
-              <div class="ds-swatch__value">4px · kbd, code, drobné chipy</div>
+              <div class="ds-swatch__value">4px · kbd, code, tiny chips</div>
             </div>
           </div>
           <div class="ds-scale">
             <div class="ds-scale__chip" style="border-radius: var(--radius-sm)"></div>
             <div>
               <div class="ds-swatch__name">--radius-sm</div>
-              <div class="ds-swatch__value">6px · tlačítka, inputy</div>
+              <div class="ds-swatch__value">6px · buttons, inputs</div>
             </div>
           </div>
           <div class="ds-scale">
             <div class="ds-scale__chip" style="border-radius: var(--radius)"></div>
             <div>
               <div class="ds-swatch__name">--radius</div>
-              <div class="ds-swatch__value">8px · panely, dropdowny</div>
+              <div class="ds-swatch__value">8px · panels, dropdowns</div>
             </div>
           </div>
           <div class="ds-scale">
             <div class="ds-scale__chip" style="border-radius: var(--radius-lg)"></div>
             <div>
               <div class="ds-swatch__name">--radius-lg</div>
-              <div class="ds-swatch__value">14px · velký floating panel</div>
+              <div class="ds-swatch__value">14px · large floating panel</div>
             </div>
           </div>
           <div class="ds-scale">
@@ -191,7 +191,7 @@
       <section class="ds-section" id="shadows">
         <h2>Shadows</h2>
         <p class="ds-section__hint">
-          Tři stupně elevace — od jemného outline buttonu po zvednutý dropdown.
+          Three levels of elevation — from a subtle outline button to a raised dropdown.
         </p>
         <div class="ds-stage ds-row">
           <div class="ds-scale">
@@ -201,7 +201,7 @@
             ></div>
             <div>
               <div class="ds-swatch__name">--shadow-sm</div>
-              <div class="ds-swatch__value">Outline button v klidu</div>
+              <div class="ds-swatch__value">Outline button at rest</div>
             </div>
           </div>
           <div class="ds-scale">
@@ -231,14 +231,14 @@
       <section class="ds-section" id="typography">
         <h2>Typography</h2>
         <p class="ds-section__hint">
-          Font stacky <code>--font-sans</code> a <code>--font-mono</code>,
-          inline kód a klávesy.
+          Font stacks <code>--font-sans</code> and <code>--font-mono</code>,
+          inline code and keys.
         </p>
         <div class="ds-stage ds-grid">
           <div class="ds-block">
             <p class="ds-block__label">--font-sans</p>
             <p style="margin: 0; font-family: var(--font-sans); font-size: 0.95rem">
-              Sans-serif: rozhraní, popisky, tlačítka. The quick brown fox
+              Sans-serif: interface, labels, buttons. The quick brown fox
               jumps over the lazy dog. 0123456789.
             </p>
           </div>
@@ -252,8 +252,8 @@
           <div class="ds-block">
             <p class="ds-block__label">Keys (.kbd)</p>
             <p style="margin: 0">
-              <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> otevře
-              command palette, <kbd class="kbd">Esc</kbd> ji zavře.
+              <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> opens the
+              command palette, <kbd class="kbd">Esc</kbd> closes it.
             </p>
           </div>
         </div>
@@ -263,8 +263,8 @@
       <section class="ds-section" id="buttons">
         <h2>Buttons</h2>
         <p class="ds-section__hint">
-          Komponenta <code>.btn</code> inspirovaná shadcn/ui — 6 variant,
-          velikosti sm/default/lg, ikonková tlačítka a Button Group.
+          The <code>.btn</code> component, inspired by shadcn/ui — 6 variants,
+          sm/default/lg sizes, icon buttons and Button Group.
         </p>
         <div class="ds-stage">
           <div class="ds-block">
@@ -295,7 +295,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                Nový záznam
+                New record
               </button>
               <button class="btn btn--outline" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -312,7 +312,7 @@
           <div class="ds-block">
             <p class="ds-block__label">Icon only</p>
             <div class="ds-row" style="align-items: center">
-              <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Obnovit">
+              <button class="btn btn--outline btn--icon btn--sm" type="button" aria-label="Refresh">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
                   <path d="M21 3v5h-5" />
@@ -320,7 +320,7 @@
                   <path d="M3 21v-5h5" />
                 </svg>
               </button>
-              <button class="btn btn--outline btn--icon" type="button" aria-label="Obnovit">
+              <button class="btn btn--outline btn--icon" type="button" aria-label="Refresh">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
                   <path d="M21 3v5h-5" />
@@ -328,12 +328,12 @@
                   <path d="M3 21v-5h5" />
                 </svg>
               </button>
-              <button class="btn btn--default btn--icon" type="button" aria-label="Přidat">
+              <button class="btn btn--default btn--icon" type="button" aria-label="Add">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
               </button>
-              <button class="btn btn--default btn--icon btn--lg" type="button" aria-label="Přidat">
+              <button class="btn btn--default btn--icon btn--lg" type="button" aria-label="Add">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
@@ -351,25 +351,25 @@
           </div>
 
           <div class="ds-block">
-            <p class="ds-block__label">Button group — sousedící tlačítka sdílí okraj</p>
+            <p class="ds-block__label">Button group — adjacent buttons share an edge</p>
             <div class="ds-row">
-              <div class="btn-group" role="group" aria-label="Rozsah">
-                <button class="btn btn--outline" type="button">Den</button>
-                <button class="btn btn--outline" type="button">Týden</button>
-                <button class="btn btn--outline" type="button">Měsíc</button>
+              <div class="btn-group" role="group" aria-label="Range">
+                <button class="btn btn--outline" type="button">Day</button>
+                <button class="btn btn--outline" type="button">Week</button>
+                <button class="btn btn--outline" type="button">Month</button>
               </div>
             </div>
           </div>
 
           <div class="ds-block">
-            <p class="ds-block__label">Toolbar — ghost tlačítka s oddělovači</p>
+            <p class="ds-block__label">Toolbar — ghost buttons with separators</p>
             <div class="ds-row">
-              <div class="btn-group" role="group" aria-label="Nástroje">
-                <button class="btn btn--ghost btn--sm" type="button">Kopírovat</button>
+              <div class="btn-group" role="group" aria-label="Tools">
+                <button class="btn btn--ghost btn--sm" type="button">Copy</button>
                 <span class="btn-group__separator" aria-hidden></span>
-                <button class="btn btn--ghost btn--sm" type="button">Vložit</button>
+                <button class="btn btn--ghost btn--sm" type="button">Paste</button>
                 <span class="btn-group__separator" aria-hidden></span>
-                <button class="btn btn--ghost btn--sm" type="button">Vymazat</button>
+                <button class="btn btn--ghost btn--sm" type="button">Clear</button>
               </div>
             </div>
           </div>
@@ -377,10 +377,10 @@
           <div class="ds-block">
             <p class="ds-block__label">Vertical group</p>
             <div class="ds-row">
-              <div class="btn-group btn-group--vertical" role="group" aria-label="Navigace">
-                <button class="btn btn--outline" type="button">Nahoru</button>
-                <button class="btn btn--outline" type="button">Doprostřed</button>
-                <button class="btn btn--outline" type="button">Dolů</button>
+              <div class="btn-group btn-group--vertical" role="group" aria-label="Navigation">
+                <button class="btn btn--outline" type="button">Top</button>
+                <button class="btn btn--outline" type="button">Middle</button>
+                <button class="btn btn--outline" type="button">Bottom</button>
               </div>
             </div>
           </div>
@@ -391,8 +391,8 @@
       <section class="ds-section" id="inputs">
         <h2>Inputs</h2>
         <p class="ds-section__hint">
-          Komponenta <code>.input</code> — slim border, accent focus ring.
-          Velikosti sm / default / lg.
+          The <code>.input</code> component — slim border, accent focus ring.
+          Sizes sm / default / lg.
         </p>
         <div class="ds-stage ds-grid" style="max-width: 32rem">
           <div class="ds-block">
@@ -418,15 +418,15 @@
       <section class="ds-section" id="form-controls">
         <h2>Form controls</h2>
         <p class="ds-section__hint">
-          <code>.select</code> a <code>.textarea</code> — vizuální dvojčata
-          <code>.input</code> nad nativními prvky. Select nahrazuje nativní
-          šipku chevronem z tokenu, textarea roste s obsahem přes
+          <code>.select</code> and <code>.textarea</code> — visual twins of
+          <code>.input</code> over native elements. Select replaces the native
+          arrow with a chevron from a token, textarea grows with its content via
           <code>field-sizing: content</code> (progressive enhancement).
         </p>
         <div class="ds-stage ds-grid" style="max-width: 32rem">
           <div class="ds-block">
             <p class="ds-block__label">Select — small</p>
-            <select class="select select--sm" aria-label="Prostředí (small)">
+            <select class="select select--sm" aria-label="Environment (small)">
               <option>Production</option>
               <option>Staging</option>
               <option>Development</option>
@@ -434,7 +434,7 @@
           </div>
           <div class="ds-block">
             <p class="ds-block__label">Select — default</p>
-            <select class="select" aria-label="Prostředí (default)">
+            <select class="select" aria-label="Environment (default)">
               <option>Production</option>
               <option>Staging</option>
               <option>Development</option>
@@ -442,7 +442,7 @@
           </div>
           <div class="ds-block">
             <p class="ds-block__label">Select — large</p>
-            <select class="select select--lg" aria-label="Prostředí (large)">
+            <select class="select select--lg" aria-label="Environment (large)">
               <option>Production</option>
               <option>Staging</option>
               <option>Development</option>
@@ -450,13 +450,13 @@
           </div>
           <div class="ds-block">
             <p class="ds-block__label">Select — disabled</p>
-            <select class="select" aria-label="Prostředí (disabled)" disabled>
+            <select class="select" aria-label="Environment (disabled)" disabled>
               <option>Production</option>
             </select>
           </div>
           <div class="ds-block">
             <p class="ds-block__label">Textarea</p>
-            <textarea class="textarea" placeholder="Poznámka k nasazení…"></textarea>
+            <textarea class="textarea" placeholder="Deployment note…"></textarea>
           </div>
           <div class="ds-block">
             <p class="ds-block__label">Textarea — disabled</p>
@@ -469,10 +469,10 @@
       <section class="ds-section" id="status">
         <h2>Status indicators</h2>
         <p class="ds-section__hint">
-          Stavová tečka. <code>connecting</code> navíc pulzuje přes
-          <code>@keyframes kostra-pulse</code>. <code>dot--ok</code> a
-          <code>dot--danger</code> jsou aliasy pro <code>connected</code>
-          a <code>error</code>.
+          Status dot. <code>connecting</code> additionally pulses via
+          <code>@keyframes kostra-pulse</code>. <code>dot--ok</code> and
+          <code>dot--danger</code> are aliases for <code>connected</code>
+          and <code>error</code>.
         </p>
         <div class="ds-stage ds-grid ds-grid--gap-sm">
           <span class="status"><span class="dot dot--idle" aria-hidden></span> Idle</span>
@@ -487,18 +487,18 @@
       <section class="ds-section" id="menu">
         <h2>Dropdown menu</h2>
         <p class="ds-section__hint">
-          Postavené nad nativním <code>&lt;details&gt;</code> /
-          <code>&lt;summary&gt;</code> — žádný JS pro otevření. Vnitřní
-          <code>.btn</code> se chová jako řádka menu.
+          Built on native <code>&lt;details&gt;</code> /
+          <code>&lt;summary&gt;</code> — no JS to open it. The inner
+          <code>.btn</code> behaves as a menu row.
         </p>
         <div class="ds-stage">
           <div class="ds-popup-host">
             <details class="menu" open>
-              <summary>Možnosti ⋮</summary>
+              <summary>Options ⋮</summary>
               <div class="menu__popup" role="menu">
                 <button class="btn btn--ghost" type="button" role="menuitem">Reconnect</button>
                 <button class="btn btn--ghost" type="button" role="menuitem">Settings</button>
-                <button class="btn btn--ghost" type="button" role="menuitem" disabled>Zablokovaná akce</button>
+                <button class="btn btn--ghost" type="button" role="menuitem" disabled>Disabled action</button>
               </div>
             </details>
           </div>
@@ -509,10 +509,10 @@
       <section class="ds-section" id="dialog">
         <h2>Dialog</h2>
         <p class="ds-section__hint">
-          Nativní <code>&lt;dialog&gt;</code> — otevření přes
-          <code>showModal()</code>, zavření přes
-          <code>&lt;form method="dialog"&gt;</code>. Kostra dodává jen CSS;
-          otevírací tlačítko níže má jediný řádek inline skriptu.
+          Native <code>&lt;dialog&gt;</code> — opened via
+          <code>showModal()</code>, closed via
+          <code>&lt;form method="dialog"&gt;</code>. Kostra ships only the CSS;
+          the trigger button below has a one-line open handler.
         </p>
         <div class="ds-stage">
           <button
@@ -520,17 +520,17 @@
             type="button"
             onclick="document.getElementById('demo-dialog').showModal()"
           >
-            Otevřít dialog
+            Open dialog
           </button>
           <dialog class="dialog" id="demo-dialog">
-            <h3 style="margin: 0">Restartovat server?</h3>
+            <h3 style="margin: 0">Restart the server?</h3>
             <p style="margin: 0; color: var(--muted-foreground)">
-              Aktivní session budou odpojeny. Server naběhne zpátky během
-              pár sekund.
+              Active sessions will be disconnected. The server comes back
+              up within a few seconds.
             </p>
             <form method="dialog" class="dialog__footer">
-              <button class="btn btn--outline" value="cancel">Zrušit</button>
-              <button class="btn btn--default" value="restart">Restartovat</button>
+              <button class="btn btn--outline" value="cancel">Cancel</button>
+              <button class="btn btn--default" value="restart">Restart</button>
             </form>
           </dialog>
         </div>
@@ -540,7 +540,7 @@
       <section class="ds-section" id="badges">
         <h2>Badges</h2>
         <p class="ds-section__hint">
-          Pill chipy pro stavy a kategorie.
+          Pill chips for states and categories.
         </p>
         <div class="ds-stage ds-row">
           <span class="badge badge--default">Default</span>
@@ -555,20 +555,20 @@
       <section class="ds-section" id="card">
         <h2>Card</h2>
         <p class="ds-section__hint">
-          Kontejner pro skupinu obsahu. Holá karta spravuje vertikální
-          rytmus přímých potomků sama; anatomie <code>.card__*</code>
-          (shadcn CardHeader / CardTitle / CardDescription / CardAction /
+          A container for a group of content. A bare card manages the vertical
+          rhythm of its direct children on its own; the <code>.card__*</code>
+          anatomy (shadcn CardHeader / CardTitle / CardDescription / CardAction /
           CardFooter)
-          je volitelná nadstavba. CardContent ekvivalent neexistuje —
-          obsahem je přímý potomek karty.
+          is an optional layer. There is no CardContent equivalent —
+          content is a direct child of the card.
         </p>
         <div class="ds-stage">
           <div class="ds-block">
-            <p class="ds-block__label">Holá karta (rytmus přímých potomků)</p>
+            <p class="ds-block__label">Bare card (direct-children rhythm)</p>
             <div class="card" style="max-width: 28rem">
-              <h3 style="margin: 0">Připojit terminál</h3>
+              <h3 style="margin: 0">Connect a terminal</h3>
               <p style="margin: 0; color: var(--muted-foreground)">
-                Token najdeš v <code>.env</code> souboru serveru.
+                You'll find the token in the server's <code>.env</code> file.
               </p>
               <input class="input input--lg" type="password" placeholder="TOKEN" />
               <button class="btn btn--default" type="button">Connect</button>
@@ -576,12 +576,12 @@
           </div>
 
           <div class="ds-block">
-            <p class="ds-block__label">Plná anatomie (.card__header … .card__footer)</p>
+            <p class="ds-block__label">Full anatomy (.card__header … .card__footer)</p>
             <div class="card" style="max-width: 28rem">
               <div class="card__header">
-                <h3 class="card__title">Produkční databáze</h3>
-                <p class="card__description">Primární PostgreSQL cluster, eu-central.</p>
-                <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Možnosti">
+                <h3 class="card__title">Production database</h3>
+                <p class="card__description">Primary PostgreSQL cluster, eu-central.</p>
+                <button class="btn btn--ghost btn--icon card__action" type="button" aria-label="Options">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="5" r="1" />
                     <circle cx="12" cy="12" r="1" />
@@ -590,15 +590,15 @@
                 </button>
               </div>
               <p style="margin: 0">
-                Poslední záloha proběhla před 2 hodinami. Replikace na
-                standby uzel běží bez zpoždění.
+                The last backup ran 2 hours ago. Replication to the
+                standby node is running with no lag.
               </p>
               <span class="status">
                 <span class="dot dot--connected" aria-hidden></span> primary online
               </span>
               <div class="card__footer">
-                <button class="btn btn--outline btn--sm" type="button">Zálohy</button>
-                <button class="btn btn--default btn--sm" type="button">Otevřít konzoli</button>
+                <button class="btn btn--outline btn--sm" type="button">Backups</button>
+                <button class="btn btn--default btn--sm" type="button">Open console</button>
               </div>
             </div>
           </div>
@@ -609,26 +609,26 @@
       <section class="ds-section" id="table">
         <h2>Table</h2>
         <p class="ds-section__hint">
-          <code>.table</code> — čtecí tabulka nad nativním
-          <code>&lt;table&gt;</code>: žádný rámeček ani zebra, jen spodní
-          linky a hover řádku. <code>.table--grid</code> (kostra extension)
-          zhustí mřížku pro aplikační data — mono buňky s tabular-nums,
-          svislé linky, sticky hlavička. Responsivitu řeší konzument
-          obalem s <code>overflow-x: auto</code>.
+          <code>.table</code> — a reading table over native
+          <code>&lt;table&gt;</code>: no frame, no zebra striping, just bottom
+          rules and row hover. <code>.table--grid</code> (kostra extension)
+          tightens the grid for application data — mono cells with tabular-nums,
+          vertical rules, sticky header. Responsiveness is the consumer's job:
+          wrap it with <code>overflow-x: auto</code>.
         </p>
         <div class="ds-stage">
           <div class="ds-block">
-            <p class="ds-block__label">Datová tabulka (.table)</p>
-            <!-- Responsivita je věc konzumenta: obal s overflow-x: auto. -->
+            <p class="ds-block__label">Data table (.table)</p>
+            <!-- Responsiveness is the consumer's concern: wrap with overflow-x: auto. -->
             <div style="overflow-x: auto">
               <table class="table">
-                <caption>Přehled služeb — stav k 12. 7. 2026.</caption>
+                <caption>Service overview — as of July 12, 2026.</caption>
                 <thead>
                   <tr>
-                    <th>Služba</th>
-                    <th>Verze</th>
-                    <th>Prostředí</th>
-                    <th>Stav</th>
+                    <th>Service</th>
+                    <th>Version</th>
+                    <th>Environment</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -636,19 +636,19 @@
                     <td>kostra</td>
                     <td><code>2.3.0</code></td>
                     <td>production</td>
-                    <td><span class="status"><span class="dot dot--connected" aria-hidden></span> běží</span></td>
+                    <td><span class="status"><span class="dot dot--connected" aria-hidden></span> running</span></td>
                   </tr>
                   <tr>
                     <td>warpwrap</td>
                     <td><code>1.8.4</code></td>
                     <td>production</td>
-                    <td><span class="status"><span class="dot dot--connecting" aria-hidden></span> nasazuje se</span></td>
+                    <td><span class="status"><span class="dot dot--connecting" aria-hidden></span> deploying</span></td>
                   </tr>
                   <tr>
-                    <td>lithium-api</td>
+                    <td>billing-api</td>
                     <td><code>0.12.1</code></td>
                     <td>staging</td>
-                    <td><span class="status"><span class="dot dot--error" aria-hidden></span> chyba</span></td>
+                    <td><span class="status"><span class="dot dot--error" aria-hidden></span> error</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -657,7 +657,7 @@
 
           <div class="ds-block">
             <p class="ds-block__label">
-              Datagrid (.table--grid) — sticky hlavička ve scroll kontejneru
+              Datagrid (.table--grid) — sticky header in a scroll container
             </p>
             <div
               style="max-height: 13rem; overflow: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-sm)"
@@ -665,11 +665,11 @@
               <table class="table table--grid">
                 <thead>
                   <tr>
-                    <th>Čas</th>
-                    <th>Metoda</th>
-                    <th>Cesta</th>
+                    <th>Time</th>
+                    <th>Method</th>
+                    <th>Path</th>
                     <th>Status</th>
-                    <th>Trvání</th>
+                    <th>Duration</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -1,15 +1,16 @@
-# MAPPING.md — migrační tahák kostra → Tailwind + shadcn/ui
+# MAPPING.md — migration cheat sheet kostra → Tailwind + shadcn/ui
 
-Kostra je stavěná na přerůst: tokeny přímo implementují shadcn theme kontrakt
-a varianty tříd kopírují shadcn slovník. Migrace je proto záměna stylesheetu
-plus mechanický rename tříd na komponenty (jde napsat i codemodem).
+Kostra is built to be outgrown: tokens directly implement the shadcn theme
+contract and class variants copy the shadcn vocabulary. Migration is therefore
+a stylesheet swap plus a mechanical rename of classes to components (it can
+even be written as a codemod).
 
-## 1. Tokeny
+## 1. Tokens
 
-### Tokeny shadcn kontraktu — identita
+### Tokens of the shadcn contract — identity
 
-Tyto tokeny **jsou** shadcn theme kontrakt, jméno i sémantika 1:1. Žádné
-mapování není potřeba — shadcn projekt je spotřebuje beze změny:
+These tokens **are** the shadcn theme contract, name and semantics 1:1. No
+mapping is needed — a shadcn project consumes them unchanged:
 
 `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`,
 `--popover-foreground`, `--primary`, `--primary-foreground`, `--secondary`,
@@ -17,75 +18,76 @@ mapování není potřeba — shadcn projekt je spotřebuje beze změny:
 `--accent-foreground`, `--destructive`, `--destructive-foreground`,
 `--border`, `--input`, `--ring`, `--radius`.
 
-Pozn. k sémantice (shodná se shadcn): `--muted` je tlumené **pozadí** (tlumený
-text je `--muted-foreground`); `--secondary` je pozadí sekundárních akcí —
-v kostře alias `var(--muted)` (`--secondary-foreground` = `--foreground`),
-shadcn projekt může oba odladit nezávisle; `--accent` je jemné hover/subtle
-**pozadí** (primární akční barva je `--primary`); `--input` je **barva
-rámečku** input prvků; `--ring` je **barva** focus ringu (ring sám se skládá
-v komponentě).
+Note on semantics (identical to shadcn): `--muted` is a muted **background**
+(muted text is `--muted-foreground`); `--secondary` is the background of
+secondary actions — in kostra an alias of `var(--muted)`
+(`--secondary-foreground` = `--foreground`), a shadcn project can tune both
+independently; `--accent` is a subtle hover/subtle **background** (the primary
+action color is `--primary`); `--input` is the **border color** of input
+elements; `--ring` is the **color** of the focus ring (the ring itself is
+composed in the component).
 
-Odvozené radiusy `--radius-sm/-xs/-lg` počítá kostra `calc()`em z `--radius`,
-stejně jako shadcn — celou škálu ladí jedno číslo.
+The derived radii `--radius-sm/-xs/-lg` are computed by kostra with `calc()`
+from `--radius`, same as shadcn — a single number tunes the whole scale.
 
-### Kostra extensions — mimo kontrakt
+### Kostra extensions — outside the contract
 
-Shadcn kontrakt tyhle tokeny nemá; migrující projekt si je donese sám
-(běžná shadcn thémata je stejně doplňují):
+The shadcn contract does not have these tokens; a migrating project brings
+them along itself (common shadcn themes add them anyway):
 
-| kostra token | poznámka pro shadcn projekt |
+| kostra token | note for a shadcn project |
 |---|---|
-| `--success`, `--warning` | doplň jako vlastní tokeny (běžná praxe v shadcn thématech) |
-| `--border-soft`, `--border-strong` | odstíny borderů; případně nahraď `--border` + opacity utility |
-| `--surface-translucent` | translucentní surface pro ghost/trigger stavy |
-| `--ring-destructive` | ring destruktivních akcí; v shadcn se řeší v komponentě (`focus-visible:ring-destructive/20`) |
-| `--overlay` | podklad `::backdrop` modálního dialogu; shadcn řeší v komponentě (`DialogOverlay`, `bg-black/50`) |
-| `--select-chevron` | SVG data-URI chevronu pro `.select`; shadcn řeší ikonou v komponentě (`ChevronDownIcon`) |
-| `--radius-pill` | ekvivalent `rounded-full` |
-| `--font-sans`, `--font-mono` | mapuj na `--font-sans`/`--font-mono` v `@theme` |
-| `--shadow-sm/-md/-lg` | mapuj na Tailwind shadow škálu, nebo ponech |
-| `--transition-base`, `--transition-with-shadow` | v Tailwindu řeší `transition-*` utility |
+| `--success`, `--warning` | add as custom tokens (common practice in shadcn themes) |
+| `--border-soft`, `--border-strong` | border shades; alternatively replace with `--border` + opacity utilities |
+| `--surface-translucent` | translucent surface for ghost/trigger states |
+| `--ring-destructive` | ring of destructive actions; shadcn handles it in the component (`focus-visible:ring-destructive/20`) |
+| `--overlay` | backdrop of a modal dialog's `::backdrop`; shadcn handles it in the component (`DialogOverlay`, `bg-black/50`) |
+| `--select-chevron` | SVG data-URI chevron for `.select`; shadcn handles it with an icon in the component (`ChevronDownIcon`) |
+| `--radius-pill` | equivalent of `rounded-full` |
+| `--font-sans`, `--font-mono` | map to `--font-sans`/`--font-mono` in `@theme` |
+| `--shadow-sm/-md/-lg` | map to the Tailwind shadow scale, or keep |
+| `--transition-base`, `--transition-with-shadow` | in Tailwind handled by `transition-*` utilities |
 
-Hover odstíny tokeny nemají — komponenty je skládají přes
+Hover shades have no tokens — components compose them via
 `color-mix(in oklab, var(--primary) 88%, var(--foreground))`
-(shadcn ekvivalent: `bg-primary/90`).
+(shadcn equivalent: `bg-primary/90`).
 
-### Historické mapování — stará kostra → dnešní tokeny
+### Historical mapping — old kostra → today's tokens
 
-Pro konzumenty migrující ze staré kostry (před renamem, např. warpwrap).
-Stejný rename jako proběhl v kostře; pozor na sémantické pasti — `--muted`
-a `--accent` dnes existují s novým významem a `--ring-*` mění obsah
-(hotový box-shadow → jen barva):
+For consumers migrating from the old kostra (before the rename, e.g.
+warpwrap). The same rename that took place in kostra; beware the semantic
+traps — `--muted` and `--accent` exist today with a new meaning, and
+`--ring-*` changes its content (a finished box-shadow → color only):
 
-| starý název | nový název | poznámka |
+| old name | new name | note |
 |---|---|---|
 | `--bg` | `--background` | |
 | `--text` | `--foreground` | |
 | `--panel` | `--card` | |
-| `--panel-soft` | `--card` | sloučeno do `--card` |
-| `--panel-2` | `--muted` | tlumené pozadí |
-| `--muted` | `--muted-foreground` | ⚠️ starý `--muted` byl text; dnešní `--muted` je pozadí |
+| `--panel-soft` | `--card` | merged into `--card` |
+| `--panel-2` | `--muted` | muted background |
+| `--muted` | `--muted-foreground` | ⚠️ the old `--muted` was text; today's `--muted` is a background |
 | `--line` | `--border` | |
 | `--line-soft` | `--border-soft` | extension |
 | `--line-strong` | `--border-strong` | extension |
-| `--accent` | `--primary` | ⚠️ starý `--accent` byl akční barva; dnešní `--accent` je subtle bg |
+| `--accent` | `--primary` | ⚠️ the old `--accent` was the action color; today's `--accent` is a subtle bg |
 | `--accent-soft` | `--accent` | |
-| `--accent-strong` | zrušen | hover přes `color-mix(in oklab, var(--primary) 88%, var(--foreground))` |
+| `--accent-strong` | removed | hover via `color-mix(in oklab, var(--primary) 88%, var(--foreground))` |
 | `--on-accent` | `--primary-foreground` | |
 | `--danger` | `--destructive` | |
-| `--danger-strong` | zrušen | hover přes `color-mix` s `--destructive` |
+| `--danger-strong` | removed | hover via `color-mix` with `--destructive` |
 | `--on-danger` | `--destructive-foreground` | |
-| `--ring-accent` | `--ring` | ⚠️ ruční krok, sed ho nedělá — starý token byl hotový box-shadow, nový je jen barva; ring se skládá v komponentě (`box-shadow: 0 0 0 3px var(--ring)`) |
-| `--ring-danger` | `--ring-destructive` | ⚠️ ruční krok, stejná změna sémantiky (box-shadow → barva); extension |
-| `--radius-md` | `--radius` | základ škály (8px); `--radius-sm/-xs/-lg` se odvozují `calc()`em |
+| `--ring-accent` | `--ring` | ⚠️ manual step, the sed does not do it — the old token was a finished box-shadow, the new one is just a color; the ring is composed in the component (`box-shadow: 0 0 0 3px var(--ring)`) |
+| `--ring-danger` | `--ring-destructive` | ⚠️ manual step, same semantic change (box-shadow → color); extension |
+| `--radius-md` | `--radius` | base of the scale (8px); `--radius-sm/-xs/-lg` are derived with `calc()` |
 
-Rename provede tenhle sed (verze opravená po ostrém běhu na warpwrapu —
-doplněn `--on-danger`, `--radius-md` a `\b` u `--danger`). Na pořadí
-záleží: delší/specifičtější pattern musí stát před kratším, který je v něm
-obsažený (`--accent-*` před `--accent`, `--on-danger` a `--danger-strong`
-před `--danger`; případný budoucí řádek na `--radius` by musel až za
-`--radius-md`). `--accent` a `--muted` se navíc „recyklují“, proto
-placeholdery:
+The rename is done by this sed (version fixed after a live run on warpwrap —
+added `--on-danger`, `--radius-md` and `\b` on `--danger`). Order matters:
+the longer/more specific pattern must come before the shorter one contained
+in it (`--accent-*` before `--accent`, `--on-danger` and `--danger-strong`
+before `--danger`; a possible future line for `--radius` would have to come
+after `--radius-md`). Additionally, `--accent` and `--muted` get "recycled",
+hence the placeholders:
 
 ```bash
 f=src/client/styles.css
@@ -111,55 +113,56 @@ sed -i \
   "$f"
 ```
 
-⚠️ **Skript pouštěj jen na CSS soubory.** Sed nezná kontext — v TSX/TS/HTML
-přepíše i obyčejné stringy. Reálný případ z warpwrapu: CLI flag
-`--dangerously-skip-permissions` v TSX literálu skončil jako neexistující
-`--destructiveously-skip-permissions` (dnešní `\b` u `--danger` právě tohle
-blokuje, ale např. doslovné `--text` nebo `--bg` v ne-CSS stringu projde
-pořád). Zásahy mimo CSS projdi ručně přes `git diff`. Post-check na
-zkomoleniny — nový název přilepený rovnou k dalšímu písmenu:
+⚠️ **Run the script on CSS files only.** Sed knows no context — in TSX/TS/HTML
+it rewrites ordinary strings too. A real case from warpwrap: the CLI flag
+`--dangerously-skip-permissions` in a TSX literal ended up as the nonexistent
+`--destructiveously-skip-permissions` (today's `\b` on `--danger` blocks
+exactly this, but e.g. a literal `--text` or `--bg` in a non-CSS string still
+slips through). Review hits outside CSS manually via `git diff`. Post-check
+for mangled names — a new name glued directly to another letter:
 
 ```bash
 grep -rnE -- '--(background|foreground|card|muted|accent|primary|border|destructive|ring|radius)[a-z]' src/
 ```
 
-Prázdný výstup = žádný rename nepřetekl do delšího slova (artefakt typu
+Empty output = no rename bled into a longer word (an artifact like
 `--destructiveously`).
 
-Pak ručně:
+Then manually:
 
-- výskyty `--__PRIMARY_HOVER__`/`--__DESTR_HOVER__` nahradit color-mixem
-  (viz výše) a sloučit duplicitní `--card` definice (vznikají z `--panel`
-  i `--panel-soft`);
-- `--ring-accent` a `--ring-danger` skript **záměrně nepřejmenovává**,
-  protože nejde o prostý rename — mění se sémantika. Starý token byl hotový
-  box-shadow (`box-shadow: var(--ring-accent)`), nové `--ring` /
-  `--ring-destructive` jsou jen **barvy**. Postup: v definici tokenu ponech
-  jen barvu ringu a přejmenuj (`--ring-accent` → `--ring`, `--ring-danger`
-  → `--ring-destructive`); na každém místě použití slož ring v komponentě:
-  `box-shadow: 0 0 0 3px var(--ring)` (resp. `var(--ring-destructive)`).
-  Slepý sed by nechal barvu tam, kde se čeká celý box-shadow, a focus ring
-  by tiše zmizel.
+- replace occurrences of `--__PRIMARY_HOVER__`/`--__DESTR_HOVER__` with the
+  color-mix (see above) and merge duplicate `--card` definitions (they arise
+  from `--panel` and `--panel-soft`);
+- the script **deliberately does not rename** `--ring-accent` and
+  `--ring-danger`, because it is not a plain rename — the semantics change.
+  The old token was a finished box-shadow (`box-shadow: var(--ring-accent)`),
+  the new `--ring` / `--ring-destructive` are just **colors**. Procedure: in
+  the token definition keep only the ring color and rename (`--ring-accent`
+  → `--ring`, `--ring-danger` → `--ring-destructive`); at every usage site
+  compose the ring in the component:
+  `box-shadow: 0 0 0 3px var(--ring)` (or `var(--ring-destructive)`).
+  A blind sed would leave a color where a whole box-shadow is expected, and
+  the focus ring would silently disappear.
 
-## 2. Třídy → shadcn komponenty
+## 2. Classes → shadcn components
 
-| kostra třída | shadcn | varianty |
+| kostra class | shadcn | variants |
 |---|---|---|
 | `.btn` | `Button` | `btn--default` → `variant="default"` · `btn--secondary` → `variant="secondary"` · `btn--destructive` → `variant="destructive"` · `btn--outline` → `variant="outline"` · `btn--ghost` → `variant="ghost"` · `btn--link` → `variant="link"` · `btn--sm` → `size="sm"` · `btn--lg` → `size="lg"` · `btn--icon` → `size="icon"` |
 | `.btn-group` | `ButtonGroup` | `btn-group--vertical` → `orientation="vertical"` · `btn-group__separator` → `ButtonGroupSeparator` |
-| `.badge` | `Badge` | `badge--default` → `variant="default"` · `badge--secondary` → `variant="secondary"` · `badge--outline` → `variant="outline"` · `badge--destructive` → `variant="destructive"` · `badge--success` → bez protějšku (kostra extension, donést vlastní variantu) |
-| `.input` | `Input` | `input--sm`/`input--lg` → vlastní size prop/třída (shadcn Input má jednu velikost) |
-| `.select` | `Select` | nativní `<select>` → `SelectTrigger`/`SelectContent`/`SelectItem`; `select--sm`/`select--lg` → kostra extension (shadcn Select má jednu velikost) |
+| `.badge` | `Badge` | `badge--default` → `variant="default"` · `badge--secondary` → `variant="secondary"` · `badge--outline` → `variant="outline"` · `badge--destructive` → `variant="destructive"` · `badge--success` → no counterpart (kostra extension, bring your own variant) |
+| `.input` | `Input` | `input--sm`/`input--lg` → custom size prop/class (shadcn Input has a single size) |
+| `.select` | `Select` | native `<select>` → `SelectTrigger`/`SelectContent`/`SelectItem`; `select--sm`/`select--lg` → kostra extension (shadcn Select has a single size) |
 | `.textarea` | `Textarea` | |
-| `.card` | `Card` | `card__header` → `CardHeader` · `card__title` → `CardTitle` · `card__description` → `CardDescription` · `card__action` → `CardAction` · `card__footer` → `CardFooter`; `CardContent` nemá kostra třídu — jeho roli plní přímý potomek karty (vertikální rytmus), při migraci obsahové děti obal do `CardContent` |
-| `.table` | `Table` | nativní sub-elementy → komponenty: `<thead>` → `TableHeader` · `<tbody>` → `TableBody` · `<tr>` → `TableRow` · `<th>` → `TableHead` · `<td>` → `TableCell` · `<caption>` → `TableCaption` |
-| `.table--grid` | — | bez protějšku, kostra extension (shadcn DataTable je TanStack komponenta, ne styl); ponechat, nebo nahradit vlastní DataTable |
-| `.menu` + `.menu__popup` | `DropdownMenu` | `<summary>` → `DropdownMenuTrigger`, `.menu__popup` → `DropdownMenuContent`, položky → `DropdownMenuItem` |
-| `.dialog` | `Dialog` | `<dialog class="dialog">` → `DialogContent`, otevírací tlačítko → `DialogTrigger`, titulek/text → `DialogTitle`/`DialogDescription`, `.dialog__footer` → `DialogFooter`; `::backdrop` → `DialogOverlay` |
+| `.card` | `Card` | `card__header` → `CardHeader` · `card__title` → `CardTitle` · `card__description` → `CardDescription` · `card__action` → `CardAction` · `card__footer` → `CardFooter`; `CardContent` has no kostra class — its role is played by a direct child of the card (vertical rhythm), when migrating wrap content children in `CardContent` |
+| `.table` | `Table` | native sub-elements → components: `<thead>` → `TableHeader` · `<tbody>` → `TableBody` · `<tr>` → `TableRow` · `<th>` → `TableHead` · `<td>` → `TableCell` · `<caption>` → `TableCaption` |
+| `.table--grid` | — | no counterpart, kostra extension (shadcn DataTable is a TanStack component, not a style); keep, or replace with your own DataTable |
+| `.menu` + `.menu__popup` | `DropdownMenu` | `<summary>` → `DropdownMenuTrigger`, `.menu__popup` → `DropdownMenuContent`, items → `DropdownMenuItem` |
+| `.dialog` | `Dialog` | `<dialog class="dialog">` → `DialogContent`, the opening button → `DialogTrigger`, title/text → `DialogTitle`/`DialogDescription`, `.dialog__footer` → `DialogFooter`; `::backdrop` → `DialogOverlay` |
 | `.kbd` | `Kbd` | |
-| `.dot`, `.status` | — | bez protějšku, kostra extension; ponechat nebo nahradit ad hoc |
+| `.dot`, `.status` | — | no counterpart, kostra extension; keep or replace ad hoc |
 
-Příklad renamu:
+Rename example:
 
 ```html
 <!-- kostra -->
@@ -171,20 +174,21 @@ Příklad renamu:
 <Button variant="outline" size="sm">Refresh</Button>
 ```
 
-Pravidlo pro smíšené projekty: kde už shadcn běží, staví se nové UI v shadcn
-a kostra třídy se vyměňují oportunisticky (když se kód stejně sahá).
+Rule for mixed projects: where shadcn already runs, new UI is built in shadcn
+and kostra classes are swapped out opportunistically (whenever the code is
+touched anyway).
 
-## 3. Kostra `:root` jako shadcn théma
+## 3. Kostra `:root` as a shadcn theme
 
-`:root` + dark blok z `kostra.css` **je** hotové shadcn théma — vizuální
-identita projektu přežije migraci beze změny. V cílovém Tailwind v4 + shadcn
-projektu:
+The `:root` + dark block from `kostra.css` **is** a finished shadcn theme —
+the project's visual identity survives the migration unchanged. In the target
+Tailwind v4 + shadcn project:
 
 ```css
-/* globals.css cílového shadcn projektu */
+/* globals.css of the target shadcn project */
 @import "tailwindcss";
 
-/* sem se vloží :root + dark blok z kostra.css beze změny */
+/* the :root + dark block from kostra.css goes here unchanged */
 
 @theme inline {
   --color-background: var(--background);
@@ -193,11 +197,11 @@ projektu:
   --color-primary-foreground: var(--primary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  /* … standardní shadcn @theme inline mapování zbylých tokenů … */
+  /* … the standard shadcn @theme inline mapping of the remaining tokens … */
 }
 ```
 
-Po dobu přechodu můžou `kostra.css` a Tailwind běžet vedle sebe: komponentová
-pravidla kostry žijí v `@layer kostra`, takže nevrstvené Tailwind utility je
-deterministicky přepíšou. Tokenové `:root`/dark bloky jsou nevrstvené — vidí
-je obě strany.
+During the transition, `kostra.css` and Tailwind can run side by side: kostra's
+component rules live in `@layer kostra`, so the consumer's unlayered Tailwind
+utilities deterministically override them. The token `:root`/dark blocks are
+unlayered — both sides see them.

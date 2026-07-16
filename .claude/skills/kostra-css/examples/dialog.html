@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>kostra — dialog</title>
@@ -11,10 +11,10 @@
   <body>
     <h1>Dialog</h1>
     <p>
-      Postaveno nad nativním <code>&lt;dialog&gt;</code> — otevření přes
-      <code>showModal()</code>, zavření přes
-      <code>&lt;form method="dialog"&gt;</code>. Kostra dodává jen CSS;
-      jediný JS je jednořádkové otevření na tlačítku.
+      Built on native <code>&lt;dialog&gt;</code> — opened via
+      <code>showModal()</code>, closed via
+      <code>&lt;form method="dialog"&gt;</code>. Kostra ships only the CSS;
+      the only JS is the one-line open handler on the trigger button.
     </p>
 
     <button
@@ -22,18 +22,18 @@
       type="button"
       onclick="document.getElementById('demo-dialog').showModal()"
     >
-      Otevřít dialog
+      Open dialog
     </button>
 
     <dialog class="dialog" id="demo-dialog">
-      <h3 style="margin: 0">Restartovat server?</h3>
+      <h3 style="margin: 0">Restart server?</h3>
       <p style="margin: 0; color: var(--muted-foreground)">
-        Aktivní session budou odpojeny. Server naběhne zpátky během
-        pár sekund.
+        Active sessions will be disconnected. The server comes back up
+        within a few seconds.
       </p>
       <form method="dialog" class="dialog__footer">
-        <button class="btn btn--outline" value="cancel">Zrušit</button>
-        <button class="btn btn--default" value="restart">Restartovat</button>
+        <button class="btn btn--outline" value="cancel">Cancel</button>
+        <button class="btn btn--default" value="restart">Restart</button>
       </form>
     </dialog>
   </body>

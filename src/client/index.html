@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>kostra — minimalistický CSS design system</title>
+    <title>kostra — minimalist CSS design system</title>
     <link rel="stylesheet" href="./styles.css" />
     <style>
-      /* Layout uvnitř landing page — design system samotný layout neřeší. */
+      /* Layout inside the landing page — the design system itself doesn't do layout. */
       .page {
         max-width: 56rem;
         margin: 0 auto;
@@ -76,28 +76,30 @@
       <header>
         <h1>kostra</h1>
         <p class="lead">
-          Minimalistický CSS design system nad nativními HTML prvky.
-          Jeden soubor, žádné JS závislosti, jeden styl, který drop-neš
-          do projektu a jdeš.
+          A minimalist CSS design system on top of native HTML elements.
+          One file, no JS dependencies, one stylesheet you drop into a
+          project and go.
         </p>
       </header>
 
       <section>
-        <h2>Co je kostra</h2>
+        <h2>What kostra is</h2>
         <p>
-          Sada CSS tříd a tokenů ladících se shadcn/Tailwind konvencí.
-          Tlačítka, inputy, dropdowny, status indikátory, klávesové
-          čepičky — všechno přes <code>className</code>, žádný JS
-          framework v cestě. Funguje stejně v plain HTML jako v Preactu,
-          Reactu, Vue nebo Svelte.
+          A set of CSS classes and tokens aligned with shadcn/Tailwind
+          conventions. Buttons, inputs, dropdowns, status indicators,
+          key caps — everything through class names, no JS
+          framework in the way. Works the same in plain HTML as in
+          Preact, React, Vue, or Svelte.
         </p>
       </section>
 
       <section>
-        <h2>Jak to použít</h2>
+        <h2>How to use it</h2>
         <p>
-          Zkopíruj <code>styles.css</code> do projektu a propoj přes
-          <code>&lt;link&gt;</code>. Třídy pak píšeš přímo do markupu:
+          Copy <code>styles.css</code> into your project — or download
+          <a href="./kostra.css" download>kostra.css</a> directly — and
+          hook it up with a <code>&lt;link&gt;</code>. Then write the
+          classes straight in your markup:
         </p>
         <pre><code>&lt;link rel="stylesheet" href="styles.css"&gt;
 
@@ -107,52 +109,55 @@
       </section>
 
       <section>
-        <h2>Živé ukázky</h2>
+        <h2>Live examples</h2>
         <div class="links">
-          <a class="card" href="/html">
+          <a class="card" href="./html">
             <strong>/html</strong>
             <span>
-              Plain HTML showcase. Drop-in styl bez frameworku, ukazuje
-              jak vypadají všechny třídy v čisté HTML šabloně.
+              Plain HTML showcase. The drop-in stylesheet without any
+              framework, showing what every class looks like in a plain
+              HTML template.
             </span>
           </a>
-          <a class="card" href="/preact">
+          <a class="card" href="./preact">
             <strong>/preact</strong>
             <span>
-              Stejný showcase v Preactu. Demonstruje, že design system
-              je framework-agnostický — třídy jsou identické, mění se
-              jen syntax markupu.
+              The same showcase in Preact. Demonstrates that the design
+              system is framework-agnostic — the classes are identical,
+              only the markup syntax changes.
             </span>
           </a>
         </div>
       </section>
 
       <section>
-        <h2>Filozofie</h2>
+        <h2>Philosophy</h2>
         <ul>
           <li>
-            <strong>CSS-first.</strong> Žádné komponentní wrappery,
-            žádné <code>cva</code> ani <code>clsx</code> kouzla. Třída
-            je celé API.
+            <strong>CSS-first.</strong> No component wrappers, no
+            <code>cva</code> or <code>clsx</code> magic. The class
+            is the whole API.
           </li>
           <li>
-            <strong>Vyměnitelné.</strong> Tokeny přímo implementují
-            shadcn theme kontrakt a varianty tříd kopírují shadcn
-            slovník — migrace na Tailwind + shadcn/ui je záměna
-            stylesheetu plus mechanický rename tříd na komponenty
+            <strong>Swappable.</strong> Tokens directly implement the
+            shadcn theme contract and class variants copy the shadcn
+            vocabulary — migrating to Tailwind + shadcn/ui is a
+            stylesheet swap plus a mechanical rename of classes to
+            components
             (<code>btn btn--outline btn--sm</code> →
             <code>&lt;Button variant="outline" size="sm"&gt;</code>),
-            struktura šablon zůstává. Detailní tahák:
-            <code>MAPPING.md</code> v repu.
+            while the template structure stays. Detailed cheat sheet:
+            <code>MAPPING.md</code> in the repo.
           </li>
           <li>
-            <strong>Bez závislostí.</strong> Žádný npm balík, žádné
-            verze. Každý projekt má vlastní zkopírovaný snapshot.
+            <strong>Zero dependencies.</strong> No npm package, no
+            versions. Every project keeps its own copied snapshot.
           </li>
           <li>
-            <strong>Showcase je dokumentace.</strong>
-            <code>/html</code> a <code>/preact</code> stránky jsou
-            zdroj pravdy o tom, jak má co vypadat a jak to napsat.
+            <strong>The showcase is the documentation.</strong>
+            The <code>/html</code> and <code>/preact</code> pages are
+            the source of truth for how things should look and how to
+            write them.
           </li>
         </ul>
       </section>

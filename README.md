@@ -1,79 +1,26 @@
 # kostra
 
-Minimalistický CSS design system nad nativními HTML prvky.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-Jeden soubor (`public/kostra.css`), žádné JS závislosti, drop-in do
-libovolného projektu. Zdrojový soubor žije v `src/client/styles.css`;
-`bun run build:css` z něj vyrobí distribuovaný `public/kostra.css` a
-zároveň aktualizuje kopii uvnitř Claude Code skillu
-(`.claude/skills/kostra-css/kostra.css`).
+A minimalist, single-file CSS design system over native HTML elements.
 
-## Co je tady
+One file ([`public/kostra.css`](./public/kostra.css)), zero JS dependencies,
+drop-in for any project. *Kostra* is Czech for "skeleton".
 
-```text
-/var/www/kostra/
-├── README.md
-├── MAPPING.md            # migrační tahák kostra → shadcn/ui
-├── package.json          # jediná dep: preact
-├── tsconfig.json         # Bun JSX přes preact
-├── .env.example
-├── public/
-│   └── kostra.css        # finální distribuovaný CSS (build artefakt)
-├── scripts/
-│   └── build.ts          # statický produkční build do dist/
-├── src/
-│   ├── server.ts         # dev server (Bun.serve, 3 routy + /healthz)
-│   └── client/
-│       ├── index.html    # /  — intro / dokumentace
-│       ├── styles.css    # zdrojový design system (edituj zde)
-│       ├── showcase.css  # chrome pro /html a /preact stránky
-│       └── pages/
-│           ├── html/index.html    # /html showcase v plain HTML
-│           └── preact/
-│               ├── index.html     # /preact entry
-│               └── main.tsx       # /preact showcase v Preactu
-├── .claude/
-│   └── skills/
-│       └── kostra-css/   # přenositelný Claude Code skill
-│           ├── SKILL.md
-│           ├── kostra.css        # bundlovaná kopie (drží build:css)
-│           └── examples/         # ready-to-paste HTML snippets
-└── tests/
-```
+**Live demo:** https://chemix.github.io/kostra-css/ — the showcase pages
+double as the documentation:
 
-## Vývoj
+- [`/html`](https://chemix.github.io/kostra-css/html) — every component in
+  plain HTML
+- [`/preact`](https://chemix.github.io/kostra-css/preact) — the exact same
+  components and class names rendered from Preact, proving the system is
+  framework-agnostic
 
-```bash
-cd /var/www/kostra
-bun install
-bun run dev
-```
+## Quick start
 
-Server běží na `http://127.0.0.1:3032`. Otevři `/`, `/html`, `/preact`
-podle toho, co chceš ladit.
-
-Pozor: dev server ukazuje změny hned, ale na produkci se projeví až po
-`bun run build` (viz [Produkce](#produkce)).
-
-Pro smoke test:
-
-```bash
-curl -sS http://127.0.0.1:3032/healthz
-bun test
-```
-
-## Produkce
-
-https://kostra.lithium.klab.cz servíruje nginx staticky z `dist/`
-(gitignored) — žádná běžící služba. Po změně obsahu nebo CSS spusť:
-
-```bash
-bun run build   # build:css + Bun.build do dist/ (/, /html, /preact, /kostra.css)
-```
-
-Bun server (`bun run dev`) slouží jen pro lokální vývoj s hot-reloadem.
-
-## Použití v novém projektu
+Copy [`public/kostra.css`](./public/kostra.css) into your project (or
+download it from the [demo site](https://chemix.github.io/kostra-css/kostra.css))
+and link it:
 
 ```html
 <link rel="stylesheet" href="kostra.css" />
@@ -85,27 +32,80 @@ Bun server (`bun run dev`) slouží jen pro lokální vývoj s hot-reloadem.
 </span>
 ```
 
-Stačí zkopírovat `public/kostra.css` do projektu. Žádný npm install,
-žádný runtime krok.
+No npm install, no build step, no runtime. The class name is the entire API.
 
-### Jako Claude Code skill
+## Why kostra
 
-Složku `.claude/skills/kostra-css/` lze zkopírovat do libovolného
-projektu (nebo distribuovat jako plugin). Skill obsahuje `SKILL.md`,
-bundlovanou `kostra.css` a hotové `examples/` snippety, takže Claude
-ve cílovém projektu ví, jak kostru použít, hned po instalaci.
+- **CSS-first.** No component wrappers, no `cva`, no `clsx`. Examples live in
+  the showcase pages.
+- **Swappable by design.** Tokens directly implement the shadcn theme
+  contract (`--background`, `--primary`, `--muted-foreground`, `--radius`, …)
+  and class variants copy the shadcn vocabulary. Migrating to Tailwind +
+  shadcn/ui is a stylesheet swap plus a mechanical class-to-component rename
+  (`btn btn--outline btn--sm` → `<Button variant="outline" size="sm">`); the
+  `:root`/dark block from `kostra.css` drops into a shadcn project as a
+  ready-made theme. See [MAPPING.md](./MAPPING.md) for the full cheat-sheet.
+- **Dependency-free.** Each project vendors its own snapshot of the CSS. No
+  npm package, no semver treadmill.
+- **Native HTML first.** Interactive primitives use the platform — the
+  dropdown is `<details>/<summary>`, the dialog is `<dialog>` +
+  `showModal()`. `kostra.css` ships zero JavaScript.
+- **Light & dark** out of the box via `color-scheme` and
+  `prefers-color-scheme`.
+- **Tailwind-compatible.** All component rules live in `@layer kostra`, so a
+  consumer's unlayered utilities override kostra without specificity wars.
 
-## Filozofie
+## Use it as a Claude Code skill
 
-- **CSS-first.** Třída je celé API. Žádné komponentní wrappery.
-- **Vyměnitelné.** Tokeny přímo implementují shadcn theme kontrakt
-  (`--background`, `--primary`, `--muted-foreground`, `--radius`, …) a
-  varianty tříd kopírují shadcn slovník. Migrace na Tailwind + shadcn/ui
-  je pak záměna stylesheetu + mechanický rename tříd na komponenty
-  (`btn btn--outline btn--sm` → `<Button variant="outline" size="sm">`);
-  `:root`/dark blok z `kostra.css` lze vložit do shadcn projektu jako
-  hotové théma. Detailní tahák: [MAPPING.md](./MAPPING.md).
-- **Bez závislostí.** Každý projekt má vlastní zkopírovaný snapshot
-  `styles.css`. Žádný npm balík, žádný semver.
-- **Showcase je dokumentace.** `/html` a `/preact` stránky jsou zdroj
-  pravdy o tom, jak má co vypadat.
+The [`.claude/skills/kostra-css/`](./.claude/skills/kostra-css/) folder is a
+portable [Claude Code](https://claude.com/claude-code) skill: `SKILL.md`
+(the full class catalog and usage contract), the bundled `kostra.css`, and
+ready-to-paste `examples/`. Copy the folder into another project's
+`.claude/skills/` and Claude there knows how to build UIs with kostra
+immediately.
+
+## What's in the repo
+
+```text
+├── README.md
+├── MAPPING.md            # migration cheat-sheet: kostra → Tailwind + shadcn/ui
+├── LICENSE               # MIT
+├── package.json          # single runtime dep: preact (showcase only)
+├── public/
+│   └── kostra.css        # the distributable (build artifact, kept in sync)
+├── scripts/
+│   └── build.ts          # static showcase build into dist/
+├── src/
+│   ├── server.ts         # dev server (Bun.serve)
+│   └── client/
+│       ├── index.html    # /       — intro / docs
+│       ├── styles.css    # THE design system source — edit here
+│       ├── showcase.css  # page chrome for the showcases (not part of kostra)
+│       └── pages/
+│           ├── html/     # /html   — plain-HTML showcase
+│           └── preact/   # /preact — Preact showcase
+├── .claude/skills/kostra-css/   # portable Claude Code skill
+└── tests/                # skeleton invariants (CSS copies in sync, …)
+```
+
+`src/client/styles.css` is the source of truth. `bun run build:css` copies it
+to `public/kostra.css` and to the skill's bundled copy; a test enforces the
+three stay byte-identical.
+
+## Development
+
+Requires [Bun](https://bun.sh).
+
+```bash
+bun install
+bun run dev        # http://127.0.0.1:3032 — /, /html, /preact
+bun test           # skeleton invariants
+bun run build      # static build into dist/ (what GitHub Pages serves)
+```
+
+The showcase deploys automatically to GitHub Pages on every push to `main`
+([workflow](./.github/workflows/pages.yml)).
+
+## License
+
+[MIT](./LICENSE)
