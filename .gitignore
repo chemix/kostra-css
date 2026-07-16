@@ -6,4 +6,12 @@ bun.lockb
 .DS_Store
 /dist/
 /coverage/
+
+# local-only Claude Code internals (kept on disk, not published)
 .claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/commands/log-session.md
+.claude/skills/git-activity/
+
+# internal working notes
+TODO.md
