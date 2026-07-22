@@ -1,0 +1,117 @@
+/*
+ * kostra plugin: status-bar (v1)
+ *
+ * A win32-flavored footer status bar — a horizontal strip of segmented
+ * panels for ambient application state (a current path, counts, versions,
+ * a trailing action). Pure CSS; the class name is the whole API.
+ *
+ * Layer: kostra.plugins (declared after `kostra` in kostra.css, so it sorts
+ * after core regardless of load order, while a consumer's unlayered
+ * utilities still win). Uses core kostra tokens only — no dependency on
+ * any other plugin, so append-order is irrelevant.
+ *
+ * Dynamic aspect (wiring contract, see README.md): the CSS reacts to
+ * `.status-bar--busy`; the consumer toggles that class however their stack
+ * likes. kostra ships no JS — example.html shows one non-normative way.
+ */
+@layer kostra.plugins {
+  .status-bar {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  /* Pin to the viewport bottom — the classic footer position. The consumer
+   * keeps content clear of it (e.g. padding-block-end on <body>); the plugin
+   * takes no stance on page layout. */
+  .status-bar--fixed {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+  }
+
+  .status-bar__section {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.875rem;
+    border-right: 1px solid var(--border-soft);
+    white-space: nowrap;
+  }
+
+  /* The last segment never carries a trailing divider. */
+  .status-bar__section:last-child {
+    border-right: 0;
+  }
+
+  /* A label reads as foreground; the value beside it stays muted. */
+  .status-bar__section strong,
+  .status-bar__section b {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  /* The flexible main segment: takes the free space and truncates. */
+  .status-bar__section--grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .status-bar__section--grow > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Push a trailing segment (tools / actions) to the far end. Redundant when
+   * a --grow segment already eats the slack, but explicit for bars without
+   * one. */
+  .status-bar__section--end {
+    margin-left: auto;
+  }
+
+  /* --- Dynamic state (wiring contract) ------------------------------
+   * The consumer toggles `.status-bar--busy`; the CSS answers with an
+   * indeterminate activity line along the top edge. No JS is shipped here —
+   * see example.html for one non-normative way to drive it. */
+  .status-bar--busy {
+    position: relative;
+  }
+  .status-bar--busy::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--primary),
+      transparent
+    );
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: kostra-status-bar-busy 1.2s linear infinite;
+  }
+
+  @keyframes kostra-status-bar-busy {
+    from {
+      background-position: -40% 0;
+    }
+    to {
+      background-position: 140% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-bar--busy::before {
+      animation: none;
+      background-position: 0 0;
+      background-size: 100% 100%;
+      opacity: 0.5;
+    }
+  }
+}

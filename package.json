@@ -11,7 +11,8 @@
     "dev": "bun --watch src/server.ts",
     "start": "bun src/server.ts",
     "build:css": "cp src/client/styles.css public/kostra.css && cp src/client/styles.css .claude/skills/kostra-css/kostra.css",
-    "build": "bun run build:css && bun scripts/build.ts",
+    "build:plugins": "bun scripts/plugins.ts",
+    "build": "bun run build:css && bun run build:plugins && bun scripts/build.ts",
     "test": "bun test"
   },
   "devDependencies": {

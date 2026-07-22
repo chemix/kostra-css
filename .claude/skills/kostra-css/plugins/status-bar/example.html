@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra plugin — status-bar</title>
+    <!-- Core kostra + the plugin companion. In a real project the plugin CSS
+         lives in kostra-plugins.css; here we link the plugin file directly.
+         Paths resolve from the shipped skill layout (plugins/status-bar/):
+         ../../kostra.css is the skill's core copy. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem;
+        /* keep content clear of the fixed bar */
+        padding-block-end: 4rem;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      .stack {
+        display: grid;
+        gap: 0.6rem;
+        max-width: 40rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>status-bar</h1>
+    <p>A win32-style footer status bar. Scroll — the bar stays pinned.</p>
+
+    <div class="stack">
+      <button class="btn btn--outline btn--sm" id="toggle-busy" type="button">
+        Toggle busy
+      </button>
+      <p style="color: var(--muted-foreground)">
+        The button flips <code>.status-bar--busy</code>. That toggle is the
+        consumer's job — the snippet below is one non-normative way, not part
+        of kostra.
+      </p>
+    </div>
+
+    <!-- Fixed footer bar -->
+    <footer class="status-bar status-bar--fixed" id="bar">
+      <div class="status-bar__section status-bar__section--grow">
+        <span>Local development webserver — myhost.local</span>
+      </div>
+      <div class="status-bar__section"><strong>IP:</strong> 127.0.0.1</div>
+      <div class="status-bar__section"><strong>Server:</strong> nginx</div>
+      <div class="status-bar__section"><strong>PHP:</strong> 8.3.0</div>
+      <div class="status-bar__section status-bar__section--end">
+        <a class="btn btn--default btn--sm" href="#">Adminer</a>
+      </div>
+    </footer>
+
+    <!-- NON-NORMATIVE reference wiring. Drive .status-bar--busy however your
+         stack prefers; kostra ships no JS. -->
+    <script>
+      document.getElementById("toggle-busy").addEventListener("click", () => {
+        document.getElementById("bar").classList.toggle("status-bar--busy");
+      });
+    </script>
+  </body>
+</html>

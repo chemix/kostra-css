@@ -15,6 +15,12 @@
  * MAPPING.md.
  */
 
+/* Layer order, declared up front so it is independent of file load order:
+ * component rules live in `kostra`; plugins (the companion
+ * kostra-plugins.css) live in `kostra.plugins`, which sorts after core.
+ * A consumer's unlayered utilities (e.g. Tailwind) still win over both. */
+@layer kostra, kostra.plugins;
+
 :root {
   color-scheme: light dark;
 

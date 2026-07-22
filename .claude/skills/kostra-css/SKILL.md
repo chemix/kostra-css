@@ -257,6 +257,73 @@ Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every token
 
 When the user asks for a styled component, look here before improvising.
 
+## Plugins (beyond-core building blocks)
+
+Core is deliberately tiny and **frozen** (the catalog above). For *situational*
+pure-CSS chrome that isn't a near-universal primitive — a footer status bar, a
+toolbar, a titlebar — kostra ships a curated set of **plugins**. Reuse an
+existing plugin instead of reinventing it.
+
+A plugin is data under `plugins/`, not a separate skill. The catalog is
+two-tier so it stays out of the everyday context:
+
+- `plugins/catalog.md` — a **lean generated index**, one row per plugin
+  (id · summary · tags · version). Read this first. It's the only plugin data
+  that enters context by default.
+- `plugins/<id>/` — read **only on a hit**: `plugin.css` (the component,
+  `@layer kostra.plugins`), `README.md` (usage + wiring contract + shadcn map),
+  `example.html` (paste-ready snippet). Other plugins' CSS never loads.
+
+### Runtime procedure — when a component X is requested
+
+1. **Core primitive?** (X is in the class catalog above) → use `kostra.css`. Done.
+2. **Already installed?** Read the header of `kostra-plugins.css` (if it exists).
+   If X is listed → just write the markup. Never re-append (idempotent).
+3. **In the catalog?** Read `plugins/catalog.md`. If an X plugin exists →
+   - ensure `kostra-plugins.css` exists next to `kostra.css` and is `<link>`ed
+     once in the `<head>` (after `kostra.css`);
+   - append `plugins/X/plugin.css` into it;
+   - register `X @<version>` in the header manifest;
+   - write the markup.
+4. **No plugin?** Build it ad hoc (today's behavior) and note: "this looks
+   reusable — it could become a kostra plugin."
+
+### The companion file — `kostra-plugins.css`
+
+Plugin CSS lands in a **companion file, never in `kostra.css`** (which stays
+pristine and curl-updatable). Structure:
+
+```css
+/* kostra plugins: status-bar @1 */   ← header manifest: what's installed + version
+@layer kostra.plugins { /* …status-bar rules pasted from plugin.css… */ }
+```
+
+The manifest line is the local record that powers reuse, idempotency, and the
+update nudge. A project using **zero** plugins ships only `kostra.css` — the
+companion file is created lazily on first install. Never append plugin CSS into
+`kostra.css` itself. The consumer's own `app.css` (custom CSS) is a third,
+human-owned file kostra never touches.
+
+### Versioning & updates
+
+- **Version = a plain monotonic integer** per plugin (`status-bar @1`).
+- **Pin-with-nudge.** If an installed version is older than the bundled one,
+  *mention* it ("a newer status-bar is available; want me to update?") but
+  **never silently rewrite** the app's committed CSS. Updating is an explicit
+  ask — silent visual changes to shipped UI erode trust.
+- **No phone-home.** The catalog is as fresh as the last time the developer
+  re-vendored the skill. Fully offline and deterministic.
+
+### Wiring contract (dynamic without JS)
+
+Plugins ship **only CSS**, which reacts to state (classes / `data-*` /
+attributes). Any dynamic behavior is the consumer's job: the plugin's README
+documents the client-side API it expects (e.g. "keys off `.status-bar--busy`;
+toggle it however your stack likes"), and `example.html` may show *one*
+non-normative vanilla-JS way. Write the wiring for the project's framework;
+kostra takes no stance. Anything that needs kostra-shipped JS is out of scope —
+that's the honest signal to reach for shadcn.
+
 ## Anti-patterns
 
 - **Don't** wrap classes in a React/Preact component "for type safety". Kostra is CSS-first; the class is the API. A `<Button variant="default">` shim leaks the design system into TypeScript and breaks the drop-in promise.

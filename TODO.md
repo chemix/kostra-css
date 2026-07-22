@@ -1,170 +1,301 @@
-# TODO: Rozšíření kostry o formulářové prvky, dialog, tabulky a koncept karty
+# TODO: Plugin systém pro kostru
 
-*Stav k 2026-07-12. Zadání nového celku: doplnit do `src/client/styles.css`
-stylování `<select>`, `<textarea>`, `<dialog>`, datové tabulky, datagridu
-a formalizovat koncept karty. Vše čistě minimalistické, v duchu dark
-technického aplikačního stylu, který kostra už má. Každý úkol je samostatně
-commitovatelný.*
+*Stav k 2026-07-22. Rozpracováno z návrhu
+[`docs/plugin-system.md`](./docs/plugin-system.md) do konkrétních,
+samostatně commitovatelných úkolů. Každý úkol odkazuje zpět na příslušnou
+sekci návrhu pro širší kontext.*
+
+**Cíl celku:** beyond-core, čistě CSS stavební bloky (footer/status bar,
+toolbar, titlebar…) **jednou vytvořené, kurátorované a dohledatelné**, aby je
+skill `kostra-css` znovu použil místo znovuvymýšlení. Core zůstává malý a
+zamrzlý; pluginy jsou defaultní růstová cesta. Kostra dál neposílá žádný JS
+a nikdy „nevolá domů".
 
 ## Obsah
 
-1. [x] [Select (`.select`)](#1-select-select)
-2. [x] [Textarea (`.textarea`)](#2-textarea-textarea)
-3. [x] [Dialog (`.dialog` nad nativním `<dialog>`)](#3-dialog-dialog-nad-nativním-dialog)
-4. [x] [Datová tabulka (`.table`)](#4-datová-tabulka-table)
-5. [x] [Datagrid (`.table--grid`)](#5-datagrid-table--grid)
-6. [x] [Koncept karty (`.card__*` anatomie)](#6-koncept-karty-card__-anatomie)
+1. [x] [Vrstva `@layer kostra.plugins` a pořadí vrstev](#task-1)
+2. [x] [Zdrojové rozvržení pluginů `src/client/plugins/<id>/`](#task-2)
+3. [x] [První plugin: footer status bar (`.status-bar`)](#task-3)
+4. [x] [Build pipeline: emit do skillu + generovaný `catalog.md`](#task-4)
+5. [x] [Two-tier katalog a runtime procedura ve `SKILL.md`](#task-5)
+6. [x] [Skeleton test pro pluginy](#task-6)
+7. [ ] [Showcase stránka `/plugins` (HTML-only)](#task-7)
+8. [ ] [Stránka „How to contribute"](#task-8)
+9. [ ] [Graduace pravidel do `AGENTS.md` a `MAPPING.md`](#task-9)
+10. [ ] [Růst katalogu: další pluginy (toolbar, titlebar, …)](#task-10)
+
+**Přehled:** 6 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
+skill → test). Zbývají 4 samostatné dodávky (dvě stránky showcase/contributing,
+graduace pravidel do dokumentace, a růst katalogu o další pluginy).
 
 ---
 
 ## Společné zásady (platí pro všechny úkoly)
 
-- **Slovník shadcn.** Kde shadcn protějšek existuje (Select, Textarea,
-  Dialog, Table, Card anatomie), přebíráme jeho pojmenování a sémantiku,
-  aby dál platila exit strategy „stylesheet swap + mechanický rename".
-  Co protějšek nemá, označit komentářem jako **kostra extension**
-  (konvence z commitu `f18a57d`).
-- **Žádný JS, žádné nové závislosti.** Dialog se otevírá nativním
-  `showModal()`, select je nativní `<select>`. Kostra dodává jen CSS.
-- **Jen tokeny.** Žádné hardcoded barvy/radiusy; hover odstíny přes
-  `color-mix(in oklab, …)` jako u stávajících komponent. Dark mode musí
-  fungovat automaticky přes existující token bloky — nové barvy jen
-  pokud je stávající tokeny nepokryjí, a pak do `:root` i dark bloku.
-- **Vizuální jazyk:** tiché plochy (`--background`/`--card`/`--muted`),
-  tenké dělicí linky (`--border-soft`), výrazná jen akce a stav. Mono
-  font (`--font-mono`) na datech a technických hodnotách. Žádné stíny
-  navíc — stín má jen to, co levituje (popup, dialog).
-- **Hotovo, když (společný rámec):** sekce v `src/client/styles.css`
-  se section komentářem; ukázka v obou showcase (`src/client/pages/html/index.html`
-  a zrcadlově `src/client/pages/preact/main.tsx`); řádek v `MAPPING.md`;
-  katalog v `.claude/skills/kostra-css/SKILL.md` (+ příklad v `examples/`,
-  kde dává smysl); `bun run build:css` (sync invariant hlídá `bun test`);
-  `bun run build` kvůli statické produkci.
+Přebráno z [`docs/plugin-system.md`](./docs/plugin-system.md), sekce
+[§1 Motivation](./docs/plugin-system.md#1-motivation),
+[§6 Boundaries](./docs/plugin-system.md#6-boundaries--core-vs-plugin-vs-out-of-scope)
+a [§9 Implementation notes](./docs/plugin-system.md#9-implementation-notes--assumptions).
+
+- **Plugin = data pro jeden skill**, ne samostatně instalovatelný subskill.
+  Zdroj pravdy je `src/client/plugins/<id>/`; do skillu se buildí jen nutná
+  podmnožina.
+- **Čistě CSS, žádný JS.** Dynamika je věc konzumenta — plugin dokumentuje
+  *wiring contract* (na jaké třídy/atributy CSS reaguje), `example.html` smí
+  ukázat *jednu* **nenormativní** vanilla-JS cestu.
+- **Jen core tokeny.** Plugin nesmí záviset na jiném pluginu (append-order je
+  pak jedno, každá instalace je atomická). Žádné hardcoded barvy/radiusy.
+- **Pojmenování:** holé, BEM-ish, **bez prefixu** — stejná gramatika jako core,
+  aby konzument necítil šev core/plugin (`.status-bar`, `.status-bar__section`,
+  `.status-bar--busy`). Žádné kolize s Tailwind názvy. Unikátnost hlídá kurátor
+  + skeleton test.
+- **Core je zamrzlý; default je plugin.** Rozšíření core je *možné*, ale musí
+  být **explicitně argumentované** — nikdy propašované. Cokoliv vyžaduje
+  kostra-JS je mimo rozsah → shadcn.
+- **Freshness:** kostra nevolá domů. Nové pluginy přijdou tím, že si vývojář
+  znovu vendorne skill. Katalog je čerstvý ke dni poslední instalace.
 
 ---
 
-## 1. Select (`.select`)
+<a id="task-1"></a>
+## 1. [x] Vrstva `@layer kostra.plugins` a pořadí vrstev
 
-**Kde:** `src/client/styles.css`, nová sekce hned za `=== Input (.input) ===`
-(dnes končí ~ř. 360).
+**Odkaz na návrh:** [§9 Implementation notes](./docs/plugin-system.md#9-implementation-notes--assumptions).
 
-**Co:** Třída `.select` pro nativní `<select>`. Vizuálně dvojče `.input`:
-stejná výška, border `--input`, radius `--radius-sm`, stejné focus/hover/disabled
-stavy (sdílet hodnoty, ne nutně selektory). Nativní šipku nahradit vlastním
-chevronem — doporučení: `appearance: none` + `background-image` z SVG data-URI
-uloženého v tokenu (např. `--select-chevron` definovaný v `:root` a přebarvený
-v dark bloku, protože data-URI neumí `currentColor`). Velikosti `--sm`/`--lg`
-zrcadlí `.input--sm`/`.input--lg` (a jsou stejná kostra extension — shadcn
-Select má jednu velikost; označit komentářem). `<select multiple>` neřešit
-(mimo rozsah, chevron se u něj nevykresluje).
+**Kde:** `src/client/styles.css`, hned za úvodním hlavičkovým komentářem, před
+`:root {`.
 
-**Hotovo, když:** společný rámec + v showcase sekci Inputs (nebo nové sekci
-Form controls) je select ve třech velikostech a disabled; `MAPPING.md` mapuje
-`.select` → shadcn `Select`; příklad přidán do `examples/input.html`.
+**Co:** Deklarovat pořadí vrstev předem, nezávisle na pořadí načtení souborů:
+`@layer kostra, kostra.plugins;`. Tím `@layer kostra.plugins` (companion
+soubor) řadí vždy až za `@layer kostra` (core), zatímco nezalayerované utility
+konzumenta (např. Tailwind) pořád vyhrávají nad oběma.
 
-## 2. Textarea (`.textarea`)
+**Hotovo, když:** deklarace je v `styles.css`; `bun run build:css` (sync
+copies); skeleton test ověřuje přítomnost `@layer kostra, kostra.plugins;`.
 
-**Kde:** `src/client/styles.css`, sekce vedle `.select` (za Input).
+> **Hotovo v této dávce.** Přidán řádek `@layer kostra, kostra.plugins;`
+> s komentářem. Sync provedena, test `styles.css declares the plugin layer
+> order` prochází.
 
-**Co:** Třída `.textarea` pro nativní `<textarea>`. Stejný vizuál jako
-`.input` (border, radius, focus ring, disabled), navíc: `min-height`
-(~4 řádky), `resize: vertical` (horizontální resize rozbíjí layout),
-`field-sizing: content` zvážit jako progressive enhancement s pevným
-`min/max-height`. Velikosti neřešit — shadcn Textarea je nemá a u víceřádkového
-pole je řídí `rows`/výška; padding jedné velikosti stačí.
+---
 
-**Hotovo, když:** společný rámec + showcase ukazuje default a disabled;
-`MAPPING.md` mapuje `.textarea` → shadcn `Textarea`; příklad
-v `examples/input.html`.
+<a id="task-2"></a>
+## 2. [x] Zdrojové rozvržení pluginů `src/client/plugins/<id>/`
 
-## 3. Dialog (`.dialog` nad nativním `<dialog>`)
+**Odkaz na návrh:** [§2 What a plugin is](./docs/plugin-system.md#2-what-a-plugin-is),
+[§3 Build & distribution topology](./docs/plugin-system.md#3-build--distribution-topology).
 
-**Kde:** `src/client/styles.css`, nová sekce za `=== Dropdown menu ===`
-(druhá „levitující" komponenta).
+**Kde:** nový strom `src/client/plugins/<id>/`.
 
-**Co:** Třída `.dialog` na nativním `<dialog>`; otevírání nechat na
-nativním `dialog.showModal()` / `method="dialog"` — kostra JS nedodává,
-jen to zdokumentovat v ukázce (tlačítko s pár řádky inline skriptu je
-v showcase OK, do `kostra.css` nepatří nic). Vizuál: `--popover` pozadí,
-`--border-soft` border, `--radius-lg`, `--shadow-lg`, `max-width` (~32rem)
-a padding jako `.card`; převzít z `.card` i vertikální rytmus přímých
-potomků a reset nadpisů. `::backdrop`: ztmavení přes `color-mix` z
-`--background` (žádný nový token, pokud to půjde; jinak zavést `--overlay`
-do obou token bloků). Element `.dialog__footer`: řádek akcí zarovnaný
-doprava (`display:flex; gap; justify-content:flex-end`), mapuje se na
-shadcn `DialogFooter`. Zvážit jemnou open animaci přes
-`@starting-style` — jen opacity/translate, žádné divadlo.
+**Co:** Ustanovit konvenci souborů jednoho pluginu a zdroj pravdy:
 
-**Hotovo, když:** společný rámec + showcase má sekci Dialog s funkčním
-otevřením/zavřením (nativní API); `MAPPING.md` mapuje `.dialog` →
-shadcn `Dialog`; nový `examples/dialog.html`.
+| Soubor | Role | Do skillu? |
+|---|---|---|
+| `plugin.css` | Komponenta, čisté CSS, `@layer kostra.plugins` | ano |
+| `README.md` | Frontmatter (`id`, `summary`, integer `version`, `tags`, `demo`) + usage + wiring contract + shadcn-map | ano |
+| `example.html` | Paste-ready snippet; smí nést nenormativní vanilla-JS | ano (paste bits) |
+| testy, dev metadata | Author-time validace | **ne** — zůstává v `src` |
 
-## 4. Datová tabulka (`.table`)
+Pojmenování dle společných zásad (holé, BEM-ish, bez prefixu).
 
-**Kde:** `src/client/styles.css`, nová sekce za `=== Card ===` (nebo na
-konec komponent před Badge — rozhodne implementace, drží se logického
-pořadí souboru).
+**Hotovo, když:** existuje aspoň jeden plugin dle této konvence a build (úkol 4)
+z něj čte frontmatter i shipped soubory.
 
-**Co:** Třída `.table` na nativní `<table>` — čtecí tabulka pro obsah
-a dokumentaci, sémantika shadcn Table. Minimalisticky: `width: 100%`,
-`border-collapse: collapse`, žádný vnější rámeček ani zebra; řádky dělí
-jen spodní linka `--border-soft`. Hlavička (`thead th`): `--muted-foreground`,
-menší/`font-weight: 500`, zarovnání vlevo. Buňky: vzdušný padding
-(~0.625rem 0.75rem), `vertical-align: top`. Hover řádku v `tbody`:
-podklad `--muted` v poloviční síle přes `color-mix` (shadcn `hover:bg-muted/50`).
-`caption`: `--muted-foreground`, pod tabulkou (`caption-side: bottom`).
-Responsivitu neřešit uvnitř třídy — přetékající tabulku si konzument
-obalí do `overflow-x: auto` kontejneru (zdokumentovat v SKILL.md).
+> **Hotovo v této dávce.** Konvence zavedena a naplněna pluginem `status-bar`
+> (úkol 3): `plugin.css`, `README.md` s frontmatterem, `example.html`.
 
-**Hotovo, když:** společný rámec + showcase má sekci Table s ukázkovými
-daty (vč. caption); `MAPPING.md` mapuje `.table` → shadcn `Table`;
-nový `examples/table.html`.
+---
 
-## 5. Datagrid (`.table--grid`)
+<a id="task-3"></a>
+## 3. [x] První plugin: footer status bar (`.status-bar`)
 
-**Kde:** `src/client/styles.css`, tamtéž — modifikátor v sekci Table.
+**Odkaz na návrh:** [§2 What a plugin is](./docs/plugin-system.md#2-what-a-plugin-is)
+(příklad `.status-bar` / `.status-bar--busy`). Prototyp:
+`/var/www/default/index.php` (třída `.statusbar`).
 
-**Co:** Modifikátor `.table--grid` na `.table` — hustá aplikační mřížka
-pro data (log, seznam záznamů, metriky). **Kostra extension** — shadcn
-protějšek nemá (jeho DataTable je TanStack komponenta, ne styl); označit
-komentářem. Nad rámec `.table`: kompaktní padding (~0.375rem 0.5rem),
-menší písmo, `--font-mono` + `font-variant-numeric: tabular-nums` na
-buňkách s čísly (doporučení: automaticky na `td`, hlavička zůstává sans —
-rozhodne implementace podle vzhledu), svislé dělicí linky sloupců
-`--border-soft`, sticky hlavička (`thead th { position: sticky; top: 0;
-background: var(--background) }` — funguje uvnitř scroll kontejneru
-konzumenta). Zebra ani zde ne — hover + linky stačí, drží to tichý
-technický vzhled.
+**Kde:** `src/client/plugins/status-bar/`.
 
-**Hotovo, když:** společný rámec + showcase ukazuje `.table--grid` na
-hustších datech (ideálně ve scroll kontejneru, ať je vidět sticky
-hlavička); `MAPPING.md` uvádí `.table--grid` jako kostra extension bez
-shadcn protějšku (řádek po vzoru `.dot`/`.status`); `examples/table.html`
-pokrývá obě varianty.
+**Co:** Win32-flavored footer status bar — vodorovný pruh segmentovaných
+panelů pro ambientní stav aplikace (cesta, počty, verze, akce vpravo).
+Destilováno z prototypu `.statusbar` a přepsáno na core kostra tokeny.
+Slovník tříd:
 
-## 6. Koncept karty (`.card__*` anatomie)
+- `.status-bar` — pruh (flex row, mono, horní hairline `--border`, podklad `--card`).
+- `.status-bar__section` — segment; pravá dělicí linka `--border-soft`, poslední ji shazuje.
+- `.status-bar__section--grow` — hlavní pružný segment (bere volné místo, `> span` se ořízne ellipsis).
+- `.status-bar__section--end` — odsune trailing segment (tools/akce) doprava.
+- `.status-bar--fixed` — přišpendlí pruh ke spodku viewportu (footer pozice).
+- `.status-bar--busy` — **dynamický stav** (wiring contract): indeterminate activity line na horní hraně; respektuje `prefers-reduced-motion`.
 
-**Kde:** `src/client/styles.css`, rozšíření stávající sekce
-`=== Card (.card) ===` (~ř. 362).
+`<strong>`/`<b>` v segmentu = `--foreground` label, hodnota vedle zůstává
+`--muted-foreground`. Wiring contract: CSS reaguje na `.status-bar--busy`,
+přepínání je věc konzumenta; `example.html` ukazuje jednu nenormativní JS cestu.
+Bez shadcn protějšku (win32 chrome).
 
-**Co:** Formalizovat kartu z „jednoho boxu s rytmem" na strukturu podle
-shadcn Card anatomie, **zpětně kompatibilně** — holý `.card` s přímými
-potomky musí vypadat stejně jako dnes. Nové elementy:
+**Hotovo, když:** plugin je kompletní jako data (plugin.css + README + example),
+projde buildem do skillu a katalogem, skeleton test ho pokrývá.
 
-- `.card__header` — hlavička; grid/flex s místem pro `.card__action`
-  vpravo (shadcn `CardAction`: typicky `.btn--ghost.btn--icon` nebo badge).
-- `.card__title` — titulek (dnešní reset nadpisů v kartě přesměrovat sem,
-  starý selektor `> h1/h2/h3` ponechat kvůli kompatibilitě).
-- `.card__description` — `--muted-foreground`, menší písmo.
-- `.card__footer` — patka pro akce; oddělená horní linkou `--border-soft`,
-  akce zarovnané doprava (konzistentně s `.dialog__footer` z úkolu 3).
+> **Hotovo v této dávce.** Vytvořen `src/client/plugins/status-bar/{plugin.css,
+> README.md,example.html}`. Zabudováno do skillu (`status-bar@1`), řádek
+> v `catalog.md`, testy prochází.
 
-`.card__content` nezavádět — vertikální rytmus přímých potomků tu roli
-plní; do MAPPING.md poznamenat, že `CardContent` ekvivalent je „přímý
-potomek karty".
+---
 
-**Hotovo, když:** společný rámec + showcase sekce Card ukazuje holou
-kartu (dnešní stav) i plnou anatomii (header + action + description +
-footer); `MAPPING.md` mapuje `.card__*` → `CardHeader`/`CardTitle`/
-`CardDescription`/`CardAction`/`CardFooter`; `examples/card.html`
-rozšířen o strukturovanou variantu.
+<a id="task-4"></a>
+## 4. [x] Build pipeline: emit do skillu + generovaný `catalog.md`
+
+**Odkaz na návrh:** [§3 Build & distribution topology](./docs/plugin-system.md#3-build--distribution-topology).
+
+**Kde:** `scripts/plugins.ts` (nový), `package.json` (skript `build:plugins`,
+zapojení do `build`).
+
+**Co:** Zrcadlit existující sync `styles.css → skill`, s jedním rozdílem —
+skill kopie je **buildnutá podmnožina**, ne byte-mirror:
+
+- Zdroj pravdy `src/client/plugins/<id>/` (plný obsah).
+- Build emituje do `.claude/skills/kostra-css/plugins/` **jen nutnou
+  podmnožinu** (CSS + description + paste bits; testy/dev cruft zůstávají).
+- **Generuje** lean index `plugins/catalog.md` z frontmatteru každého pluginu
+  (jeden řádek: id · summary · tags · verze). Index se nikdy needituje ručně.
+
+**Hotovo, když:** `bun run build:plugins` naplní skill strom + `catalog.md`;
+`build` krok ho volá; regenerace je deterministická.
+
+> **Hotovo v této dávce.** `scripts/plugins.ts` exportuje `collectPlugins()`,
+> `renderCatalog()`, `emitPlugins()` a `SHIPPED_FILES`. `package.json` má
+> `build:plugins` a volá ho v `build`. Ověřeno: `status-bar@1` v katalogu.
+
+---
+
+<a id="task-5"></a>
+## 5. [x] Two-tier katalog a runtime procedura ve `SKILL.md`
+
+**Odkaz na návrh:** [§3](./docs/plugin-system.md#3-build--distribution-topology),
+[§4 Consumer delivery](./docs/plugin-system.md#4-consumer-delivery--three-tier-file-ownership),
+[§5 Skill runtime procedure](./docs/plugin-system.md#5-skill-runtime-procedure),
+[§7 Freshness & updates](./docs/plugin-system.md#7-freshness--updates).
+
+**Kde:** `.claude/skills/kostra-css/SKILL.md`.
+
+**Co:** Zabudovat do skillu:
+
+- **Two-tier katalog** — vždy číst `plugins/catalog.md` (kilobajty); na zásah
+  číst **jen** složku toho pluginu. Ostatní pluginy do kontextu nevstoupí.
+- **Runtime procedura** (4 kroky): core primitive? → already installed
+  (hlavička `kostra-plugins.css`)? → v katalogu (append + register)? → jinak
+  ad hoc + textový nudge „mohl by to být plugin".
+- **Companion soubor** `kostra-plugins.css` (`@layer kostra.plugins`) —
+  **nikdy** ne do `kostra.css`. Hlavičkový manifest `/* kostra plugins:
+  status-bar @1 */`. Projekt s nula pluginy má dál jen `kostra.css`.
+- **Verze = monotónní integer; pin-with-nudge** (nikdy tiché přepsání shipnuté
+  UI). **No phone-home** (freshness = poslední re-vendor).
+
+**Hotovo, když:** SKILL.md má sekci „Plugins" s procedurou, companion souborem
+a update politikou; odkazuje na `plugins/catalog.md`.
+
+> **Hotovo v této dávce.** Přidána sekce „Plugins (beyond-core building
+> blocks)" do SKILL.md se všemi výše uvedenými body.
+
+---
+
+<a id="task-6"></a>
+## 6. [x] Skeleton test pro pluginy
+
+**Odkaz na návrh:** [§3](./docs/plugin-system.md#3-build--distribution-topology),
+[§9 Implementation notes](./docs/plugin-system.md#9-implementation-notes--assumptions).
+
+**Kde:** `tests/skeleton.test.ts`.
+
+**Co:** Rozšířit skeleton test tak, aby hlídal:
+
+- skill plugin output == build output (shipped soubory se shodují se zdrojem);
+- `catalog.md` == to, co vyprodukuje regenerace `renderCatalog(collectPlugins())`;
+- unikátnost id a top-level class-name; každý `plugin.css` je v `@layer
+  kostra.plugins` a obsahuje `.<id>`;
+- `styles.css` deklaruje `@layer kostra, kostra.plugins;` (překryv s úkolem 1).
+
+**Hotovo, když:** `bun test` pokrývá výše uvedené a prochází.
+
+> **Hotovo v této dávce.** Přidány 4 testy (layer order, id/class uniqueness,
+> skill==source, catalog==regen). Celkem 9 pass / 0 fail.
+
+---
+
+<a id="task-7"></a>
+## 7. [ ] Showcase stránka `/plugins` (HTML-only)
+
+**Odkaz na návrh:** [§3 Build & distribution topology](./docs/plugin-system.md#3-build--distribution-topology).
+
+**Kde:** nová stránka (route `/plugins`) v dev serveru (`src/server.ts`),
+`src/client/pages/plugins/`, a zapojení do statického buildu
+(`scripts/build.ts`, po vzoru `/html`, `/preact`).
+
+**Co:** Dedikovaná stránka: jak pluginy fungují + katalog + per-plugin demo +
+u pluginů s wiringem i **JS:api popis a nenormativní pure-JS demo** (např.
+toggle `.status-bar--busy`). Důležité: `/html` a `/preact` zůstávají
+**core-only** — pluginy nedluží oběma showcase framework-agnostický důkaz,
+který nese core. `/plugins` je HTML-only.
+
+**Hotovo, když:** route `/plugins` běží v dev i ve statickém `dist/`; ukazuje
+status-bar demo vč. busy toggle; `/html` a `/preact` zůstávají beze změny.
+
+---
+
+<a id="task-8"></a>
+## 8. [ ] Stránka „How to contribute"
+
+**Odkaz na návrh:** [§8 Growth](./docs/plugin-system.md#8-growth--how-a-plugin-is-born).
+
+**Kde:** nová stránka / dokument (rozhodne implementace — route nebo
+`CONTRIBUTING.md` + odkaz ze showcase).
+
+**Co:** Popsat, jak katalog roste běžnou OSS cestou (PR proti repu), pro **core
+i pluginy**. Acceptance gates pro plugin: projde testy; **čisté CSS, žádný JS**;
+komponenta (`plugin.css`); **vanilla-JS demo**; **JS:api popis**, pokud
+komponenta potřebuje wiring. Maintainer merguje → kurátorovaný katalog
+(garantuje unikátnost názvů a kvalitu).
+
+**Hotovo, když:** stránka/dokument popisuje oba přispěvatelské toky a acceptance
+gates; odkazuje z showcase.
+
+---
+
+<a id="task-9"></a>
+## 9. [ ] Graduace pravidel do `AGENTS.md` a `MAPPING.md`
+
+**Odkaz na návrh:** [§6 Boundaries](./docs/plugin-system.md#6-boundaries--core-vs-plugin-vs-out-of-scope),
+[§9](./docs/plugin-system.md#9-implementation-notes--assumptions),
+[§10 Decision log](./docs/plugin-system.md#10-decision-log).
+
+**Kde:** `AGENTS.md`, `MAPPING.md`.
+
+**Co:** Jakmile je systém usazený, přesunout trvalá pravidla z designového
+artefaktu do referenční dokumentace (návrh sám to v úvodu předpokládá):
+
+- `AGENTS.md` — tři buckety (core / plugin / out-of-scope → shadcn),
+  frozen-core + default-to-plugin, plugin topologie (`src/client/plugins/`,
+  companion `kostra-plugins.css`, `@layer kostra.plugins`).
+- `MAPPING.md` — poznámka, že **pluginy nemají řádky v MAPPING.md** (shadcn-map
+  pokrývá per-plugin README; většina win32 chrome shadcn protějšek nemá).
+
+**Hotovo, když:** `AGENTS.md` popisuje plugin boundary a topologii; `MAPPING.md`
+má poznámku o absenci plugin řádků. `docs/plugin-system.md` lze označit jako
+„implemented".
+
+---
+
+<a id="task-10"></a>
+## 10. [ ] Růst katalogu: další pluginy (toolbar, titlebar, …)
+
+**Odkaz na návrh:** [§6 Boundaries](./docs/plugin-system.md#6-boundaries--core-vs-plugin-vs-out-of-scope),
+[§8 Growth](./docs/plugin-system.md#8-growth--how-a-plugin-is-born).
+
+**Kde:** `src/client/plugins/<id>/` (další složky).
+
+**Co:** Naplnit katalog dalším win32-flavored app-chrome — kandidáti z návrhu:
+`toolbar`, `titlebar`, `menubar`, `breadcrumb`, `groupbox`, `tree` (přes vnořené
+`<details>`), statický `splitter` (přes CSS `resize`). Každý dle konvence
+z úkolu 2 a acceptance gates z úkolu 8. Vždy self-contained, jen core tokeny.
+
+**Hotovo, když:** každý nový plugin je samostatný commit/PR se zdrojem, buildem
+do skillu, řádkem v katalogu a (kde dává smysl) demo na `/plugins`.
