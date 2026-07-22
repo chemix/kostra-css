@@ -20,14 +20,14 @@ a nikdy „nevolá domů".
 5. [x] [Two-tier katalog a runtime procedura ve `SKILL.md`](#task-5)
 6. [x] [Skeleton test pro pluginy](#task-6)
 7. [x] [Showcase stránka `/plugins` (HTML-only)](#task-7)
-8. [ ] [Stránka „How to contribute"](#task-8)
+8. [x] [Stránka „How to contribute"](#task-8)
 9. [ ] [Graduace pravidel do `AGENTS.md` a `MAPPING.md`](#task-9)
 10. [ ] [Růst katalogu: další pluginy (toolbar, titlebar, …)](#task-10)
 
-**Přehled:** 7 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
-skill → test) a má vlastní `/plugins` showcase. Zbývají 3 samostatné dodávky
-(stránka „how to contribute", graduace pravidel do dokumentace, a růst
-katalogu o další pluginy).
+**Přehled:** 8 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
+skill → test), má vlastní `/plugins` showcase a přispěvatelský návod. Zbývají
+2 samostatné dodávky (graduace pravidel do dokumentace, a růst katalogu
+o další pluginy).
 
 ---
 
@@ -250,7 +250,7 @@ status-bar demo vč. busy toggle; `/html` a `/preact` zůstávají beze změny.
 ---
 
 <a id="task-8"></a>
-## 8. [ ] Stránka „How to contribute"
+## 8. [x] Stránka „How to contribute"
 
 **Odkaz na návrh:** [§8 Growth](./docs/plugin-system.md#8-growth--how-a-plugin-is-born).
 
@@ -265,6 +265,14 @@ komponenta potřebuje wiring. Maintainer merguje → kurátorovaný katalog
 
 **Hotovo, když:** stránka/dokument popisuje oba přispěvatelské toky a acceptance
 gates; odkazuje z showcase.
+
+> **Hotovo v této dávce.** Zvolen `CONTRIBUTING.md` v kořeni (GitHub ho nabídne
+> při zakládání PR): bucket guide (core / plugin / out-of-scope → shadcn),
+> dev setup, krok-za-krokem plugin scaffold (folder, `@layer kostra.plugins`,
+> jen core tokeny, frontmatter, wiring contract, `build:plugins`), sekce pro
+> core přispění, acceptance gates jako checklist, commit konvence. Odkazy
+> z `README.md` (nová sekce Contributing + `/plugins` v demo listu + osvěžený
+> strom) a ze `/plugins` stránky (blok „Add a plugin" → GitHub CONTRIBUTING).
 
 ---
 

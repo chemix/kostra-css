@@ -15,6 +15,8 @@ double as the documentation:
 - [`/preact`](https://chemix.github.io/kostra-css/preact) — the exact same
   components and class names rendered from Preact, proving the system is
   framework-agnostic
+- [`/plugins`](https://chemix.github.io/kostra-css/plugins) — beyond-core,
+  pure-CSS building blocks (a curated catalog, starting with `status-bar`)
 
 ## Quick start
 
@@ -68,29 +70,37 @@ immediately.
 
 ```text
 ├── README.md
+├── CONTRIBUTING.md       # how to contribute — core and plugins
 ├── MAPPING.md            # migration cheat-sheet: kostra → Tailwind + shadcn/ui
 ├── LICENSE               # MIT
 ├── package.json          # single runtime dep: preact (showcase only)
+├── docs/
+│   └── plugin-system.md  # plugin system design + rationale
 ├── public/
 │   └── kostra.css        # the distributable (build artifact, kept in sync)
 ├── scripts/
-│   └── build.ts          # static showcase build into dist/
+│   ├── build.ts          # static showcase build into dist/
+│   └── plugins.ts        # build plugins → skill + generate catalog.md
 ├── src/
 │   ├── server.ts         # dev server (Bun.serve)
 │   └── client/
 │       ├── index.html    # /       — intro / docs
 │       ├── styles.css    # THE design system source — edit here
 │       ├── showcase.css  # page chrome for the showcases (not part of kostra)
+│       ├── plugins/      # plugin sources: <id>/{plugin.css,README.md,example.html}
 │       └── pages/
-│           ├── html/     # /html   — plain-HTML showcase
-│           └── preact/   # /preact — Preact showcase
-├── .claude/skills/kostra-css/   # portable Claude Code skill
+│           ├── html/     # /html    — plain-HTML showcase
+│           ├── preact/   # /preact  — Preact showcase
+│           └── plugins/  # /plugins — plugins showcase (HTML-only)
+├── .claude/skills/kostra-css/   # portable Claude Code skill (+ built plugins/)
 └── tests/                # skeleton invariants (CSS copies in sync, …)
 ```
 
-`src/client/styles.css` is the source of truth. `bun run build:css` copies it
-to `public/kostra.css` and to the skill's bundled copy; a test enforces the
-three stay byte-identical.
+`src/client/styles.css` is the source of truth for core. `bun run build:css`
+copies it to `public/kostra.css` and to the skill's bundled copy; a test
+enforces the three stay byte-identical. Plugin sources live in
+`src/client/plugins/`; `bun run build:plugins` fans them out to the skill and
+regenerates the catalog.
 
 ## Development
 
@@ -105,6 +115,13 @@ bun run build      # static build into dist/ (what GitHub Pages serves)
 
 The showcase deploys automatically to GitHub Pages on every push to `main`
 ([workflow](./.github/workflows/pages.yml)).
+
+## Contributing
+
+New building blocks are welcome — most belong as **plugins** (beyond-core,
+pure-CSS app chrome), the default growth path. See
+[CONTRIBUTING.md](./CONTRIBUTING.md) for the bucket guide (core vs plugin vs
+out-of-scope), the plugin scaffold, and the acceptance gates.
 
 ## License
 
