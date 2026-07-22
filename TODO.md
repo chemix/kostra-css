@@ -19,14 +19,15 @@ a nikdy „nevolá domů".
 4. [x] [Build pipeline: emit do skillu + generovaný `catalog.md`](#task-4)
 5. [x] [Two-tier katalog a runtime procedura ve `SKILL.md`](#task-5)
 6. [x] [Skeleton test pro pluginy](#task-6)
-7. [ ] [Showcase stránka `/plugins` (HTML-only)](#task-7)
+7. [x] [Showcase stránka `/plugins` (HTML-only)](#task-7)
 8. [ ] [Stránka „How to contribute"](#task-8)
 9. [ ] [Graduace pravidel do `AGENTS.md` a `MAPPING.md`](#task-9)
 10. [ ] [Růst katalogu: další pluginy (toolbar, titlebar, …)](#task-10)
 
-**Přehled:** 6 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
-skill → test). Zbývají 4 samostatné dodávky (dvě stránky showcase/contributing,
-graduace pravidel do dokumentace, a růst katalogu o další pluginy).
+**Přehled:** 7 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
+skill → test) a má vlastní `/plugins` showcase. Zbývají 3 samostatné dodávky
+(stránka „how to contribute", graduace pravidel do dokumentace, a růst
+katalogu o další pluginy).
 
 ---
 
@@ -222,7 +223,7 @@ a update politikou; odkazuje na `plugins/catalog.md`.
 ---
 
 <a id="task-7"></a>
-## 7. [ ] Showcase stránka `/plugins` (HTML-only)
+## 7. [x] Showcase stránka `/plugins` (HTML-only)
 
 **Odkaz na návrh:** [§3 Build & distribution topology](./docs/plugin-system.md#3-build--distribution-topology).
 
@@ -238,6 +239,13 @@ který nese core. `/plugins` je HTML-only.
 
 **Hotovo, když:** route `/plugins` běží v dev i ve statickém `dist/`; ukazuje
 status-bar demo vč. busy toggle; `/html` a `/preact` zůstávají beze změny.
+
+> **Hotovo v této dávce.** Nová `src/client/pages/plugins/index.html` (chrome
+> `.ds-*`, sekce How plugins work / Catalog / status-bar) s inline demem,
+> živým JS:api toggle `.status-bar--busy` a dogfood `--fixed` footerem.
+> Route `/plugins` v `src/server.ts`, entrypoint v `scripts/build.ts`
+> (rename `pages/plugins` → `plugins` + fix chunk cest). `/html` a `/preact`
+> beze změny. Ověřeno přes dev server (screenshot idle + busy).
 
 ---
 

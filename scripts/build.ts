@@ -13,6 +13,7 @@ const result = await Bun.build({
     `${root}src/client/index.html`,
     `${root}src/client/pages/html/index.html`,
     `${root}src/client/pages/preact/index.html`,
+    `${root}src/client/pages/plugins/index.html`,
   ],
   outdir: `${root}dist`,
   root: `${root}src/client`,
@@ -29,11 +30,16 @@ if (!result.success) {
 // the public URLs are /html and /preact.
 await rename(`${root}dist/pages/html`, `${root}dist/html`);
 await rename(`${root}dist/pages/preact`, `${root}dist/preact`);
+await rename(`${root}dist/pages/plugins`, `${root}dist/plugins`);
 await rm(`${root}dist/pages`, { recursive: true });
 
 // The moved pages now sit one level deep instead of two, so their relative
 // chunk references need one "../" stripped.
-for (const page of [`${root}dist/html/index.html`, `${root}dist/preact/index.html`]) {
+for (const page of [
+  `${root}dist/html/index.html`,
+  `${root}dist/preact/index.html`,
+  `${root}dist/plugins/index.html`,
+]) {
   const html = await Bun.file(page).text();
   await Bun.write(page, html.replaceAll('="../../chunk-', '="../chunk-'));
 }

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kostra — plugins</title>
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../../showcase.css" />
+    <!-- The plugin companion. In a consumer project this CSS lives in
+         kostra-plugins.css (@layer kostra.plugins); here the showcase links
+         the plugin source directly. Core kostra.css + this file is all it
+         takes. -->
+    <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
+    <style>
+      /* Page-local chrome only — no design-system classes here. */
+      .ds-page {
+        /* keep content clear of the fixed status-bar demo pinned below */
+        padding-bottom: 3.5rem;
+      }
+      pre.ds-code {
+        margin: 0;
+        padding: 0.8rem 1rem;
+        background: var(--muted);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-sm);
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        line-height: 1.55;
+        color: var(--foreground);
+      }
+      pre.ds-code code {
+        background: none;
+        padding: 0;
+        font-size: inherit;
+      }
+      /* Give the inline demo bar a frame so its full-width nature reads even
+         though it is not the fixed footer variant. */
+      .ds-barframe {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .ds-tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--muted-foreground);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ds-page">
+      <header class="ds-header">
+        <h1>kostra — plugins</h1>
+        <p>
+          Beyond-core, pure-CSS building blocks — win32-flavored app chrome
+          curated into one catalog, so the <code>kostra-css</code> skill
+          reuses them instead of reinventing. <a href="../">← back to intro</a>
+          · <a href="../html">/html</a> · <a href="../preact">/preact</a>
+        </p>
+        <p class="ds-section__hint">
+          <code>/html</code> and <code>/preact</code> stay core-only; plugins
+          get this dedicated page (and a documented client wiring contract for
+          the dynamic bits).
+        </p>
+        <ul class="ds-toc">
+          <li><a href="#how">How plugins work</a></li>
+          <li><a href="#catalog">Catalog</a></li>
+          <li><a href="#status-bar">status-bar</a></li>
+        </ul>
+      </header>
+
+      <!-- How plugins work -->
+      <section class="ds-section" id="how">
+        <h2>How plugins work</h2>
+        <p class="ds-section__hint">
+          The class name is still the whole API — a plugin just lives beside
+          core rather than inside it.
+        </p>
+        <div class="ds-stage ds-grid">
+          <div class="ds-block">
+            <p class="ds-block__label">Core vs plugin</p>
+            <p style="margin: 0">
+              Core <code>kostra.css</code> is a small, frozen set of
+              primitives. A <strong>plugin</strong> is a situational,
+              pure-CSS component (a status bar, a toolbar, a titlebar) that
+              ships separately in a companion
+              <code>kostra-plugins.css</code> under
+              <code>@layer kostra.plugins</code> — sorted after core, still
+              beaten by a consumer's unlayered utilities.
+            </p>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Delivery — three files, one owner each</p>
+            <pre class="ds-code"><code>kostra.css          upstream, pristine, curl-updatable
+kostra-plugins.css  skill-managed: /* kostra plugins: status-bar @1 */
+                    @layer kostra.plugins { … }
+app.css             your custom CSS — kostra never touches it</code></pre>
+          </div>
+          <div class="ds-block">
+            <p class="ds-block__label">Wiring contract (dynamic without JS)</p>
+            <p style="margin: 0">
+              A plugin ships only CSS, which <em>reacts</em> to state
+              (classes / <code>data-*</code> / attributes). Any dynamic
+              behavior is the consumer's job: the README documents the
+              client-side API (e.g. <em>keys off
+              <code>.status-bar--busy</code></em>), and the demo below shows
+              <em>one</em> non-normative vanilla-JS way to drive it.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog -->
+      <section class="ds-section" id="catalog">
+        <h2>Catalog</h2>
+        <p class="ds-section__hint">
+          The lean, generated index (<code>plugins/catalog.md</code>). One row
+          per plugin — the skill reads this first and only opens a plugin's
+          folder on a hit.
+        </p>
+        <div class="ds-stage">
+          <table class="table">
+            <thead>
+              <tr><th>id</th><th>summary</th><th>tags</th><th>v</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="#status-bar">status-bar</a></td>
+                <td>Win32-style footer status bar — segmented panels for ambient app state.</td>
+                <td><span class="ds-tag">chrome, footer, layout, win32</span></td>
+                <td><code>1</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- status-bar -->
+      <section class="ds-section" id="status-bar">
+        <h2>status-bar <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          A horizontal strip of segmented panels for ambient application state
+          — a message on the left, discrete facts in the middle, an action on
+          the right. Distilled from the local-dev dashboard prototype onto core
+          kostra tokens. No shadcn counterpart (win32 chrome).
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo (inline)</p>
+            <div class="ds-barframe">
+              <footer class="status-bar" id="demo-bar">
+                <div class="status-bar__section status-bar__section--grow">
+                  <span>Local development webserver — myhost.local</span>
+                </div>
+                <div class="status-bar__section"><strong>IP:</strong> 127.0.0.1</div>
+                <div class="status-bar__section"><strong>Server:</strong> nginx</div>
+                <div class="status-bar__section"><strong>PHP:</strong> 8.3.0</div>
+                <div class="status-bar__section status-bar__section--end">
+                  <a class="btn btn--default btn--sm" href="#status-bar">Adminer</a>
+                </div>
+              </footer>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">JS:api — the wiring contract, live</p>
+            <div class="ds-row">
+              <button class="btn btn--outline btn--sm" id="toggle-busy" type="button">
+                Toggle <code>.status-bar--busy</code>
+              </button>
+              <span class="status">
+                <span class="dot dot--idle" id="busy-dot" aria-hidden></span>
+                <span id="busy-label">idle</span>
+              </span>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              The button flips one class on the bar; the CSS answers with an
+              indeterminate activity line on the top edge (static under
+              <code>prefers-reduced-motion</code>). kostra ships no JS — this
+              is one non-normative way to drive it.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;footer class="status-bar status-bar--fixed"&gt;
+  &lt;div class="status-bar__section status-bar__section--grow"&gt;
+    &lt;span&gt;Local development webserver — myhost.local&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;div class="status-bar__section"&gt;&lt;strong&gt;IP:&lt;/strong&gt; 127.0.0.1&lt;/div&gt;
+  &lt;div class="status-bar__section status-bar__section--end"&gt;
+    &lt;a class="btn btn--default btn--sm" href="/adminer/"&gt;Adminer&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/footer&gt;</code></pre>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Modifiers</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>--fixed</code></td><td>Pin to the viewport bottom (footer position). Keep content clear yourself — the bar pinned below this page uses it.</td></tr>
+                <tr><td><code>__section--grow</code></td><td>Main segment: eats free space, truncates with an ellipsis.</td></tr>
+                <tr><td><code>__section--end</code></td><td>Push a trailing tools/action segment to the far end.</td></tr>
+                <tr><td><code>--busy</code></td><td>Dynamic state hook — indeterminate activity line (see JS:api above).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Dogfood: a real fixed footer bar for this page, showing --fixed live. -->
+    <footer class="status-bar status-bar--fixed" id="page-bar">
+      <div class="status-bar__section status-bar__section--grow">
+        <span>kostra — plugins showcase</span>
+      </div>
+      <div class="status-bar__section"><strong>plugin:</strong> status-bar @1</div>
+      <div class="status-bar__section status-bar__section--end">
+        <span class="ds-tag"><code>.status-bar--fixed</code></span>
+      </div>
+    </footer>
+
+    <!-- NON-NORMATIVE reference wiring for the demo. Drive .status-bar--busy
+         however your stack prefers; kostra ships no JS. -->
+    <script>
+      const bar = document.getElementById("demo-bar");
+      const dot = document.getElementById("busy-dot");
+      const label = document.getElementById("busy-label");
+      document.getElementById("toggle-busy").addEventListener("click", () => {
+        const busy = bar.classList.toggle("status-bar--busy");
+        dot.className = "dot " + (busy ? "dot--connecting" : "dot--idle");
+        label.textContent = busy ? "busy" : "idle";
+      });
+    </script>
+  </body>
+</html>
