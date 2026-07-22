@@ -1,0 +1,22 @@
+{
+  "skill/grilling": {
+    "libraryItemId": 2,
+    "version": 1,
+    "installedAt": 1784732023
+  },
+  "skill/grill-me": {
+    "libraryItemId": 10,
+    "version": 1,
+    "installedAt": 1784732027
+  },
+  "skill/improve-codebase-architecture": {
+    "libraryItemId": 7,
+    "version": 1,
+    "installedAt": 1784732031
+  },
+  "skill/domain-modeling": {
+    "libraryItemId": 5,
+    "version": 1,
+    "installedAt": 1784732036
+  }
+}
