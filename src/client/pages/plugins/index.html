@@ -10,6 +10,7 @@
          kostra-plugins.css (@layer kostra-plugins); here the showcase links
          the plugin source directly. Core kostra.css + this file is all it
          takes. -->
+    <link rel="stylesheet" href="../../plugins/breadcrumb/plugin.css" />
     <link rel="stylesheet" href="../../plugins/menubar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/titlebar/plugin.css" />
@@ -83,6 +84,14 @@
         flex-wrap: wrap;
         gap: 1rem;
       }
+      /* A deliberately narrow box so the breadcrumb overflow demos actually
+         overflow. Page-local — the plugin has no width opinion. */
+      .ds-narrow {
+        max-width: 24rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
       .ds-tag {
         display: inline-block;
         font-family: var(--font-mono);
@@ -109,6 +118,7 @@
         <ul class="ds-toc">
           <li><a href="#how">How plugins work</a></li>
           <li><a href="#catalog">Catalog</a></li>
+          <li><a href="#breadcrumb">breadcrumb</a></li>
           <li><a href="#menubar">menubar</a></li>
           <li><a href="#status-bar">status-bar</a></li>
           <li><a href="#titlebar">titlebar</a></li>
@@ -187,6 +197,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
             </thead>
             <tbody>
               <tr>
+                <td><a href="#breadcrumb">breadcrumb</a></td>
+                <td>Win32-style path bar — a file-explorer trail of linked locations with a CSS separator.</td>
+                <td><span class="ds-tag">chrome, navigation, path, win32</span></td>
+                <td><code>1</code></td>
+              </tr>
+              <tr>
                 <td><a href="#menubar">menubar</a></td>
                 <td>Win32-style application menu bar — top-level menus with zero-JS details dropdowns.</td>
                 <td><span class="ds-tag">chrome, navigation, menu, win32</span></td>
@@ -212,6 +228,144 @@ app.css             your custom CSS — kostra never touches it</code></pre>
               </tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- breadcrumb -->
+      <section class="ds-section" id="breadcrumb">
+        <h2>breadcrumb <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          The address row of a file explorer: ancestor locations as flat chrome
+          links, the current one as plain emphasized text. Set in mono — it is
+          a <em>location</em>, like the path segment of
+          <code>.status-bar</code>, not a command. The one plugin here with a
+          shadcn counterpart (<code>Breadcrumb</code>) and the one with
+          <strong>no wiring contract at all</strong>.
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo (inline)</p>
+            <div class="ds-barframe">
+              <nav class="breadcrumb" aria-label="Breadcrumb">
+                <ol>
+                  <li>
+                    <a class="breadcrumb__item" href="#breadcrumb">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <path d="M9 22V12h6v10" />
+                      </svg>
+                      Root
+                    </a>
+                  </li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">home</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">honza</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">Projects</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">kostra</a></li>
+                  <li><span class="breadcrumb__item" aria-current="page">src</span></li>
+                </ol>
+              </nav>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Tab into the trail: every crumb keeps a visible focus ring, and
+              the links render in <code>--muted-foreground</code> rather than
+              core's link blue — the plugin's <code>color</code> sits in
+              <code>@layer kostra-plugins</code>, which sorts after
+              <code>a { color: var(--primary) }</code> in core.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Overflow — a long path, two ways</p>
+            <p class="ds-section__hint" style="margin-top: 0">
+              Default: the trail <strong>wraps</strong>. Nothing is hidden and
+              the current location — the payload, and the last item — stays on
+              screen. (A scroll container would park exactly that end out of
+              view, since scroll position starts at the beginning.)
+            </p>
+            <div class="ds-narrow">
+              <nav class="breadcrumb" aria-label="Breadcrumb, wrapping">
+                <ol>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">Root</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">home</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">honza</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">Projects</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">kostra</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">src</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">client</a></li>
+                  <li><span class="breadcrumb__item" aria-current="page">plugins</span></li>
+                </ol>
+              </nav>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.8rem">
+              <code>.breadcrumb--scroll</code> keeps the strict one-line strip
+              (so the surrounding chrome does not change height) and scrolls
+              sideways — pair it with <code>.breadcrumb__ellipsis</code>, the
+              explorer answer: drop the middle, keep both meaningful ends.
+              Which crumbs to drop is a content decision, so it stays in your
+              markup.
+            </p>
+            <div class="ds-narrow">
+              <nav class="breadcrumb breadcrumb--scroll" aria-label="Breadcrumb, collapsed">
+                <ol>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">Root</a></li>
+                  <li><span class="breadcrumb__ellipsis" aria-hidden="true">…</span></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">src</a></li>
+                  <li><a class="breadcrumb__item" href="#breadcrumb">client</a></li>
+                  <li><span class="breadcrumb__item" aria-current="page">plugins</span></li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">No JS:api — this one is static</p>
+            <p style="margin: 0">
+              Every other plugin on this page documents a wiring contract.
+              This one has none: no dynamic state, no class to toggle, no
+              script in <code>example.html</code>. The only state the CSS reads
+              is <code>aria-current="page"</code>, and that is part of the
+              rendered document — when the location changes, a breadcrumb is
+              <em>re-rendered</em> by your router or template rather than
+              flipped in place.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              The separator is CSS too:
+              <code>.breadcrumb li:not(:last-child)::after</code> with
+              <code>content: "\203A" / ""</code>. The second half of that value
+              is the <strong>alternative text</strong>, deliberately empty, so
+              the glyph is decoration and is not announced — the
+              <code>&lt;ol&gt;</code> already carries the structure. shadcn puts
+              the same glyph in the DOM as
+              <code>&lt;BreadcrumbSeparator&gt;</code>; here it stays out of
+              your paste snippet.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;nav class="breadcrumb" aria-label="Breadcrumb"&gt;
+  &lt;ol&gt;
+    &lt;li&gt;&lt;a class="breadcrumb__item" href="/"&gt;Root&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class="breadcrumb__item" href="/documents"&gt;Documents&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;span class="breadcrumb__ellipsis" aria-hidden="true"&gt;…&lt;/span&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;span class="breadcrumb__item" aria-current="page"&gt;kostra&lt;/span&gt;&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/nav&gt;</code></pre>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Modifiers</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>&gt; ol</code></td><td>The trail — unclassed on purpose. <code>&lt;ol&gt;</code> is the honest element for an ordered path (and gives "list, 4 items" for free); a <code>&lt;ul&gt;</code> works identically.</td></tr>
+                <tr><td><code>__item</code></td><td>One crumb. Flat until hover / focus. Works on <code>&lt;a&gt;</code>, <code>&lt;span&gt;</code> and <code>&lt;button&gt;</code>.</td></tr>
+                <tr><td><code>__item[aria-current="page"]</code></td><td>The current location: <code>--foreground</code>, semibold, no hover chip, no pointer.</td></tr>
+                <tr><td><code>__ellipsis</code></td><td>The <code>…</code> standing in for crumbs you dropped from a deep path. Static marker, not a control.</td></tr>
+                <tr><td><code>--scroll</code></td><td>Keep the trail on one line and scroll sideways instead of wrapping (the default).</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 

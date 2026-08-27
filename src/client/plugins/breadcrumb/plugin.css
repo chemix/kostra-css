@@ -1,0 +1,193 @@
+/*
+ * kostra plugin: breadcrumb (v1)
+ *
+ * A win32-flavored path bar — the file-explorer address row: Root › Folder ›
+ * Subfolder › Current. Intermediate crumbs are links that light up as flat
+ * chrome targets on hover; the current location is plain, emphasized text.
+ * Pure CSS; the class name is the whole API.
+ *
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). That ordering is load-bearing here: this component is
+ * made of <a> elements, and core's element-level `a { color: var(--primary) }`
+ * would otherwise paint every crumb blue. Uses core kostra tokens only — no
+ * dependency on any other plugin, so append-order is irrelevant.
+ *
+ * No wiring contract: the component is static. The only state the CSS reads
+ * is `aria-current="page"`, which is part of the rendered document (a
+ * breadcrumb is re-rendered when the location changes, not toggled at
+ * runtime) — so there is no JS:api and example.html carries no script.
+ */
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
+  /* The bar. Mono on purpose — this is a *location*, the same reading as the
+   * path segment in `.status-bar`, and it sets the component apart from the
+   * sans-serif command chrome (.toolbar, .menubar, .titlebar). Unlike those,
+   * the text stays selectable: a path is something you copy. */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.1rem;
+    padding: 0.3rem 0.5rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  /* The semantic list is the row. `<ol>` is the honest element for an ordered
+   * trail, so it is styled by element selector rather than given a class —
+   * the same call `.menubar` makes for its `<summary>`. A `<ul>` works too. */
+  .breadcrumb > ol,
+  .breadcrumb > ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* --- Separator ------------------------------------------------------
+   * Drawn in CSS rather than asked for in markup: a separator is pure
+   * decoration, and the <li> boundaries already carry the structure a screen
+   * reader needs. `content: "›" / ""` supplies an EMPTY alternative text, so
+   * the glyph is not announced (Chrome/Safari/Firefox all honor the alt-text
+   * syntax; an older engine reads a harmless "›"). U+203A is present in every
+   * system font — a geometric "▸" would risk a fallback or emoji render.
+   *
+   * It trails its crumb (::after on every li but the last) rather than
+   * leading the next one: when the row wraps, the break then leaves a
+   * dangling "kostra ›" at the end of the line — a continuation mark — instead
+   * of orphaning a naked "› src" at the start of the next one. */
+  .breadcrumb li:not(:last-child)::after {
+    content: "\203A" / "";
+    padding: 0 0.3rem;
+    color: var(--border-strong);
+    font-size: 0.95em;
+    line-height: 1;
+  }
+
+  /* --- Crumbs ---------------------------------------------------------
+   * Flat until hover/focus — the same "chrome, not page content" grammar as
+   * .toolbar__button. Works on <a> (an ancestor location) and on <span> (the
+   * current one). `color` here is what overrides core's `a { color:
+   * var(--primary) }`, courtesy of the sibling plugin layer. */
+  .breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.35rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    color: var(--muted-foreground);
+    font: inherit;
+    line-height: 1.4;
+    text-decoration: none;
+    /* A crumb never breaks mid-name; the row wraps between crumbs instead. */
+    white-space: nowrap;
+    transition: var(--transition-base);
+  }
+
+  .breadcrumb__item > svg {
+    flex: 0 0 auto;
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  /* Only a real link is a target. A <span> crumb (or the current page) must
+   * not pretend to be clickable, hence the :is(a, button) guard. */
+  .breadcrumb__item:is(a, button) {
+    cursor: pointer;
+  }
+
+  .breadcrumb__item:is(a, button):hover {
+    background: var(--muted);
+    border-color: var(--border-soft);
+    color: var(--foreground);
+  }
+
+  /* --- Current location ------------------------------------------------
+   * `aria-current="page"` is the contract: it is what assistive tech
+   * announces, and it works on a <span> as well as on a self-linking <a>.
+   * Emphasized foreground text, and deliberately no hover chip — you are
+   * already here. */
+  .breadcrumb__item[aria-current="page"] {
+    background: transparent;
+    border-color: transparent;
+    color: var(--foreground);
+    cursor: default;
+    font-weight: 600;
+  }
+
+  /* --- Focus -----------------------------------------------------------
+   * On the --card strip the pale --ring halo reads, so a crumb gets the usual
+   * ring + --primary border. */
+  .breadcrumb__item:focus-visible {
+    background: var(--muted);
+    border-color: var(--primary);
+    color: var(--foreground);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  /* A self-linking current crumb must still show the ring. The
+   * `[aria-current="page"]` rule ties with the plain `:focus-visible` rule on
+   * specificity and wins on source order, which would silently drop the
+   * keyboard focus state — so the combination is restated at the higher
+   * specificity, the same lesson .toolbar and .titlebar learned. */
+  .breadcrumb__item[aria-current="page"]:focus-visible {
+    background: var(--muted);
+    border-color: var(--primary);
+    color: var(--foreground);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  /* --- Collapsed middle -------------------------------------------------
+   * The "…" the consumer renders in place of the crumbs it dropped, so a deep
+   * path keeps its two meaningful ends (root and current). Static marker, not
+   * a control — expanding it would need JS, which kostra does not ship. */
+  .breadcrumb__ellipsis {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.35rem;
+    color: var(--muted-foreground);
+    cursor: default;
+    line-height: 1.4;
+    user-select: none;
+  }
+
+  /* --- One-line variant --------------------------------------------------
+   * The default wraps: nothing is ever hidden, and the current location —
+   * the payload, and the last item — stays on screen. A scroll container
+   * would park exactly that end off-view, since scroll position starts at the
+   * beginning. Opt into the strict single-line strip when the surrounding
+   * chrome must not change height; pair it with `.breadcrumb__ellipsis` so
+   * the tail still fits. */
+  .breadcrumb--scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .breadcrumb--scroll > ol,
+  .breadcrumb--scroll > ul {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+}

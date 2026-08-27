@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra plugin — breadcrumb</title>
+    <!-- Core kostra + the plugin companion. In a real project the plugin CSS
+         lives in kostra-plugins.css; here we link the plugin file directly.
+         Paths resolve from the shipped skill layout (plugins/breadcrumb/):
+         ../../kostra.css is the skill's core copy. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      main {
+        padding: 2rem;
+        max-width: 44rem;
+      }
+      /* Page-local: a narrow box, only so the overflow demo below actually
+         overflows. Not part of the plugin. */
+      .demo-narrow {
+        max-width: 26rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- The breadcrumb is plain chrome: put it wherever the address row
+         belongs (here, at the very top of the document). -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a class="breadcrumb__item" href="#">Root</a></li>
+        <li><a class="breadcrumb__item" href="#">Documents</a></li>
+        <li><a class="breadcrumb__item" href="#">Projects</a></li>
+        <li><a class="breadcrumb__item" href="#">kostra</a></li>
+        <!-- The current location: a <span>, not a link — you are already
+             here. aria-current is what announces that. -->
+        <li><span class="breadcrumb__item" aria-current="page">src</span></li>
+      </ol>
+    </nav>
+
+    <main>
+      <h1>breadcrumb</h1>
+      <p>
+        A win32-style path bar. The separators are drawn in CSS
+        (<code>li:not(:last-child)::after</code>) with an empty alternative
+        text, so they are decoration only — the <code>&lt;ol&gt;</code> carries
+        the structure. Ancestor crumbs are links; the last one is a
+        <code>&lt;span aria-current="page"&gt;</code>.
+      </p>
+      <p>
+        There is <strong>no wiring contract</strong>: the component is static.
+        No dynamic states, no <code>JS:api</code>, and no
+        <code>&lt;script&gt;</code> on this page — <code>aria-current</code>
+        is part of the rendered document, not a runtime toggle.
+      </p>
+
+      <h2>Deep paths</h2>
+      <p>
+        The trail wraps by default, so the current location is never pushed
+        out of sight:
+      </p>
+      <div class="demo-narrow">
+        <nav class="breadcrumb" aria-label="Breadcrumb, wrapping">
+          <ol>
+            <li><a class="breadcrumb__item" href="#">Root</a></li>
+            <li><a class="breadcrumb__item" href="#">home</a></li>
+            <li><a class="breadcrumb__item" href="#">honza</a></li>
+            <li><a class="breadcrumb__item" href="#">Projects</a></li>
+            <li><a class="breadcrumb__item" href="#">kostra</a></li>
+            <li><a class="breadcrumb__item" href="#">src</a></li>
+            <li><a class="breadcrumb__item" href="#">client</a></li>
+            <li><span class="breadcrumb__item" aria-current="page">plugins</span></li>
+          </ol>
+        </nav>
+      </div>
+
+      <p>
+        <code>.breadcrumb--scroll</code> keeps the strip to one line instead —
+        pair it with <code>.breadcrumb__ellipsis</code> so the tail still
+        fits:
+      </p>
+      <div class="demo-narrow">
+        <nav class="breadcrumb breadcrumb--scroll" aria-label="Breadcrumb, collapsed">
+          <ol>
+            <li><a class="breadcrumb__item" href="#">Root</a></li>
+            <!-- The consumer decides which crumbs to drop; the "…" is a
+                 static marker, aria-hidden because the trail it stands for is
+                 not navigable. -->
+            <li><span class="breadcrumb__ellipsis" aria-hidden="true">…</span></li>
+            <li><a class="breadcrumb__item" href="#">src</a></li>
+            <li><a class="breadcrumb__item" href="#">client</a></li>
+            <li><span class="breadcrumb__item" aria-current="page">plugins</span></li>
+          </ol>
+        </nav>
+      </div>
+    </main>
+  </body>
+</html>
