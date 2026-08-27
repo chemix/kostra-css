@@ -11,6 +11,7 @@
          the plugin source directly. Core kostra.css + this file is all it
          takes. -->
     <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
+    <link rel="stylesheet" href="../../plugins/titlebar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/toolbar/plugin.css" />
     <style>
       /* Page-local chrome only — no design-system classes here. */
@@ -42,6 +43,26 @@
         border-radius: var(--radius);
         overflow: hidden;
       }
+      /* A fake window frame for the titlebar demo — the frame is the
+         consumer's job, the plugin only draws the bar. */
+      .ds-window {
+        max-width: 30rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+      }
+      .ds-window__body {
+        padding: 0.9rem 1rem;
+        background: var(--card);
+        color: var(--muted-foreground);
+        font-size: 0.82rem;
+      }
+      .ds-windows {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
       .ds-tag {
         display: inline-block;
         font-family: var(--font-mono);
@@ -69,6 +90,7 @@
           <li><a href="#how">How plugins work</a></li>
           <li><a href="#catalog">Catalog</a></li>
           <li><a href="#status-bar">status-bar</a></li>
+          <li><a href="#titlebar">titlebar</a></li>
           <li><a href="#toolbar">toolbar</a></li>
         </ul>
       </header>
@@ -142,6 +164,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <td><a href="#status-bar">status-bar</a></td>
                 <td>Win32-style footer status bar — segmented panels for ambient app state.</td>
                 <td><span class="ds-tag">chrome, footer, layout, win32</span></td>
+                <td><code>1</code></td>
+              </tr>
+              <tr>
+                <td><a href="#titlebar">titlebar</a></td>
+                <td>Win32-style window title bar — app glyph, caption, and window-control buttons.</td>
+                <td><span class="ds-tag">chrome, window, header, win32</span></td>
                 <td><code>1</code></td>
               </tr>
               <tr>
@@ -223,6 +251,123 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <tr><td><code>__section--grow</code></td><td>Main segment: eats free space, truncates with an ellipsis.</td></tr>
                 <tr><td><code>__section--end</code></td><td>Push a trailing tools/action segment to the far end.</td></tr>
                 <tr><td><code>--busy</code></td><td>Dynamic state hook — indeterminate activity line (see JS:api above).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- titlebar -->
+      <section class="ds-section" id="titlebar">
+        <h2>titlebar <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          The strip at the top of an app window: leading glyph, a caption that
+          truncates, window controls on the right. The active window carries
+          the <code>--accent</code> tint; an unfocused one drops to
+          <code>--muted</code>. The buttons are affordances only — what they
+          <em>do</em> is the app's job. No shadcn counterpart (win32 chrome).
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo — active vs inactive</p>
+            <div class="ds-windows">
+              <div class="ds-window" id="demo-window">
+                <div class="titlebar" id="demo-titlebar">
+                  <span class="titlebar__icon" aria-hidden="true">▣</span>
+                  <h3 class="titlebar__title">Untitled document — kostra</h3>
+                  <div class="titlebar__controls">
+                    <button class="titlebar__button" type="button" aria-label="Minimize">
+                      <span aria-hidden="true">–</span>
+                    </button>
+                    <button class="titlebar__button" type="button" aria-label="Maximize">
+                      <span aria-hidden="true">□</span>
+                    </button>
+                    <button class="titlebar__button titlebar__button--close" type="button" aria-label="Close">
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ds-window__body">
+                  The focused window. Tab through the controls — the focus ring
+                  survives the tint and the close button's red fill.
+                </div>
+              </div>
+
+              <div class="ds-window">
+                <div class="titlebar titlebar--inactive">
+                  <span class="titlebar__icon" aria-hidden="true">▣</span>
+                  <h3 class="titlebar__title">Background window — a caption long enough to truncate</h3>
+                  <div class="titlebar__controls">
+                    <button class="titlebar__button" type="button" aria-label="Minimize">
+                      <span aria-hidden="true">–</span>
+                    </button>
+                    <button class="titlebar__button" type="button" aria-label="Maximize" disabled>
+                      <span aria-hidden="true">□</span>
+                    </button>
+                    <button class="titlebar__button titlebar__button--close" type="button" aria-label="Close">
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ds-window__body">
+                  The same markup plus <code>.titlebar--inactive</code>. Maximize
+                  is natively <code>disabled</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">JS:api — the wiring contract, live</p>
+            <div class="ds-row">
+              <button class="btn btn--outline btn--sm" id="toggle-inactive" type="button">
+                Toggle <code>.titlebar--inactive</code>
+              </button>
+              <span class="status">
+                <span class="dot dot--ok" id="focus-dot" aria-hidden></span>
+                <span id="focus-label">active</span>
+              </span>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              The button flips one class on the first window's bar. The CSS only
+              <em>reads</em> that class (plus native <code>:disabled</code> /
+              <code>[aria-disabled="true"]</code> on a control) — deciding when a
+              window is unfocused, and what close/minimize actually do, is the
+              consumer's job. kostra ships no JS; the script behind this demo is
+              one non-normative way.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;div class="titlebar"&gt;
+  &lt;span class="titlebar__icon" aria-hidden="true"&gt;▣&lt;/span&gt;
+  &lt;h2 class="titlebar__title"&gt;Untitled document — kostra&lt;/h2&gt;
+  &lt;div class="titlebar__controls"&gt;
+    &lt;button class="titlebar__button" type="button" aria-label="Minimize"&gt;
+      &lt;span aria-hidden="true"&gt;–&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class="titlebar__button" type="button" aria-label="Maximize"&gt;
+      &lt;span aria-hidden="true"&gt;□&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;button class="titlebar__button titlebar__button--close" type="button" aria-label="Close"&gt;
+      &lt;span aria-hidden="true"&gt;×&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Modifiers</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>__icon</code></td><td>Leading 1rem glyph slot — text glyph, emoji or inline <code>&lt;svg&gt;</code> (sized, inherits <code>currentColor</code>).</td></tr>
+                <tr><td><code>__title</code></td><td>The caption: eats the free space, truncates with an ellipsis. Safe on a heading element.</td></tr>
+                <tr><td><code>__controls</code></td><td>Right-aligned group of window buttons.</td></tr>
+                <tr><td><code>__button</code></td><td>Small square control — flat until hover / focus, sinks while held.</td></tr>
+                <tr><td><code>__button--close</code></td><td>Close control — destructive fill on hover / focus.</td></tr>
+                <tr><td><code>--inactive</code></td><td>Dynamic state hook — the unfocused-window look (see JS:api above).</td></tr>
               </tbody>
             </table>
           </div>
@@ -355,6 +500,17 @@ app.css             your custom CSS — kostra never touches it</code></pre>
         const busy = bar.classList.toggle("status-bar--busy");
         dot.className = "dot " + (busy ? "dot--connecting" : "dot--idle");
         label.textContent = busy ? "busy" : "idle";
+      });
+
+      // Same idea for the titlebar: flip one class to switch the window
+      // between the focused and unfocused look.
+      const titlebar = document.getElementById("demo-titlebar");
+      const focusDot = document.getElementById("focus-dot");
+      const focusLabel = document.getElementById("focus-label");
+      document.getElementById("toggle-inactive").addEventListener("click", () => {
+        const inactive = titlebar.classList.toggle("titlebar--inactive");
+        focusDot.className = "dot " + (inactive ? "dot--idle" : "dot--ok");
+        focusLabel.textContent = inactive ? "inactive" : "active";
       });
 
       // Same idea for the toolbar: flip aria-pressed on the view group. One

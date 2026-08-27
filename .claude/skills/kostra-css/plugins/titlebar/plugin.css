@@ -1,0 +1,201 @@
+/*
+ * kostra plugin: titlebar (v1)
+ *
+ * A win32-flavored window title bar — the strip at the top of an app
+ * "window" or panel: an app glyph, the document title, and the window
+ * controls on the right. The counterpart of `.status-bar` at the other end
+ * of the frame. Pure CSS; the class name is the whole API.
+ *
+ * Layer: kostra.plugins (declared after `kostra` in kostra.css, so it sorts
+ * after core regardless of load order, while a consumer's unlayered
+ * utilities still win). Uses core kostra tokens only — no dependency on
+ * any other plugin, so append-order is irrelevant.
+ *
+ * Dynamic aspect (wiring contract, see README.md): focus state is read from
+ * `.titlebar--inactive` on the bar; the buttons are visual affordances only —
+ * minimizing, maximizing and closing are the consumer's job. kostra ships no
+ * JS — example.html shows one non-normative way.
+ */
+@layer kostra.plugins {
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.1rem;
+    padding: 0.25rem 0.3rem 0.25rem 0.6rem;
+    /* The active window reads as tinted chrome; --accent is the core tint
+     * that already tracks both color schemes. */
+    background: var(--accent);
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    /* Chrome, not content: a title bar is a drag handle, so double-clicking
+     * it should not select the caption. */
+    user-select: none;
+  }
+
+  /* Leading app/document glyph. Works as a sibling of the title or nested in
+   * its text; an inline <svg> inherits currentColor and is sized to 1rem. */
+  .titlebar__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    vertical-align: -0.15em;
+    color: var(--primary);
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  .titlebar__icon > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* The caption. Eats the free space and truncates rather than wrapping —
+   * a title bar is one line by definition. Also usable on a heading element
+   * (font-size / margin are reset to the bar's own scale). */
+  .titlebar__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* Right-aligned window controls. `margin-left: auto` keeps them at the far
+   * end even when the bar carries no growing title. */
+  .titlebar__controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.1rem;
+    margin-left: auto;
+  }
+
+  /* --- Buttons ------------------------------------------------------
+   * Small square controls, flat until hover/focus — the same "chrome, not
+   * page content" grammar as .toolbar__button. */
+  .titlebar__button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1;
+    text-decoration: none;
+    transition: var(--transition-base);
+  }
+
+  .titlebar__button > svg {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .titlebar__button:hover {
+    background: var(--card);
+    border-color: var(--border-soft);
+  }
+
+  /* Held down — sunken, the win32 tell. */
+  .titlebar__button:active {
+    box-shadow: inset 0 1px 2px
+      color-mix(in oklab, var(--foreground) 14%, transparent);
+  }
+
+  .titlebar__button:disabled,
+  .titlebar__button[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* --- Close (destructive affordance) --------------------------------
+   * The one control that gets a color: a red fill on hover, like every
+   * window manager since the 90s. --close outranks the shared button rules
+   * on specificity, so hovering while focused keeps the red. */
+  .titlebar__button--close:hover {
+    background: var(--destructive);
+    border-color: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /* --- Focus --------------------------------------------------------
+   * The bar sits on --accent, and in the light scheme --ring is the same
+   * pale tint — so the halo alone cannot carry the focus state here. The
+   * --card fill plus the --primary border is what makes the ring readable
+   * on the tinted strip (same move as core's `.menu summary:focus-visible`). */
+  .titlebar__button:focus-visible {
+    background: var(--card);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  .titlebar__button--close:focus-visible {
+    background: var(--destructive);
+    border-color: var(--destructive);
+    color: var(--destructive-foreground);
+    box-shadow: 0 0 0 3px var(--ring-destructive);
+  }
+
+  /* --- Inactive state (wiring contract) ------------------------------
+   * The consumer toggles `.titlebar--inactive`; the CSS answers with the
+   * unfocused-window look — the tint drops to plain --muted and the caption
+   * and controls recede. No JS is shipped here — see example.html for one
+   * non-normative way to drive it. */
+  .titlebar--inactive {
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  .titlebar--inactive .titlebar__icon,
+  .titlebar--inactive .titlebar__title {
+    color: var(--muted-foreground);
+  }
+
+  /* Hover/focus keep working on an unfocused window — that is how you focus
+   * it in the first place. These descendant rules would otherwise tie with
+   * the plain `:hover` / `:focus-visible` rules above on specificity and win
+   * on source order, silently dropping the keyboard focus ring; each state
+   * is therefore restated at the higher specificity instead. */
+  .titlebar--inactive .titlebar__button:hover {
+    color: var(--foreground);
+  }
+
+  .titlebar--inactive .titlebar__button:focus-visible {
+    background: var(--card);
+    border-color: var(--primary);
+    color: var(--foreground);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  .titlebar--inactive .titlebar__button--close:hover {
+    background: var(--destructive);
+    border-color: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  .titlebar--inactive .titlebar__button--close:focus-visible {
+    background: var(--destructive);
+    border-color: var(--destructive);
+    color: var(--destructive-foreground);
+    box-shadow: 0 0 0 3px var(--ring-destructive);
+  }
+}

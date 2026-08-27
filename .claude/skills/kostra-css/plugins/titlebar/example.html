@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra plugin — titlebar</title>
+    <!-- Core kostra + the plugin companion. In a real project the plugin CSS
+         lives in kostra-plugins.css; here we link the plugin file directly.
+         Paths resolve from the shipped skill layout (plugins/titlebar/):
+         ../../kostra.css is the skill's core copy. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      main {
+        max-width: 40rem;
+      }
+      /* The window frame is the consumer's job — the plugin only draws the
+         bar. A border + radius + overflow:hidden is all it takes. */
+      .window {
+        max-width: 34rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+      }
+      .window__body {
+        padding: 1rem;
+        background: var(--card);
+        color: var(--muted-foreground);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window" id="window">
+      <div class="titlebar" id="bar">
+        <span class="titlebar__icon" aria-hidden="true">▣</span>
+        <h2 class="titlebar__title">
+          Untitled document — a caption long enough to truncate with an ellipsis
+        </h2>
+
+        <div class="titlebar__controls">
+          <button class="titlebar__button" type="button" aria-label="Minimize">
+            <span aria-hidden="true">–</span>
+          </button>
+          <button class="titlebar__button" type="button" aria-label="Maximize">
+            <span aria-hidden="true">□</span>
+          </button>
+          <button
+            class="titlebar__button titlebar__button--close"
+            type="button"
+            aria-label="Close"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </div>
+      <div class="window__body">
+        Window content. Click outside the frame — the bar goes inactive.
+      </div>
+    </div>
+
+    <main>
+      <h1>titlebar</h1>
+      <p>
+        A win32-style window title bar. The unfocused look is the
+        <code>.titlebar--inactive</code> class; the window buttons are visual
+        affordances only — what they <em>do</em> is your app's job.
+      </p>
+      <p>
+        <button class="btn btn--outline btn--sm" id="toggle-inactive" type="button">
+          Toggle <code>.titlebar--inactive</code>
+        </button>
+      </p>
+    </main>
+
+    <!-- NON-NORMATIVE reference wiring. Drive .titlebar--inactive however your
+         stack prefers; kostra ships no JS. -->
+    <script>
+      const bar = document.getElementById("bar");
+      const frame = document.getElementById("window");
+
+      document.getElementById("toggle-inactive").addEventListener("click", () => {
+        bar.classList.toggle("titlebar--inactive");
+      });
+
+      // One way to mirror real window focus: track pointer/keyboard focus on
+      // the frame itself.
+      frame.addEventListener("focusin", () =>
+        bar.classList.remove("titlebar--inactive"),
+      );
+      frame.addEventListener("focusout", () =>
+        bar.classList.add("titlebar--inactive"),
+      );
+    </script>
+  </body>
+</html>
