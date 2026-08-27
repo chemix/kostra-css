@@ -5,12 +5,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-bun install          # install (single runtime dep: preact)
-bun run dev          # Bun.serve with --watch, http://127.0.0.1:3032
-bun start            # same server without watch
-bun run build:css    # sync src/client/styles.css → public/ + skill
-bun run build        # build:css + static production build into dist/
-bun test             # run tests/skeleton.test.ts
+bun install            # install (single runtime dep: preact)
+bun run dev            # Bun.serve with --watch, http://127.0.0.1:3032
+bun start              # same server without watch
+bun run build:css      # sync src/client/styles.css → public/ + skill
+bun run build:plugins  # build src/client/plugins/* → skill subset + catalog.md
+bun run build          # build:css + build:plugins + static build into dist/
+bun test               # run tests/skeleton.test.ts
 bun test tests/skeleton.test.ts -t "stylesheet"   # single test by name
 ```
 
@@ -21,17 +22,18 @@ native HTML loader.
 ## Architecture
 
 Kostra is a **single-file CSS design system** (`src/client/styles.css`) plus
-two showcase pages that double as documentation. The Bun server exists only
-to render those pages locally during development.
+three showcase pages that double as documentation (`/html`, `/preact` for
+core; `/plugins` for the plugin catalog). The Bun server exists only to
+render those pages locally during development.
 
 **Production is static.** The public showcase is the `dist/` build deployed
 to GitHub Pages by CI (`.github/workflows/pages.yml`); there is no runtime
 process. `scripts/build.ts` pre-bundles the pages (including the Preact TSX)
 with `Bun.build()` and keeps the same URL structure (`/`, `/html`, `/preact`,
-plus `/kostra.css` as downloadable distributable), using relative asset and
-nav URLs so the output works from any base path (GitHub Pages serves it
-under a `/kostra-css/` subpath). Run `bun run build` to reproduce the build
-locally in `dist/` (gitignored).
+`/plugins`, plus `/kostra.css` as downloadable distributable), using relative
+asset and nav URLs so the output works from any base path (GitHub Pages
+serves it under a `/kostra-css/` subpath). Run `bun run build` to reproduce
+the build locally in `dist/` (gitignored).
 
 ### What ships vs. what doesn't
 
@@ -66,6 +68,7 @@ Bun's route map with directly-imported HTML modules:
 - `/` → `src/client/index.html` — intro / docs
 - `/html` → `src/client/pages/html/index.html` — plain-HTML showcase
 - `/preact` → `src/client/pages/preact/index.html` → `main.tsx` — Preact showcase
+- `/plugins` → `src/client/pages/plugins/index.html` — plugin catalog + demos
 - `/healthz` → `ok\n`
 
 `/html` and `/preact` render the **same components with the same class
@@ -113,6 +116,55 @@ change a token/class in `styles.css`, update both showcases.
   (a line of inline script in the consumer/showcase is OK; `kostra.css`
   itself ships zero JS).
 
+### Plugins
+
+Beyond-core building blocks (win32-flavored app chrome) live in a curated
+plugin catalog. The design rationale is in
+[`docs/plugin-system.md`](./docs/plugin-system.md); the durable rules are here.
+
+**Three buckets** decide where a new component goes:
+
+- **Core** (`src/client/styles.css`) — pure CSS **and** a near-universal
+  primitive. The current core set is treated as **frozen**.
+- **Plugin** (`src/client/plugins/<id>/`) — pure CSS but situational app
+  chrome (status bar, toolbar, titlebar, menubar, breadcrumb, groupbox).
+  **This is the default growth path** for new work.
+- **Out of scope → shadcn** — anything that needs kostra-shipped JS (tab
+  switching, tooltip, combobox, drag-to-resize, sortable columns). Native
+  interactive HTML (`<details>`, `<dialog>`) is still fair game.
+
+Core extensions remain *possible*, but must be **explicitly argued and called
+out** in the change that introduces them — never smuggled in alongside other
+work. When in doubt, write a plugin.
+
+**Topology** mirrors the `styles.css` sync pattern, except the skill copy is a
+built *subset*, not a byte-mirror:
+
+- `src/client/plugins/<id>/` — **source of truth**: `plugin.css`, `README.md`
+  (frontmatter + usage + wiring contract + optional shadcn-map),
+  `example.html`. Tests and dev metadata stay here.
+- `.claude/skills/kostra-css/plugins/` — `bun run build:plugins` emits the
+  skill-necessary subset plus the generated lean index `catalog.md` (one row
+  per plugin). The index is generated, never hand-edited.
+- Plugin CSS lives in `@layer kostra.plugins` and reaches a consumer as the
+  **companion file `kostra-plugins.css`** — never merged into `kostra.css`,
+  which stays pristine and curl-updatable. A zero-plugin app still ships
+  exactly one file.
+- `styles.css` declares `@layer kostra, kostra.plugins;` up front, so the
+  companion always sorts after core regardless of file load order, while the
+  consumer's unlayered utilities (e.g. Tailwind) still win over both.
+- The `/plugins` page is the plugin showcase; `/html` and `/preact` stay
+  **core-only**.
+
+Plugin authoring rules: pure CSS, no JS — dynamics are the consumer's job, so
+the README documents the *wiring contract* (which classes/attributes the CSS
+keys off) and `example.html` may show one **non-normative** vanilla-JS way to
+drive it. Core tokens only, and never a dependency on another plugin, so
+append order is irrelevant and every install is atomic. Names are bare,
+unprefixed and BEM-ish, in the same grammar as core (`.status-bar`,
+`.status-bar__section`, `.status-bar--busy`) — the consumer should not feel
+the core/plugin seam.
+
 ### Preact specifics
 
 - `tsconfig.json` sets `jsx: react-jsx` with `jsxImportSource: preact`.
@@ -132,6 +184,11 @@ change a token/class in `styles.css`, update both showcases.
 - `server.ts` keeps the three showcase routes wired.
 - `public/kostra.css` and `.claude/skills/kostra-css/kostra.css` match
   `src/client/styles.css` byte-for-byte. Drift → run `bun run build:css`.
+- `styles.css` declares `@layer kostra, kostra.plugins;`.
+- Plugin ids and top-level class names are unique, each `plugin.css` is
+  scoped to `@layer kostra.plugins`, the skill's plugin subset matches the
+  source, and `plugins/catalog.md` matches what regeneration produces.
+  Drift → run `bun run build:plugins`.
 
 If you intentionally change one of these (e.g. add a dep), update the
 test in the same commit.

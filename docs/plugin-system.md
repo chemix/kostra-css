@@ -1,6 +1,8 @@
 # Design: kostra plugin system
 
-**Status:** Proposed (design only — not yet implemented)
+**Status:** Implemented (2026-08-27) — the durable rules have graduated to
+[`AGENTS.md`](../AGENTS.md) and [`MAPPING.md`](../MAPPING.md); this document is
+kept as the historical design artifact.
 **Date:** 2026-07-22
 
 This document captures the agreed design for kostra's plugin system. It is a

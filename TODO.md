@@ -21,13 +21,13 @@ a nikdy „nevolá domů".
 6. [x] [Skeleton test pro pluginy](#task-6)
 7. [x] [Showcase stránka `/plugins` (HTML-only)](#task-7)
 8. [x] [Stránka „How to contribute"](#task-8)
-9. [ ] [Graduace pravidel do `AGENTS.md` a `MAPPING.md`](#task-9)
+9. [x] [Graduace pravidel do `AGENTS.md` a `MAPPING.md`](#task-9)
 10. [ ] [Růst katalogu: další pluginy (toolbar, titlebar, …)](#task-10)
 
-**Přehled:** 8 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
-skill → test), má vlastní `/plugins` showcase a přispěvatelský návod. Zbývají
-2 samostatné dodávky (graduace pravidel do dokumentace, a růst katalogu
-o další pluginy).
+**Přehled:** 9 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
+skill → test), má vlastní `/plugins` showcase, přispěvatelský návod i trvalá
+pravidla v referenční dokumentaci. Zbývá poslední dodávka: růst katalogu
+o další pluginy (úkol 10).
 
 ---
 
@@ -277,7 +277,7 @@ gates; odkazuje z showcase.
 ---
 
 <a id="task-9"></a>
-## 9. [ ] Graduace pravidel do `AGENTS.md` a `MAPPING.md`
+## 9. [x] Graduace pravidel do `AGENTS.md` a `MAPPING.md`
 
 **Odkaz na návrh:** [§6 Boundaries](./docs/plugin-system.md#6-boundaries--core-vs-plugin-vs-out-of-scope),
 [§9](./docs/plugin-system.md#9-implementation-notes--assumptions),
@@ -297,6 +297,20 @@ artefaktu do referenční dokumentace (návrh sám to v úvodu předpokládá):
 **Hotovo, když:** `AGENTS.md` popisuje plugin boundary a topologii; `MAPPING.md`
 má poznámku o absenci plugin řádků. `docs/plugin-system.md` lze označit jako
 „implemented".
+
+> **Hotovo v této dávce.** `AGENTS.md`: nová sekce „Plugins" (tři buckety
+> core / plugin / out-of-scope → shadcn, frozen-core + default-to-plugin
+> s nutností explicitní argumentace, topologie `src/client/plugins/<id>/` →
+> buildnutá podmnožina ve skillu + generovaný `catalog.md`, companion
+> `kostra-plugins.css` v `@layer kostra.plugins` nikdy nemergovaný do
+> `kostra.css`, pořadí vrstev ve `styles.css`, `/plugins` showcase vs.
+> core-only `/html` + `/preact`, autorská pravidla: čisté CSS, wiring
+> contract, jen core tokeny, bez závislostí mezi pluginy, bare BEM-ish
+> názvy). Doplněn `build:plugins` v Commands, route `/plugins` a plugin
+> invarianty do sekce Skeleton invariants; opravena zmínka o „two showcase
+> pages". `MAPPING.md`: sekce „Plugins have no rows here". Návrh
+> `docs/plugin-system.md` označen jako **Implemented** (obsah zachován jako
+> historický artefakt).
 
 ---
 

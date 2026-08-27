@@ -178,6 +178,15 @@ Rule for mixed projects: where shadcn already runs, new UI is built in shadcn
 and kostra classes are swapped out opportunistically (whenever the code is
 touched anyway).
 
+### Plugins have no rows here
+
+Kostra **plugins** (source in `src/client/plugins/`, delivered as the companion
+`kostra-plugins.css`) are deliberately **not** listed in this file. Each
+plugin's shadcn-map lives in its own `README.md`, next to the component it
+describes — and most of the win32 app chrome that plugins cover (status bar,
+toolbar, titlebar) has no shadcn counterpart at all, so on migration it is
+either kept as-is or replaced ad hoc.
+
 ## 3. Kostra `:root` as a shadcn theme
 
 The `:root` + dark block from `kostra.css` **is** a finished shadcn theme —
