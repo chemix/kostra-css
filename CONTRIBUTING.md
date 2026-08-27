@@ -54,7 +54,8 @@ one folder: `src/client/plugins/<id>/`.
 
 ```
 src/client/plugins/<id>/
-  plugin.css      # the component — pure CSS, @layer kostra.plugins
+  plugin.css      # the component — pure CSS, @layer kostra-plugins
+                  #   (prefixed by `@layer kostra, kostra-plugins;`)
   README.md       # frontmatter + usage + wiring contract + shadcn-map
   example.html    # paste-ready snippet (+ non-normative JS if it needs wiring)
 ```
@@ -63,9 +64,22 @@ Look at [`status-bar`](./src/client/plugins/status-bar/) as the reference.
 
 ### 2. `plugin.css` — the rules
 
-- Wrap **all** rules in `@layer kostra.plugins { … }` (declared after core in
-  `kostra.css`, so it sorts after `@layer kostra` while a consumer's unlayered
-  utilities still win).
+- Wrap **all** rules in `@layer kostra-plugins { … }` (a *sibling* of `kostra`,
+  declared after it in `kostra.css`, so it sorts after `@layer kostra` while a
+  consumer's unlayered utilities still win). Not `kostra.plugins` — a nested
+  sub-layer loses to every rule written directly in `kostra`, whatever its
+  specificity.
+- **Repeat the order statement above your block**, so the file is safe to load
+  before `kostra.css` (layer order is fixed at first registration; a repeated
+  statement is a no-op). A test enforces it:
+
+  ```css
+  @layer kostra, kostra-plugins;
+
+  @layer kostra-plugins {
+    /* …rules… */
+  }
+  ```
 - Use **core kostra tokens only** (`var(--card)`, `var(--border-soft)`,
   `var(--muted-foreground)`, …). No hardcoded colors or radii; dark mode then
   works automatically. Derive hover shades with `color-mix(in oklab, …)` like
@@ -172,7 +186,7 @@ A plugin PR is merge-ready when it:
 
 - [ ] **passes `bun test`**;
 - [ ] is **pure CSS, no shipped JS**;
-- [ ] ships the component (`plugin.css` in `@layer kostra.plugins`, core tokens
+- [ ] ships the component (`plugin.css` in `@layer kostra-plugins`, core tokens
       only);
 - [ ] ships a **vanilla-JS-free paste snippet** (`example.html`) — with a
       **non-normative vanilla-JS demo** if the component needs client wiring;

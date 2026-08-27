@@ -1,20 +1,27 @@
 /*
- * kostra plugin: status-bar (v1)
+ * kostra plugin: status-bar (v2)
  *
  * A win32-flavored footer status bar — a horizontal strip of segmented
  * panels for ambient application state (a current path, counts, versions,
  * a trailing action). Pure CSS; the class name is the whole API.
  *
- * Layer: kostra.plugins (declared after `kostra` in kostra.css, so it sorts
- * after core regardless of load order, while a consumer's unlayered
- * utilities still win). Uses core kostra tokens only — no dependency on
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). Uses core kostra tokens only — no dependency on
  * any other plugin, so append-order is irrelevant.
  *
  * Dynamic aspect (wiring contract, see README.md): the CSS reacts to
  * `.status-bar--busy`; the consumer toggles that class however their stack
  * likes. kostra ships no JS — example.html shows one non-normative way.
  */
-@layer kostra.plugins {
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
   .status-bar {
     display: flex;
     align-items: stretch;

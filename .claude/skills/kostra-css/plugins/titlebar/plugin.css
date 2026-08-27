@@ -1,14 +1,15 @@
 /*
- * kostra plugin: titlebar (v1)
+ * kostra plugin: titlebar (v2)
  *
  * A win32-flavored window title bar — the strip at the top of an app
  * "window" or panel: an app glyph, the document title, and the window
  * controls on the right. The counterpart of `.status-bar` at the other end
  * of the frame. Pure CSS; the class name is the whole API.
  *
- * Layer: kostra.plugins (declared after `kostra` in kostra.css, so it sorts
- * after core regardless of load order, while a consumer's unlayered
- * utilities still win). Uses core kostra tokens only — no dependency on
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). Uses core kostra tokens only — no dependency on
  * any other plugin, so append-order is irrelevant.
  *
  * Dynamic aspect (wiring contract, see README.md): focus state is read from
@@ -16,7 +17,13 @@
  * minimizing, maximizing and closing are the consumer's job. kostra ships no
  * JS — example.html shows one non-normative way.
  */
-@layer kostra.plugins {
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
   .titlebar {
     display: flex;
     align-items: center;

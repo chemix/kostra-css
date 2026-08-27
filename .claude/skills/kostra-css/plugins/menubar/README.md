@@ -1,7 +1,7 @@
 ---
 id: menubar
 summary: Win32-style application menu bar — top-level menus with zero-JS details dropdowns.
-version: 1
+version: 2
 tags: [chrome, navigation, menu, win32]
 demo: /plugins#menubar
 ---
@@ -20,7 +20,7 @@ what tells you *which* menu you are reading.
 
 It is a kostra **plugin**, not core: situational app-chrome rather than a
 near-universal primitive. It ships in the companion `kostra-plugins.css`
-(`@layer kostra.plugins`), never in `kostra.css`.
+(`@layer kostra-plugins`), never in `kostra.css`.
 
 ## Usage
 
@@ -83,24 +83,10 @@ An entry that is not available yet takes native `disabled` (on a `<button>`)
 or `aria-disabled="true"` (on an `<a>` acting as one) — it renders in
 `--muted-foreground` and is inert.
 
-> **Caveat on `<a class="menubar__item">`.** The plugin sets
-> `color: inherit` on an item, but core's element-level `a { color:
-> var(--primary) }` currently outranks it, so a link entry renders blue while
-> its `<button>` siblings do not. This is not a specificity problem and no
-> plugin can fix it: `@layer kostra.plugins` is a **nested sub-layer** of
-> `@layer kostra`, and per the cascade spec rules written *directly* in a
-> layer beat rules in that layer's sub-layers — so every core element rule
-> wins over every plugin rule regardless of selector weight. (Core's own
-> `.menu__popup` is immune: `<a class="btn">` is beaten by `.btn` on plain
-> specificity *inside* the same layer.) Until the layer statement in
-> `styles.css` makes the two siblings rather than parent/child, either use
-> `<button>` for menu commands — which is what a menu entry usually is — or
-> add one unlayered line to your own CSS, which beats both layers by
-> definition:
->
-> ```css
-> a.menubar__item { color: inherit; }
-> ```
+An `<a class="menubar__item">` renders exactly like its `<button>` siblings:
+the plugin's `color: inherit` sits in `@layer kostra-plugins`, which sorts
+after core, so it wins over core's element-level `a { color: var(--primary) }`
+without any override on your side.
 
 ## Wiring contract
 

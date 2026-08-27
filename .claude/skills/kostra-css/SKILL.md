@@ -271,7 +271,7 @@ two-tier so it stays out of the everyday context:
   (id · summary · tags · version). Read this first. It's the only plugin data
   that enters context by default.
 - `plugins/<id>/` — read **only on a hit**: `plugin.css` (the component,
-  `@layer kostra.plugins`), `README.md` (usage + wiring contract + shadcn map),
+  `@layer kostra-plugins`), `README.md` (usage + wiring contract + shadcn map),
   `example.html` (paste-ready snippet). Other plugins' CSS never loads.
 
 ### Runtime procedure — when a component X is requested
@@ -294,9 +294,25 @@ Plugin CSS lands in a **companion file, never in `kostra.css`** (which stays
 pristine and curl-updatable). Structure:
 
 ```css
-/* kostra plugins: status-bar @1 */   ← header manifest: what's installed + version
-@layer kostra.plugins { /* …status-bar rules pasted from plugin.css… */ }
+/* kostra plugins: status-bar @2 */   ← header manifest: what's installed + version
+@layer kostra, kostra-plugins;       ← layer order, repeated (see below)
+@layer kostra-plugins { /* …status-bar rules pasted from plugin.css… */ }
 ```
+
+`kostra-plugins` is a **sibling** of `kostra` (both are declared up front by
+`kostra.css`: `@layer kostra, kostra-plugins;`), so plugin rules sort after
+core and can override it, while the consumer's unlayered utilities still beat
+both. Never write it as the nested `kostra.plugins` — a sub-layer of `kostra`
+loses to every rule written directly in `kostra`, whatever its specificity.
+
+**Keep the `@layer kostra, kostra-plugins;` statement at the top of
+`kostra-plugins.css`** (each `plugin.css` already carries it, so pasting a
+plugin in brings it along — just don't strip it). Layer order is fixed at
+*first registration*: if the browser parses `kostra-plugins.css` before
+`kostra.css` — a `<link>` in the wrong order, a bundler that reorders, a dev
+server that does — the plugin block would register `kostra-plugins` first and
+sort it *before* core, and core would then win every conflict. Repeating the
+statement makes the order hold whichever file lands first; a repeat is a no-op.
 
 The manifest line is the local record that powers reuse, idempotency, and the
 update nudge. A project using **zero** plugins ships only `kostra.css` — the

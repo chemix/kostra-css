@@ -17,9 +17,13 @@
 
 /* Layer order, declared up front so it is independent of file load order:
  * component rules live in `kostra`; plugins (the companion
- * kostra-plugins.css) live in `kostra.plugins`, which sorts after core.
- * A consumer's unlayered utilities (e.g. Tailwind) still win over both. */
-@layer kostra, kostra.plugins;
+ * kostra-plugins.css) live in `kostra-plugins`, a *sibling* layer that sorts
+ * after core — so a plugin rule beats the core rule it targets on ordinary
+ * cascade terms. (The two must stay siblings: a nested `kostra.plugins`
+ * would lose to every rule written directly in `kostra`, whatever its
+ * specificity.) A consumer's unlayered utilities (e.g. Tailwind) still win
+ * over both. */
+@layer kostra, kostra-plugins;
 
 :root {
   color-scheme: light dark;

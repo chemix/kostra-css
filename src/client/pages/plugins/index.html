@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../../styles.css" />
     <link rel="stylesheet" href="../../showcase.css" />
     <!-- The plugin companion. In a consumer project this CSS lives in
-         kostra-plugins.css (@layer kostra.plugins); here the showcase links
+         kostra-plugins.css (@layer kostra-plugins); here the showcase links
          the plugin source directly. Core kostra.css + this file is all it
          takes. -->
     <link rel="stylesheet" href="../../plugins/menubar/plugin.css" />
@@ -132,15 +132,20 @@
               pure-CSS component (a status bar, a toolbar, a titlebar) that
               ships separately in a companion
               <code>kostra-plugins.css</code> under
-              <code>@layer kostra.plugins</code> — sorted after core, still
-              beaten by a consumer's unlayered utilities.
+              <code>@layer kostra-plugins</code> — a sibling layer sorted
+              after <code>@layer kostra</code>, so a plugin rule beats the
+              core rule it targets, while a consumer's unlayered utilities
+              still beat both. Both files open with the same
+              <code>@layer kostra, kostra-plugins;</code> statement, so that
+              order holds no matter which one the browser parses first.
             </p>
           </div>
           <div class="ds-block">
             <p class="ds-block__label">Delivery — three files, one owner each</p>
             <pre class="ds-code"><code>kostra.css          upstream, pristine, curl-updatable
-kostra-plugins.css  skill-managed: /* kostra plugins: status-bar @1 */
-                    @layer kostra.plugins { … }
+kostra-plugins.css  skill-managed: /* kostra plugins: status-bar @2 */
+                    @layer kostra, kostra-plugins;
+                    @layer kostra-plugins { … }
 app.css             your custom CSS — kostra never touches it</code></pre>
           </div>
           <div class="ds-block">
@@ -185,25 +190,25 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <td><a href="#menubar">menubar</a></td>
                 <td>Win32-style application menu bar — top-level menus with zero-JS details dropdowns.</td>
                 <td><span class="ds-tag">chrome, navigation, menu, win32</span></td>
-                <td><code>1</code></td>
+                <td><code>2</code></td>
               </tr>
               <tr>
                 <td><a href="#status-bar">status-bar</a></td>
                 <td>Win32-style footer status bar — segmented panels for ambient app state.</td>
                 <td><span class="ds-tag">chrome, footer, layout, win32</span></td>
-                <td><code>1</code></td>
+                <td><code>2</code></td>
               </tr>
               <tr>
                 <td><a href="#titlebar">titlebar</a></td>
                 <td>Win32-style window title bar — app glyph, caption, and window-control buttons.</td>
                 <td><span class="ds-tag">chrome, window, header, win32</span></td>
-                <td><code>1</code></td>
+                <td><code>2</code></td>
               </tr>
               <tr>
                 <td><a href="#toolbar">toolbar</a></td>
                 <td>Win32-style application toolbar — a strip of flat icon/text buttons with separators.</td>
                 <td><span class="ds-tag">chrome, actions, layout, win32</span></td>
-                <td><code>1</code></td>
+                <td><code>2</code></td>
               </tr>
             </tbody>
           </table>
@@ -212,7 +217,7 @@ app.css             your custom CSS — kostra never touches it</code></pre>
 
       <!-- menubar -->
       <section class="ds-section" id="menubar">
-        <h2>menubar <span class="badge badge--secondary">@1</span></h2>
+        <h2>menubar <span class="badge badge--secondary">@2</span></h2>
         <p class="ds-section__hint">
           The <em>File · Edit · View · Help</em> strip at the top of an app
           window. Every menu is a native <code>&lt;details&gt;</code> /
@@ -374,7 +379,7 @@ app.css             your custom CSS — kostra never touches it</code></pre>
 
       <!-- status-bar -->
       <section class="ds-section" id="status-bar">
-        <h2>status-bar <span class="badge badge--secondary">@1</span></h2>
+        <h2>status-bar <span class="badge badge--secondary">@2</span></h2>
         <p class="ds-section__hint">
           A horizontal strip of segmented panels for ambient application state
           — a message on the left, discrete facts in the middle, an action on
@@ -448,7 +453,7 @@ app.css             your custom CSS — kostra never touches it</code></pre>
 
       <!-- titlebar -->
       <section class="ds-section" id="titlebar">
-        <h2>titlebar <span class="badge badge--secondary">@1</span></h2>
+        <h2>titlebar <span class="badge badge--secondary">@2</span></h2>
         <p class="ds-section__hint">
           The strip at the top of an app window: leading glyph, a caption that
           truncates, window controls on the right. The active window carries
@@ -565,7 +570,7 @@ app.css             your custom CSS — kostra never touches it</code></pre>
 
       <!-- toolbar -->
       <section class="ds-section" id="toolbar">
-        <h2>toolbar <span class="badge badge--secondary">@1</span></h2>
+        <h2>toolbar <span class="badge badge--secondary">@2</span></h2>
         <p class="ds-section__hint">
           The command strip that sits under a titlebar or menubar: flat
           icon/text buttons, hairline separators between groups, a spacer that
@@ -673,7 +678,7 @@ app.css             your custom CSS — kostra never touches it</code></pre>
       <div class="status-bar__section status-bar__section--grow">
         <span>kostra — plugins showcase</span>
       </div>
-      <div class="status-bar__section"><strong>plugin:</strong> status-bar @1</div>
+      <div class="status-bar__section"><strong>plugin:</strong> status-bar @2</div>
       <div class="status-bar__section status-bar__section--end">
         <span class="ds-tag"><code>.status-bar--fixed</code></span>
       </div>

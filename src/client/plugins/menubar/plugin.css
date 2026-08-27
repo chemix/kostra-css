@@ -1,5 +1,5 @@
 /*
- * kostra plugin: menubar (v1)
+ * kostra plugin: menubar (v2)
  *
  * A win32-flavored application menu bar — the "File Edit View Help" strip at
  * the top of an app window, each top-level menu dropping a panel of commands
@@ -7,9 +7,10 @@
  * opening and closing a menu needs zero JS. Pure CSS; the class name is the
  * whole API.
  *
- * Layer: kostra.plugins (declared after `kostra` in kostra.css, so it sorts
- * after core regardless of load order, while a consumer's unlayered
- * utilities still win). Uses core kostra tokens only — no dependency on
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). Uses core kostra tokens only — no dependency on
  * any other plugin, and deliberately none on core's `.menu` either: the
  * selectors here are self-contained, so `.menubar` and `.menu` can sit on the
  * same page without either restyling the other.
@@ -21,7 +22,13 @@
  * consumer's job; the CSS reacts to `[open]` either way. kostra ships no JS —
  * example.html shows one non-normative way.
  */
-@layer kostra.plugins {
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
   .menubar {
     display: flex;
     align-items: center;

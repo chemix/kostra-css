@@ -146,13 +146,23 @@ built *subset*, not a byte-mirror:
 - `.claude/skills/kostra-css/plugins/` — `bun run build:plugins` emits the
   skill-necessary subset plus the generated lean index `catalog.md` (one row
   per plugin). The index is generated, never hand-edited.
-- Plugin CSS lives in `@layer kostra.plugins` and reaches a consumer as the
+- Plugin CSS lives in `@layer kostra-plugins` and reaches a consumer as the
   **companion file `kostra-plugins.css`** — never merged into `kostra.css`,
   which stays pristine and curl-updatable. A zero-plugin app still ships
   exactly one file.
-- `styles.css` declares `@layer kostra, kostra.plugins;` up front, so the
-  companion always sorts after core regardless of file load order, while the
-  consumer's unlayered utilities (e.g. Tailwind) still win over both.
+- `styles.css` declares `@layer kostra, kostra-plugins;` up front, and **every
+  `plugin.css` repeats that statement** above its own block — so the order
+  holds whichever file the browser parses first, while the consumer's
+  unlayered utilities (e.g. Tailwind) still win over both. Two traps, both
+  already paid for:
+  - The layers are **siblings on purpose**. A nested `kostra.plugins` would
+    put plugins in a sub-layer of `kostra`, and rules written *directly* in a
+    layer beat that layer's sub-layers — every core rule would outrank every
+    plugin rule regardless of specificity. Never reintroduce the dot notation.
+  - Layer order is fixed at **first registration**, so the statement in
+    `styles.css` alone is not enough: load the companion first (the dev server
+    does exactly this) and the plugin block registers `kostra-plugins` before
+    `kostra` exists, sorting it *before* core. Hence the repeat. Never drop it.
 - The `/plugins` page is the plugin showcase; `/html` and `/preact` stay
   **core-only**.
 
@@ -184,9 +194,11 @@ the core/plugin seam.
 - `server.ts` keeps the three showcase routes wired.
 - `public/kostra.css` and `.claude/skills/kostra-css/kostra.css` match
   `src/client/styles.css` byte-for-byte. Drift → run `bun run build:css`.
-- `styles.css` declares `@layer kostra, kostra.plugins;`.
+- `styles.css` declares `@layer kostra, kostra-plugins;` and no `@layer`
+  statement there nests plugins under core (`kostra.plugins`).
 - Plugin ids and top-level class names are unique, each `plugin.css` is
-  scoped to `@layer kostra.plugins`, the skill's plugin subset matches the
+  scoped to `@layer kostra-plugins` and repeats `@layer kostra,
+  kostra-plugins;` above its block, the skill's plugin subset matches the
   source, and `plugins/catalog.md` matches what regeneration produces.
   Drift → run `bun run build:plugins`.
 

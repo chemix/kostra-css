@@ -1,7 +1,7 @@
 ---
 id: status-bar
 summary: Win32-style footer status bar — segmented panels for ambient app state.
-version: 1
+version: 2
 tags: [chrome, footer, layout, win32]
 demo: /plugins#status-bar
 ---
@@ -15,7 +15,7 @@ pure CSS.
 
 It is a kostra **plugin**, not core: situational app-chrome rather than a
 near-universal primitive. It ships in the companion `kostra-plugins.css`
-(`@layer kostra.plugins`), never in `kostra.css`.
+(`@layer kostra-plugins`), never in `kostra.css`.
 
 ## Usage
 

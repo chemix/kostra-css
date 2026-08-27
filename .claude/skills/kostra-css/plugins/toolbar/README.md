@@ -1,7 +1,7 @@
 ---
 id: toolbar
 summary: Win32-style application toolbar — a strip of flat icon/text buttons with separators.
-version: 1
+version: 2
 tags: [chrome, actions, layout, win32]
 demo: /plugins#toolbar
 ---
@@ -19,7 +19,7 @@ a row of page-level `.btn`s competing for attention.
 
 It is a kostra **plugin**, not core: situational app-chrome rather than a
 near-universal primitive. It ships in the companion `kostra-plugins.css`
-(`@layer kostra.plugins`), never in `kostra.css`.
+(`@layer kostra-plugins`), never in `kostra.css`.
 
 ## Usage
 

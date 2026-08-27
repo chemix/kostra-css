@@ -237,6 +237,16 @@ documents this for both core and plugin contributions.
   — so `@layer kostra.plugins` sorts after `@layer kostra` regardless of file
   load order. A consumer's unlayered utilities (e.g. Tailwind) still win over
   both.
+
+  > **Erratum (2026-08-27).** The dot notation above is wrong and was fixed in
+  > the implementation. `kostra.plugins` is a *nested sub-layer* of `kostra`,
+  > and core's rules — authored directly inside `@layer kostra { … }` — land in
+  > an anonymous sub-layer that sorts after it, so every core rule outranked
+  > every plugin rule regardless of specificity. The shipped contract is
+  > **sibling layers**: `@layer kostra, kostra-plugins;`, with plugin CSS in
+  > `@layer kostra-plugins { … }`. The intent recorded here (plugins sort after
+  > core; unlayered consumer CSS beats both) is unchanged — only the spelling.
+  > Read `kostra-plugins` wherever this document says `kostra.plugins`.
 - **Plugins are self-contained:** they may use core tokens freely but must
   **not** depend on other plugins. This keeps append-order irrelevant and every
   install atomic.

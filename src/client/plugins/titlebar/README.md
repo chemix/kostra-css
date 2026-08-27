@@ -1,7 +1,7 @@
 ---
 id: titlebar
 summary: Win32-style window title bar — app glyph, caption, and window-control buttons.
-version: 1
+version: 2
 tags: [chrome, window, header, win32]
 demo: /plugins#titlebar
 ---
@@ -20,7 +20,7 @@ a row of page-level `.btn`s.
 
 It is a kostra **plugin**, not core: situational app-chrome rather than a
 near-universal primitive. It ships in the companion `kostra-plugins.css`
-(`@layer kostra.plugins`), never in `kostra.css`.
+(`@layer kostra-plugins`), never in `kostra.css`.
 
 ## Usage
 
