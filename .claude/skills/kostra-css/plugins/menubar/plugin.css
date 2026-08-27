@@ -1,0 +1,233 @@
+/*
+ * kostra plugin: menubar (v1)
+ *
+ * A win32-flavored application menu bar — the "File Edit View Help" strip at
+ * the top of an app window, each top-level menu dropping a panel of commands
+ * with right-aligned shortcut hints. Built on native <details>/<summary>, so
+ * opening and closing a menu needs zero JS. Pure CSS; the class name is the
+ * whole API.
+ *
+ * Layer: kostra.plugins (declared after `kostra` in kostra.css, so it sorts
+ * after core regardless of load order, while a consumer's unlayered
+ * utilities still win). Uses core kostra tokens only — no dependency on
+ * any other plugin, and deliberately none on core's `.menu` either: the
+ * selectors here are self-contained, so `.menubar` and `.menu` can sit on the
+ * same page without either restyling the other.
+ *
+ * Dynamic aspects (wiring contract, see README.md): open/closed is *native*
+ * (the `open` attribute on <details>, which the browser toggles by itself).
+ * What native <details> does NOT give you is menubar etiquette — closing the
+ * other menus when one opens, and closing on an outside click. Those are the
+ * consumer's job; the CSS reacts to `[open]` either way. kostra ships no JS —
+ * example.html shows one non-normative way.
+ */
+@layer kostra.plugins {
+  .menubar {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.15rem 0.25rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    /* Unlike .toolbar, this strip must never scroll: `overflow` on the bar
+     * would clip the absolutely positioned panel of an open menu. So it
+     * wraps onto a second row instead. */
+    flex-wrap: wrap;
+    /* Chrome, not content — a menu label is a target, not text to select. */
+    user-select: none;
+  }
+
+  /* --- One top-level menu -------------------------------------------
+   * A <details> element. `position: relative` anchors its panel; no z-index
+   * here, so the element does not open a stacking context and the panel's
+   * own z-index competes at the page level (same arrangement as core
+   * `.menu` / `.menu__popup`). */
+  .menubar__menu {
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  /* The label is the <summary>. Left unclassed on purpose: <details> and
+   * <summary> come as a pair, so the element selector is the honest one and
+   * the paste snippet stays free of ceremony. */
+  .menubar__menu > summary {
+    display: inline-flex;
+    align-items: center;
+    height: 1.7rem;
+    padding: 0 0.55rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    color: inherit;
+    cursor: pointer;
+    /* Kill the native disclosure triangle in both engine families. */
+    list-style: none;
+    white-space: nowrap;
+    transition: var(--transition-base);
+  }
+
+  .menubar__menu > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menubar__menu > summary:hover {
+    background: var(--muted);
+  }
+
+  /* Open menu: the label stays visibly latched under its own panel — the
+   * win32 tell that tells you which dropdown you are looking at. */
+  .menubar__menu[open] > summary {
+    background: var(--accent);
+    border-color: color-mix(in oklab, var(--primary) 25%, var(--border));
+    color: var(--accent-foreground);
+  }
+
+  /* --- Focus ---------------------------------------------------------
+   * On --card the pale --ring halo reads, so the label gets the usual
+   * ring + --primary border. */
+  .menubar__menu > summary:focus-visible {
+    background: var(--muted);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  /* An open label must still show the ring. `.menubar__menu[open] > summary`
+   * ties with `.menubar__menu > summary:focus-visible` on specificity and
+   * wins on source order, which would silently drop the keyboard focus
+   * state — so the combination is restated at the higher specificity. On the
+   * --accent fill the halo is invisible (--ring *is* the accent tint in both
+   * schemes), so the --primary border is what actually carries focus here —
+   * the same lesson .titlebar learned on its tinted strip. */
+  .menubar__menu[open] > summary:focus-visible {
+    background: var(--accent);
+    border-color: var(--primary);
+    color: var(--accent-foreground);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  /* --- The dropdown panel --------------------------------------------
+   * Flush under the label, win32 style. z-index 40 is core's floating-panel
+   * value (`.menu__popup`), so the two surfaces agree about stacking. Works
+   * as a <div> or a <ul> — list styling is reset either way. */
+  .menubar__list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 40;
+    min-width: 12rem;
+    margin: 0;
+    padding: 0.25rem;
+    background: var(--popover);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    color: var(--popover-foreground);
+    /* list-style-type inherits, so this also covers the <li>s. */
+    list-style: none;
+    text-align: left;
+  }
+
+  /* A trailing menu (Help, an account menu) near the right edge: drop the
+   * panel from the right instead of running off the viewport. */
+  .menubar__menu--end > .menubar__list {
+    left: auto;
+    right: 0;
+  }
+
+  /* --- Menu entries ---------------------------------------------------
+   * Full-width rows. Works on <button> and on <a>; both are reset to the
+   * same box so a link and a command are indistinguishable in the panel. */
+  .menubar__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 1.8rem;
+    padding: 0 0.5rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: var(--transition-base);
+  }
+
+  .menubar__item > svg {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .menubar__item:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  /* Focus must be distinguishable from hover, not identical to it: inside the
+   * panel --ring equals the --accent fill, so a halo would be invisible and
+   * the --primary border is the whole tell. Placed after :hover so the two
+   * (equal specificity) states resolve in focus's favor when both apply. */
+  .menubar__item:focus-visible {
+    background: var(--accent);
+    border-color: var(--primary);
+    color: var(--accent-foreground);
+    outline: none;
+  }
+
+  .menubar__item:disabled,
+  .menubar__item[aria-disabled="true"] {
+    background: transparent;
+    color: var(--muted-foreground);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* --- Shortcut hint ---------------------------------------------------
+   * Right-aligned accelerator text. A class rather than a bare <kbd> rule, so
+   * it works on <kbd>, <span> or <small> alike — and so it never fights core
+   * `.kbd`, which is a raised key cap and too loud for a menu row. */
+  .menubar__shortcut {
+    margin-left: auto;
+    padding-left: 1.25rem;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  /* On the highlighted row the muted grey would drop below contrast against
+   * the accent fill — inherit the row's color and recede with opacity
+   * instead. */
+  .menubar__item:hover .menubar__shortcut,
+  .menubar__item:focus-visible .menubar__shortcut {
+    color: inherit;
+    opacity: 0.7;
+  }
+
+  .menubar__item:disabled .menubar__shortcut,
+  .menubar__item[aria-disabled="true"] .menubar__shortcut {
+    color: inherit;
+  }
+
+  /* --- Separator -------------------------------------------------------
+   * Sized as a hairline rule rather than a box, so it works on <hr>, on an
+   * empty <li role="separator"> and on a <span> alike. */
+  .menubar__separator {
+    height: 0;
+    margin: 0.25rem 0.3rem;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid var(--border-soft);
+  }
+}

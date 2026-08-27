@@ -10,6 +10,7 @@
          kostra-plugins.css (@layer kostra.plugins); here the showcase links
          the plugin source directly. Core kostra.css + this file is all it
          takes. -->
+    <link rel="stylesheet" href="../../plugins/menubar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/titlebar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/toolbar/plugin.css" />
@@ -42,6 +43,25 @@
         border: 1px solid var(--border);
         border-radius: var(--radius);
         overflow: hidden;
+      }
+      /* Same frame for the menubar demo, minus the clipping: an open dropdown
+         is absolutely positioned and `overflow: hidden` would cut it off, so
+         the corners are rounded on the bar itself instead. */
+      .ds-menuframe {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+      .ds-menuframe > .menubar {
+        border-top-left-radius: var(--radius);
+        border-top-right-radius: var(--radius);
+      }
+      .ds-menuframe__body {
+        padding: 0.9rem 1rem;
+        background: var(--card);
+        border-bottom-left-radius: var(--radius);
+        border-bottom-right-radius: var(--radius);
+        color: var(--muted-foreground);
+        font-size: 0.82rem;
       }
       /* A fake window frame for the titlebar demo — the frame is the
          consumer's job, the plugin only draws the bar. */
@@ -89,6 +109,7 @@
         <ul class="ds-toc">
           <li><a href="#how">How plugins work</a></li>
           <li><a href="#catalog">Catalog</a></li>
+          <li><a href="#menubar">menubar</a></li>
           <li><a href="#status-bar">status-bar</a></li>
           <li><a href="#titlebar">titlebar</a></li>
           <li><a href="#toolbar">toolbar</a></li>
@@ -161,6 +182,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
             </thead>
             <tbody>
               <tr>
+                <td><a href="#menubar">menubar</a></td>
+                <td>Win32-style application menu bar — top-level menus with zero-JS details dropdowns.</td>
+                <td><span class="ds-tag">chrome, navigation, menu, win32</span></td>
+                <td><code>1</code></td>
+              </tr>
+              <tr>
                 <td><a href="#status-bar">status-bar</a></td>
                 <td>Win32-style footer status bar — segmented panels for ambient app state.</td>
                 <td><span class="ds-tag">chrome, footer, layout, win32</span></td>
@@ -180,6 +207,168 @@ app.css             your custom CSS — kostra never touches it</code></pre>
               </tr>
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- menubar -->
+      <section class="ds-section" id="menubar">
+        <h2>menubar <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          The <em>File · Edit · View · Help</em> strip at the top of an app
+          window. Every menu is a native <code>&lt;details&gt;</code> /
+          <code>&lt;summary&gt;</code> pair, so opening and closing one costs
+          <strong>zero JS</strong>; the label latches while its panel is open.
+          Complements core <code>.menu</code> (one trigger, one popup) rather
+          than replacing it. shadcn does have a
+          <code>Menubar</code> — the JS-backed alternative, see below.
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo — open a menu (no JS involved)</p>
+            <div class="ds-menuframe">
+              <nav class="menubar" id="demo-menubar" aria-label="Application menu">
+                <details class="menubar__menu">
+                  <summary>File</summary>
+                  <div class="menubar__list">
+                    <button class="menubar__item" type="button">
+                      New <span class="menubar__shortcut">Ctrl+N</span>
+                    </button>
+                    <button class="menubar__item" type="button">
+                      Open… <span class="menubar__shortcut">Ctrl+O</span>
+                    </button>
+                    <hr class="menubar__separator" />
+                    <button class="menubar__item" type="button" disabled>
+                      Save <span class="menubar__shortcut">Ctrl+S</span>
+                    </button>
+                    <button class="menubar__item" type="button">
+                      Save as… <span class="menubar__shortcut">Ctrl+Shift+S</span>
+                    </button>
+                    <hr class="menubar__separator" />
+                    <button class="menubar__item" type="button">Exit</button>
+                  </div>
+                </details>
+
+                <details class="menubar__menu">
+                  <summary>Edit</summary>
+                  <div class="menubar__list">
+                    <button class="menubar__item" type="button">
+                      Undo <span class="menubar__shortcut">Ctrl+Z</span>
+                    </button>
+                    <button class="menubar__item" type="button" disabled>
+                      Redo <span class="menubar__shortcut">Ctrl+Y</span>
+                    </button>
+                    <hr class="menubar__separator" />
+                    <button class="menubar__item" type="button">
+                      Find… <span class="menubar__shortcut">Ctrl+F</span>
+                    </button>
+                  </div>
+                </details>
+
+                <details class="menubar__menu">
+                  <summary>View</summary>
+                  <div class="menubar__list">
+                    <button class="menubar__item" type="button">Rows</button>
+                    <button class="menubar__item" type="button">Cards</button>
+                    <hr class="menubar__separator" />
+                    <button class="menubar__item" type="button">
+                      Reload <span class="menubar__shortcut">F5</span>
+                    </button>
+                  </div>
+                </details>
+
+                <details class="menubar__menu menubar__menu--end">
+                  <summary>Help</summary>
+                  <div class="menubar__list">
+                    <button class="menubar__item" type="button">Documentation</button>
+                    <hr class="menubar__separator" />
+                    <button class="menubar__item" type="button">About</button>
+                  </div>
+                </details>
+              </nav>
+              <div class="ds-menuframe__body">
+                Tab into the bar and press <span class="kbd">Enter</span> on a
+                label — the focus ring survives the latched, open look. The
+                panel overlays whatever follows it
+                (<code>z-index: 40</code>, core's floating-panel value).
+                <code>Help</code> carries <code>--end</code>, so it drops from
+                the right edge.
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">JS:api — the wiring contract, live</p>
+            <div class="ds-row">
+              <button class="btn btn--outline btn--sm" id="toggle-etiquette" type="button" aria-pressed="true">
+                Menubar etiquette: close-others · outside-click · Esc
+              </button>
+              <span class="status">
+                <span class="dot dot--ok" id="menubar-dot" aria-hidden></span>
+                <span id="menubar-label">wired</span>
+              </span>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              <strong>Native, free:</strong> open/closed (the <code>open</code>
+              attribute on <code>&lt;details&gt;</code>, which the CSS keys
+              off), <span class="kbd">Tab</span> reachability, and
+              <code>:disabled</code> — see <em>Save</em> and <em>Redo</em>.
+              <strong>Not native, yours:</strong> <em>closing the other menus
+              when one opens</em>, <em>closing on an outside click</em> and
+              <span class="kbd">Esc</span>. Native
+              <code>&lt;details&gt;</code> elements are independent, so two
+              panels can be open at once. Switch the button above off to watch that
+              raw behaviour, then switch it back on: the difference is the ~10
+              lines of vanilla JS behind this demo — <em>one</em>
+              non-normative way. kostra ships no JS.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Same reason the markup here is a plain
+              <code>&lt;nav aria-label&gt;</code> and not
+              <code>role="menubar"</code>: those roles <em>promise</em> the
+              arrow-key roving-focus model. Add them the day you ship it.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;nav class="menubar" aria-label="Application menu"&gt;
+  &lt;details class="menubar__menu"&gt;
+    &lt;summary&gt;File&lt;/summary&gt;
+    &lt;div class="menubar__list"&gt;
+      &lt;button class="menubar__item" type="button"&gt;
+        New &lt;span class="menubar__shortcut"&gt;Ctrl+N&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;hr class="menubar__separator" /&gt;
+      &lt;button class="menubar__item" type="button" disabled&gt;
+        Save &lt;span class="menubar__shortcut"&gt;Ctrl+S&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;button class="menubar__item" type="button"&gt;Exit&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/details&gt;
+
+  &lt;details class="menubar__menu menubar__menu--end"&gt;
+    &lt;summary&gt;Help&lt;/summary&gt;
+    &lt;div class="menubar__list"&gt;
+      &lt;button class="menubar__item" type="button"&gt;About&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/details&gt;
+&lt;/nav&gt;</code></pre>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Modifiers</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>__menu</code></td><td>One top-level menu — a <code>&lt;details&gt;</code>. Its <code>&lt;summary&gt;</code> is the label (styled unclassed; the pair <em>is</em> the structure).</td></tr>
+                <tr><td><code>__menu--end</code></td><td>Drop this menu's panel from the right edge — for a trailing menu that would run off the viewport.</td></tr>
+                <tr><td><code>__list</code></td><td>The dropdown panel: a <code>--popover</code> surface flush under the label. Works as a <code>&lt;div&gt;</code> or a <code>&lt;ul&gt;</code>.</td></tr>
+                <tr><td><code>__item</code></td><td>One entry — full-width row on <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>. Dims via <code>:disabled</code> / <code>[aria-disabled="true"]</code>.</td></tr>
+                <tr><td><code>__shortcut</code></td><td>Right-aligned accelerator hint inside an item (<code>Ctrl+S</code>).</td></tr>
+                <tr><td><code>__separator</code></td><td>Hairline rule between groups — <code>&lt;hr&gt;</code>, an empty <code>&lt;li role="separator"&gt;</code>, or a <code>&lt;span&gt;</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -511,6 +700,48 @@ app.css             your custom CSS — kostra never touches it</code></pre>
         const inactive = titlebar.classList.toggle("titlebar--inactive");
         focusDot.className = "dot " + (inactive ? "dot--idle" : "dot--ok");
         focusLabel.textContent = inactive ? "inactive" : "active";
+      });
+
+      // The menubar is the one plugin whose open/close is NATIVE — <details>
+      // does it alone. What is missing is menubar etiquette, and this is the
+      // whole of it: close the others on open, close all on an outside click,
+      // close on Esc. One non-normative way; the plugin only reads [open].
+      const menubar = document.getElementById("demo-menubar");
+      const menus = menubar.querySelectorAll(".menubar__menu");
+      const etiquette = document.getElementById("toggle-etiquette");
+      const menubarDot = document.getElementById("menubar-dot");
+      const menubarLabel = document.getElementById("menubar-label");
+      const wired = () => etiquette.getAttribute("aria-pressed") === "true";
+      const closeMenus = (except) => {
+        for (const menu of menus) if (menu !== except) menu.open = false;
+      };
+
+      for (const menu of menus) {
+        menu.addEventListener("toggle", () => {
+          if (menu.open && wired()) closeMenus(menu);
+        });
+      }
+
+      // pointerdown fires before the browser acts on a summary, so this never
+      // fights the native toggle.
+      document.addEventListener("pointerdown", (event) => {
+        if (wired() && !menubar.contains(event.target)) closeMenus();
+      });
+
+      menubar.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !wired()) return;
+        const open = menubar.querySelector(".menubar__menu[open]");
+        if (!open) return;
+        open.open = false;
+        open.querySelector("summary").focus();
+      });
+
+      etiquette.addEventListener("click", () => {
+        const on = !wired();
+        etiquette.setAttribute("aria-pressed", String(on));
+        menubarDot.className = "dot " + (on ? "dot--ok" : "dot--idle");
+        menubarLabel.textContent = on ? "wired" : "native only";
+        if (on) closeMenus(menubar.querySelector(".menubar__menu[open]"));
       });
 
       // Same idea for the toolbar: flip aria-pressed on the view group. One
