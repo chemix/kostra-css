@@ -11,6 +11,7 @@
          the plugin source directly. Core kostra.css + this file is all it
          takes. -->
     <link rel="stylesheet" href="../../plugins/breadcrumb/plugin.css" />
+    <link rel="stylesheet" href="../../plugins/groupbox/plugin.css" />
     <link rel="stylesheet" href="../../plugins/menubar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/titlebar/plugin.css" />
@@ -92,6 +93,14 @@
         border-radius: var(--radius);
         overflow: hidden;
       }
+      /* Page-local column for the groupbox demos. The plugin carries no outer
+         margin on purpose — spacing between boxes is the consumer's. */
+      .ds-panes {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        align-items: start;
+      }
       .ds-tag {
         display: inline-block;
         font-family: var(--font-mono);
@@ -119,6 +128,7 @@
           <li><a href="#how">How plugins work</a></li>
           <li><a href="#catalog">Catalog</a></li>
           <li><a href="#breadcrumb">breadcrumb</a></li>
+          <li><a href="#groupbox">groupbox</a></li>
           <li><a href="#menubar">menubar</a></li>
           <li><a href="#status-bar">status-bar</a></li>
           <li><a href="#titlebar">titlebar</a></li>
@@ -200,6 +210,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <td><a href="#breadcrumb">breadcrumb</a></td>
                 <td>Win32-style path bar — a file-explorer trail of linked locations with a CSS separator.</td>
                 <td><span class="ds-tag">chrome, navigation, path, win32</span></td>
+                <td><code>1</code></td>
+              </tr>
+              <tr>
+                <td><a href="#groupbox">groupbox</a></td>
+                <td>Win32-style group box — a hairline frame whose caption sits on the border line, on native fieldset/legend.</td>
+                <td><span class="ds-tag">chrome, form, grouping, win32</span></td>
                 <td><code>1</code></td>
               </tr>
               <tr>
@@ -365,6 +381,185 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <tr><td><code>--scroll</code></td><td>Keep the trail on one line and scroll sideways instead of wrapping (the default).</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- groupbox -->
+      <section class="ds-section" id="groupbox">
+        <h2>groupbox <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          The win32 group box — a hairline frame whose caption sits
+          <em>on</em> the border line. Native
+          <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> is the
+          whole skeleton: the browser draws the notch, announces the caption
+          with every control inside, and propagates <code>disabled</code> to
+          all of them. The second plugin here with
+          <strong>no wiring contract</strong>.
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo — a settings pane</p>
+            <div class="ds-panes">
+              <fieldset class="groupbox">
+                <legend>Startup</legend>
+                <label><input type="checkbox" checked /> Open the last project</label>
+                <label><input type="checkbox" checked /> Restore open editors</label>
+                <label><input type="checkbox" /> Check for updates on launch</label>
+              </fieldset>
+
+              <fieldset class="groupbox">
+                <legend>On close</legend>
+                <label><input type="radio" name="ds-on-close" checked /> Save silently</label>
+                <label><input type="radio" name="ds-on-close" /> Ask every time</label>
+                <label><input type="radio" name="ds-on-close" /> Discard changes</label>
+              </fieldset>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              A radio group is the textbook case: one question, several
+              answers. The <code>&lt;fieldset&gt;</code> is the question, the
+              <code>&lt;legend&gt;</code> is its text — a screen reader reads
+              "On close, Save silently, radio button" instead of a naked
+              option. That grouping is the reason to use this rather than draw
+              a bordered <code>&lt;div&gt;</code>.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Nesting, and core controls inside</p>
+            <div class="ds-panes">
+              <fieldset class="groupbox">
+                <legend>Connection</legend>
+                <label for="ds-endpoint">Endpoint</label>
+                <input class="input" id="ds-endpoint" type="text" value="https://api.example.com" />
+
+                <fieldset class="groupbox">
+                  <legend>Retries</legend>
+                  <label><input type="checkbox" checked /> Retry failed requests</label>
+                  <label for="ds-attempts">Attempts</label>
+                  <select class="select" id="ds-attempts">
+                    <option>1</option>
+                    <option selected>3</option>
+                    <option>5</option>
+                  </select>
+                </fieldset>
+              </fieldset>
+
+              <!-- The disabled group: one attribute, no per-control
+                   bookkeeping. -->
+              <fieldset class="groupbox" disabled>
+                <legend>Proxy</legend>
+                <label><input type="checkbox" checked /> Use a system proxy</label>
+                <label for="ds-host">Host</label>
+                <input class="input" id="ds-host" type="text" value="127.0.0.1" />
+                <button class="btn btn--outline" type="button">Test connection</button>
+              </fieldset>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Nesting needs nothing — the fill is <strong>transparent</strong>,
+              so an inner frame reads as a subdivision instead of a
+              card-on-card. The right-hand box carries a single
+              <code>disabled</code> on the <code>&lt;fieldset&gt;</code>: every
+              control inside is <em>actually</em> disabled, so core's own
+              <code>.input:disabled</code> and <code>.btn:disabled</code> fire
+              on their own and the native checkbox greys itself. The plugin
+              softens the frame to <code>--border-soft</code> and drops the
+              group's <em>inherited</em> text to
+              <code>--muted-foreground</code> — the caption and the labels —
+              and adds no <code>opacity</code> of its own, since core already
+              dims each control to 50%.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">No JS:api — this one is static too</p>
+            <p style="margin: 0">
+              No dynamic classes to toggle, no script in
+              <code>example.html</code>. The one state the CSS reads is the
+              native <code>disabled</code> attribute, which is rendered markup
+              rather than a class this plugin invented — the same category as
+              <code>aria-current</code> in <code>breadcrumb</code> or
+              <code>open</code> in <code>menubar</code>. Setting it
+              (server-rendered, or <code>el.disabled = true</code>) is ordinary
+              form handling.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              One native footnote: controls inside the first
+              <code>&lt;legend&gt;</code> of a disabled fieldset are
+              <em>not</em> disabled — that is specified behavior, so the
+              caption can hold an "enable this section" checkbox. Just do not
+              park a control you want disabled up there.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Why fieldset only, and vs core <code>.card</code></p>
+            <p style="margin: 0">
+              The caption-on-the-border is <strong>native legend
+              rendering</strong>. Faking it on a
+              <code>&lt;section&gt;</code> means painting the caption's own
+              background over the border — which needs to know the color
+              <em>behind</em> the box, and a groupbox is transparent precisely
+              so it can sit on <code>--background</code>, on
+              <code>--card</code>, or inside itself. The grouping semantics and
+              the <code>disabled</code> propagation are
+              <code>&lt;fieldset&gt;</code>-only anyway, so a
+              <code>&lt;section class="groupbox"&gt;</code> would look like a
+              group box while giving up everything that makes it one.
+            </p>
+            <table class="table" style="margin-top: 0.8rem">
+              <thead>
+                <tr><th></th><th>core <code>.card</code></th><th>plugin <code>.groupbox</code></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Role</td><td>A standalone surface — an object on the page</td><td>A <strong>division</strong> of a surface you are already on</td></tr>
+                <tr><td>Fill</td><td><code>--card</code>, lifts off the background</td><td><strong>Transparent</strong> — works on the page, on a card, and nested</td></tr>
+                <tr><td>Caption</td><td><code>.card__title</code>, inside the box</td><td><code>&lt;legend&gt;</code>, on the border line</td></tr>
+                <tr><td>Semantics</td><td>none (a <code>&lt;div&gt;</code>)</td><td>native grouping + <code>disabled</code> propagation</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Core ships <strong>no</strong> <code>fieldset</code> or
+              <code>legend</code> rule at all, so the element selectors here
+              overwrite nothing. Grouping controls →
+              <code>.groupbox</code>; a captioned box of anything else →
+              <code>.card</code>.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;fieldset class="groupbox"&gt;
+  &lt;legend&gt;Startup&lt;/legend&gt;
+
+  &lt;label&gt;&lt;input type="checkbox" checked /&gt; Open the last project&lt;/label&gt;
+  &lt;label&gt;&lt;input type="checkbox" /&gt; Check for updates&lt;/label&gt;
+&lt;/fieldset&gt;
+
+&lt;!-- the whole group off, in one attribute --&gt;
+&lt;fieldset class="groupbox" disabled&gt;
+  &lt;legend&gt;Proxy&lt;/legend&gt;
+  &lt;label for="host"&gt;Host&lt;/label&gt;
+  &lt;input class="input" id="host" type="text" value="127.0.0.1" /&gt;
+&lt;/fieldset&gt;</code></pre>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Anatomy</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>.groupbox</code></td><td>The frame, on a <code>&lt;fieldset&gt;</code>: hairline <code>--border</code>, <code>--radius-sm</code>, transparent fill. UA defaults (3D groove, <code>margin-inline</code>, <code>min-inline-size: min-content</code>) are reset — that last one is load-bearing, or the box refuses to shrink inside a grid column.</td></tr>
+                <tr><td><code>&gt; legend</code></td><td>The caption — <strong>unclassed on purpose</strong>. <code>&lt;legend&gt;</code> is the only element HTML allows here and the notch is drawn for it alone. <code>.groupbox__legend</code> is accepted as an alias; it adds nothing.</td></tr>
+                <tr><td><code>&gt; :not(legend) + *</code></td><td>The child rhythm — <code>0.6rem</code>, the same number as core's <code>.card &gt; * + *</code>. The child after the caption is skipped, or it would double the top padding.</td></tr>
+                <tr><td><code>&gt; label</code></td><td>A direct-child label becomes its own <code>fit-content</code> row, so a stack of checkboxes pastes in and works (an inline label would run the rows together <em>and</em> ignore a <code>margin-top</code>).</td></tr>
+                <tr><td><code>:disabled</code></td><td>Softer frame + inherited text (caption, labels) at <code>--muted-foreground</code>, matching the controls the browser has already greyed. Deliberately no extra <code>opacity</code> — core already dims each control to 50%.</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              No modifiers. Stacking and widths stay yours — the box carries no
+              outer margin.
+            </p>
           </div>
         </div>
       </section>

@@ -10,6 +10,7 @@ in `SKILL.md`.
 | id | summary | tags | v |
 |----|---------|------|---|
 | [breadcrumb](breadcrumb/README.md) | Win32-style path bar — a file-explorer trail of linked locations with a CSS separator. | chrome, navigation, path, win32 | 1 |
+| [groupbox](groupbox/README.md) | Win32-style group box — a hairline frame whose caption sits on the border line, on native fieldset/legend. | chrome, form, grouping, win32 | 1 |
 | [menubar](menubar/README.md) | Win32-style application menu bar — top-level menus with zero-JS details dropdowns. | chrome, navigation, menu, win32 | 2 |
 | [status-bar](status-bar/README.md) | Win32-style footer status bar — segmented panels for ambient app state. | chrome, footer, layout, win32 | 2 |
 | [titlebar](titlebar/README.md) | Win32-style window title bar — app glyph, caption, and window-control buttons. | chrome, window, header, win32 | 2 |

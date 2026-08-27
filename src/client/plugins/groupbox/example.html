@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra plugin — groupbox</title>
+    <!-- Core kostra + the plugin companion. In a real project the plugin CSS
+         lives in kostra-plugins.css; here we link the plugin file directly.
+         Paths resolve from the shipped skill layout (plugins/groupbox/):
+         ../../kostra.css is the skill's core copy. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      main {
+        padding: 2rem;
+        max-width: 38rem;
+      }
+      /* Page-local: the column that stacks the groupboxes. The plugin has no
+         outer margin on purpose — spacing between boxes is the consumer's. */
+      .demo-stack {
+        display: grid;
+        gap: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>groupbox</h1>
+      <p>
+        The win32 group box: a hairline frame whose caption sits
+        <em>on</em> the border line. The skeleton is a native
+        <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> — the
+        browser draws the notch, announces the caption with every control
+        inside, and propagates <code>disabled</code> to all of them.
+      </p>
+      <p>
+        There is <strong>no wiring contract</strong>: the component is static.
+        No dynamic classes, no <code>JS:api</code>, and no
+        <code>&lt;script&gt;</code> on this page — <code>disabled</code> is an
+        attribute in your markup, not a plugin invention.
+      </p>
+
+      <!-- A settings pane: several groupboxes stacked on the page
+           background. The fill is transparent, so they read as divisions of
+           the surface rather than a pile of cards. -->
+      <div class="demo-stack">
+        <fieldset class="groupbox">
+          <legend>Startup</legend>
+
+          <label><input type="checkbox" checked /> Open the last project</label>
+          <label><input type="checkbox" checked /> Restore open editors</label>
+          <label><input type="checkbox" /> Check for updates on launch</label>
+        </fieldset>
+
+        <!-- A radio group is the textbook case: one question, several
+             answers. The fieldset is the question, the legend is its text,
+             and every radio shares one `name`. -->
+        <fieldset class="groupbox">
+          <legend>On close</legend>
+
+          <label><input type="radio" name="on-close" checked /> Save silently</label>
+          <label><input type="radio" name="on-close" /> Ask every time</label>
+          <label><input type="radio" name="on-close" /> Discard changes</label>
+        </fieldset>
+
+        <!-- Nesting needs nothing: the transparent fill lets the inner frame
+             read as a subdivision of the outer one. -->
+        <fieldset class="groupbox">
+          <legend>Connection</legend>
+
+          <label for="endpoint">Endpoint</label>
+          <input class="input" id="endpoint" type="text" value="https://api.example.com" />
+
+          <fieldset class="groupbox">
+            <legend>Retries</legend>
+
+            <label><input type="checkbox" checked /> Retry failed requests</label>
+            <label for="attempts">Attempts</label>
+            <select class="select" id="attempts">
+              <option>1</option>
+              <option selected>3</option>
+              <option>5</option>
+            </select>
+          </fieldset>
+        </fieldset>
+
+        <!-- One attribute switches off the whole group. Every control inside
+             is *actually* disabled, so core's own :disabled rules fire and
+             native checkboxes grey themselves; the plugin only softens the
+             frame and mutes the caption. -->
+        <fieldset class="groupbox" disabled>
+          <legend>Proxy (disabled)</legend>
+
+          <label><input type="checkbox" checked /> Use a system proxy</label>
+          <label for="host">Host</label>
+          <input class="input" id="host" type="text" value="127.0.0.1" />
+          <button class="btn btn--outline" type="button">Test connection</button>
+        </fieldset>
+      </div>
+    </main>
+  </body>
+</html>

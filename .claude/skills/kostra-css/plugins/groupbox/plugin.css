@@ -1,0 +1,137 @@
+/*
+ * kostra plugin: groupbox (v1)
+ *
+ * The win32 group box — a hairline frame around a set of related controls,
+ * with its caption sitting ON the top border line. Native <fieldset> +
+ * <legend> is the whole skeleton: the browser draws the notch in the border
+ * for free, exposes the group to assistive tech, and propagates `disabled`
+ * to every control inside. Pure CSS; the class name is the whole API.
+ *
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). Uses core kostra tokens only — no dependency on any
+ * other plugin, so append-order is irrelevant.
+ *
+ * Deliberately TRANSPARENT: a group box *subdivides* a surface it is already
+ * standing on (a dialog, a settings pane, a core .card). Painting --card here
+ * would duplicate .card, and nesting one inside a card would produce an
+ * invisible card-on-card. Core .card is the raised object; .groupbox is the
+ * line drawn across one.
+ *
+ * No wiring contract: the component is static. The one state the CSS reads is
+ * the native `disabled` attribute on the <fieldset>, which is rendered markup
+ * rather than a runtime class to invent — so there is no JS:api and
+ * example.html carries no script.
+ */
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
+  /* The frame. Everything here is a *reset* of the browser's 3D groove
+   * defaults plus core tokens — the layout inside stays the consumer's.
+   *
+   * min-inline-size: 0 is not cosmetic. A <fieldset> ships with
+   * `min-inline-size: min-content` in the UA sheet, which makes it refuse to
+   * shrink below its widest child and blows out of a grid/flex column the
+   * moment it holds a long <input> or a wide table. Zeroing it makes the
+   * groupbox behave like any other block. */
+  .groupbox {
+    min-inline-size: 0;
+    margin-inline: 0;
+    padding: 0.85rem 1rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: inherit;
+    transition: var(--transition-base);
+  }
+
+  /* Vertical rhythm for direct children — the same grammar (and the same
+   * 0.6rem) as core's `.card > * + *`, so a group of controls stacks without
+   * the consumer writing layout. Two details:
+   *
+   *  - `:not(legend) +` skips the child that follows the caption: the
+   *    rendered legend already sits above the content box, and a margin there
+   *    would double the frame's top padding.
+   *  - It stays block layout on purpose. A `display: flex` + `gap` fieldset
+   *    would also work (the rendered legend is excluded from the fieldset's
+   *    anonymous content box), but gaps do NOT collapse with the default
+   *    margins of a <p> or an <h3>, so a paste snippet would space unevenly.
+   *
+   * This is spacing only — no child's own styling is touched, so a core
+   * .input / .select / .btn or a native checkbox inside renders exactly as it
+   * does anywhere else. */
+  .groupbox > :not(legend) + * {
+    margin-top: 0.6rem;
+  }
+
+  /* A direct-child <label> becomes its own row. This is the smallest thing
+   * that makes a plain paste snippet work: a stack of checkbox or radio
+   * labels is the archetypal group-box content, and an inline <label> would
+   * both run them together on one line AND silently ignore the rhythm rule
+   * above (margin-top does nothing on an inline box).
+   *
+   * `fit-content` keeps the hit area on the words: a full-width block label
+   * would toggle its checkbox from anywhere on the row, including the empty
+   * space out to the frame. Core ships no `label` rule, so nothing is being
+   * overridden here — and a label the consumer lays out themselves (a
+   * grid/flex label+input pair) only has to say so. */
+  .groupbox > label {
+    display: block;
+    width: fit-content;
+  }
+
+  /* The caption, on the border line.
+   *
+   * Unclassed by element selector, the same call `.breadcrumb` makes for its
+   * `<ol>`: <legend> is not merely the honest element here, it is the *only*
+   * one HTML allows as a fieldset caption, and the border notch is drawn by
+   * the browser for it alone. `.groupbox__legend` is accepted as an explicit
+   * alias for codebases that require a class hook; it adds nothing.
+   *
+   * Nothing below touches `display`, `float` or `position` — any of those
+   * would demote the element out of "rendered legend" status, at which point
+   * it stops interrupting the border and drops inside the box. Padding is
+   * what widens the notch past the text. */
+  .groupbox > legend,
+  .groupbox__legend {
+    margin-inline-start: 0.25rem;
+    padding-inline: 0.4rem;
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+    transition: var(--transition-base);
+  }
+
+  /* Disabled group — the reason to reach for a real <fieldset>.
+   *
+   * `<fieldset disabled>` makes every control inside *actually disabled*: they
+   * match :disabled, so core's own `.input:disabled` / `.select:disabled` /
+   * `.btn:disabled` rules fire on their own and native checkboxes and radios
+   * grey themselves. All that is left for the plugin is the chrome — soften
+   * the frame and mute the caption so the box reads as off at a glance.
+   *
+   * Deliberately no `opacity` on the frame itself: core already dims each
+   * control to 50%, and a second layer of opacity would compound into
+   * unreadable text. */
+  .groupbox:disabled {
+    border-color: var(--border-soft);
+    /* Inherited text only — the label beside a greyed checkbox, a hint line.
+     * Every core control paints its own color, so none of them is touched;
+     * this is what makes the group read as off rather than leaving crisp
+     * black labels next to dimmed inputs. */
+    color: var(--muted-foreground);
+  }
+
+  .groupbox:disabled > legend,
+  .groupbox:disabled > .groupbox__legend {
+    color: var(--muted-foreground);
+  }
+}
