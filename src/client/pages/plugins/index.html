@@ -11,6 +11,7 @@
          the plugin source directly. Core kostra.css + this file is all it
          takes. -->
     <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
+    <link rel="stylesheet" href="../../plugins/toolbar/plugin.css" />
     <style>
       /* Page-local chrome only — no design-system classes here. */
       .ds-page {
@@ -68,6 +69,7 @@
           <li><a href="#how">How plugins work</a></li>
           <li><a href="#catalog">Catalog</a></li>
           <li><a href="#status-bar">status-bar</a></li>
+          <li><a href="#toolbar">toolbar</a></li>
         </ul>
       </header>
 
@@ -140,6 +142,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <td><a href="#status-bar">status-bar</a></td>
                 <td>Win32-style footer status bar — segmented panels for ambient app state.</td>
                 <td><span class="ds-tag">chrome, footer, layout, win32</span></td>
+                <td><code>1</code></td>
+              </tr>
+              <tr>
+                <td><a href="#toolbar">toolbar</a></td>
+                <td>Win32-style application toolbar — a strip of flat icon/text buttons with separators.</td>
+                <td><span class="ds-tag">chrome, actions, layout, win32</span></td>
                 <td><code>1</code></td>
               </tr>
             </tbody>
@@ -220,6 +228,110 @@ app.css             your custom CSS — kostra never touches it</code></pre>
           </div>
         </div>
       </section>
+
+      <!-- toolbar -->
+      <section class="ds-section" id="toolbar">
+        <h2>toolbar <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          The command strip that sits under a titlebar or menubar: flat
+          icon/text buttons, hairline separators between groups, a spacer that
+          pushes trailing items to the far end. Flat by design — it reads as
+          chrome, not as a row of page-level <code>.btn</code>s. No shadcn
+          counterpart (win32 chrome).
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo (inline)</p>
+            <div class="ds-barframe">
+              <div class="toolbar" role="toolbar" aria-label="Document actions">
+                <button class="toolbar__button" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                  </svg>
+                  New
+                </button>
+                <button class="toolbar__button" type="button">Open</button>
+                <button class="toolbar__button" type="button" disabled>Save</button>
+
+                <span class="toolbar__separator" role="separator"></span>
+
+                <div class="toolbar__group" role="group" aria-label="View">
+                  <button class="toolbar__button" type="button" data-view="rows" aria-pressed="true">Rows</button>
+                  <button class="toolbar__button" type="button" data-view="cards" aria-pressed="false">Cards</button>
+                </div>
+
+                <span class="toolbar__separator" role="separator"></span>
+
+                <button class="toolbar__button toolbar__button--icon" type="button" aria-label="Refresh" title="Refresh">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-3-6.7" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                </button>
+
+                <span class="toolbar__spacer"></span>
+
+                <input class="input input--sm" type="search" placeholder="Filter…" aria-label="Filter" style="width: 12rem" />
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">JS:api — the wiring contract, live</p>
+            <div class="ds-row">
+              <span class="ds-tag">
+                Click <strong>Rows</strong> / <strong>Cards</strong> in the demo
+                above — they latch via <code>aria-pressed</code>.
+              </span>
+              <span class="status">
+                <span class="dot dot--ok" id="view-dot" aria-hidden></span>
+                <span id="view-label">rows</span>
+              </span>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              The CSS only <em>reads</em> two states:
+              <code>aria-pressed="true"</code> (or the
+              <code>.toolbar__button--active</code> class alias) for the latched
+              look, and native <code>:disabled</code> /
+              <code>[aria-disabled="true"]</code> for the dimmed one — see
+              <em>Save</em>. Flipping them is the consumer's job; kostra ships no
+              JS, and the script behind this demo is one non-normative way.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;div class="toolbar" role="toolbar" aria-label="Document actions"&gt;
+  &lt;button class="toolbar__button" type="button"&gt;New&lt;/button&gt;
+  &lt;button class="toolbar__button" type="button" disabled&gt;Save&lt;/button&gt;
+  &lt;span class="toolbar__separator" role="separator"&gt;&lt;/span&gt;
+  &lt;div class="toolbar__group" role="group" aria-label="View"&gt;
+    &lt;button class="toolbar__button" type="button" aria-pressed="true"&gt;Rows&lt;/button&gt;
+    &lt;button class="toolbar__button" type="button" aria-pressed="false"&gt;Cards&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;span class="toolbar__spacer"&gt;&lt;/span&gt;
+  &lt;input class="input input--sm" type="search" placeholder="Filter…" /&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Modifiers</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>__button</code></td><td>Flat command button — transparent until hover / focus / pressed. Works on <code>&lt;button&gt;</code> and <code>&lt;a&gt;</code>.</td></tr>
+                <tr><td><code>__button--icon</code></td><td>Square variant for a bare icon (no label).</td></tr>
+                <tr><td><code>__button--active</code></td><td>Latched look — class alias for <code>aria-pressed="true"</code> (see JS:api above).</td></tr>
+                <tr><td><code>__separator</code></td><td>Vertical hairline between groups.</td></tr>
+                <tr><td><code>__group</code></td><td>Cluster of related items that stays together when the strip wraps.</td></tr>
+                <tr><td><code>__spacer</code></td><td>Flexible gap — everything after it is pushed to the far end.</td></tr>
+                <tr><td><code>--wrap</code></td><td>Reflow onto more rows instead of scrolling sideways (the default is a single scrolling line).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- Dogfood: a real fixed footer bar for this page, showing --fixed live. -->
@@ -244,6 +356,19 @@ app.css             your custom CSS — kostra never touches it</code></pre>
         dot.className = "dot " + (busy ? "dot--connecting" : "dot--idle");
         label.textContent = busy ? "busy" : "idle";
       });
+
+      // Same idea for the toolbar: flip aria-pressed on the view group. One
+      // non-normative way — the plugin only reads the attribute.
+      const views = document.querySelectorAll("[data-view]");
+      const viewLabel = document.getElementById("view-label");
+      for (const button of views) {
+        button.addEventListener("click", () => {
+          for (const other of views) {
+            other.setAttribute("aria-pressed", String(other === button));
+          }
+          viewLabel.textContent = button.dataset.view;
+        });
+      }
     </script>
   </body>
 </html>
