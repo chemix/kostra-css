@@ -22,12 +22,13 @@ a nikdy „nevolá domů".
 7. [x] [Showcase stránka `/plugins` (HTML-only)](#task-7)
 8. [x] [Stránka „How to contribute"](#task-8)
 9. [x] [Graduace pravidel do `AGENTS.md` a `MAPPING.md`](#task-9)
-10. [ ] [Růst katalogu: další pluginy (toolbar, titlebar, …)](#task-10)
+10. [x] [Růst katalogu: další pluginy (toolbar, titlebar, …)](#task-10)
 
-**Přehled:** 9 z 10 hotovo — první plugin je live end-to-end (zdroj → build →
-skill → test), má vlastní `/plugins` showcase, přispěvatelský návod i trvalá
-pravidla v referenční dokumentaci. Zbývá poslední dodávka: růst katalogu
-o další pluginy (úkol 10).
+**Přehled:** 10 z 10 hotovo — plugin systém je kompletní: 8 pluginů live
+end-to-end (zdroj → build → skill → test), `/plugins` showcase, přispěvatelský
+návod i trvalá pravidla v referenční dokumentaci. Navíc opraven kaskádový bug
+architektury vrstev (sibling `kostra-plugins` místo vnořené `kostra.plugins`,
+load-order nezávislost).
 
 ---
 
@@ -315,7 +316,7 @@ má poznámku o absenci plugin řádků. `docs/plugin-system.md` lze označit ja
 ---
 
 <a id="task-10"></a>
-## 10. [ ] Růst katalogu: další pluginy (toolbar, titlebar, …)
+## 10. [x] Růst katalogu: další pluginy (toolbar, titlebar, …)
 
 **Odkaz na návrh:** [§6 Boundaries](./docs/plugin-system.md#6-boundaries--core-vs-plugin-vs-out-of-scope),
 [§8 Growth](./docs/plugin-system.md#8-growth--how-a-plugin-is-born).
@@ -329,3 +330,18 @@ z úkolu 2 a acceptance gates z úkolu 8. Vždy self-contained, jen core tokeny.
 
 **Hotovo, když:** každý nový plugin je samostatný commit/PR se zdrojem, buildem
 do skillu, řádkem v katalogu a (kde dává smysl) demo na `/plugins`.
+
+> **Hotovo v této dávce.** Všech 7 kandidátů z návrhu dodáno, každý jako
+> samostatný commit se zdrojem, buildem do skillu, řádkem v `catalog.md`
+> a sekcí na `/plugins`: `toolbar` (flat button strip, `aria-pressed`
+> wiring), `titlebar` (okenní lišta s `--inactive` stavem), `menubar`
+> (nativní `<details>` dropdowny, zero-JS), `breadcrumb` (CSS separátor
+> s alt-textem, statický), `groupbox` (nativní `<fieldset>`/`<legend>`
+> s disabled propagací), `tree` (vnořené `<details>`, clip-path
+> disclosure, `aria-current` selection wiring) a `splitter` (nativní CSS
+> `resize`, custom-property API, bez JS). Mezi tím opraven objevený
+> kaskádový bug: `@layer kostra, kostra.plugins;` dělal z pluginů vnořený
+> sub-layer, který core vždy přebil — vrstvy jsou nyní sourozenci
+> (`kostra-plugins`), order statement se opakuje v každém `plugin.css`
+> kvůli load-order nezávislosti a původní čtveřice pluginů bumpla na v2.
+> Katalog: 8 pluginů, testy 9 pass / 82 assertions.
