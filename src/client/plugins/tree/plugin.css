@@ -1,0 +1,292 @@
+/*
+ * kostra plugin: tree (v1)
+ *
+ * A win32-flavored file-explorer tree — nested folders that expand and
+ * collapse, indented level by level and tied together by the vertical guide
+ * hairlines that make a deep hierarchy readable at a glance. Every folder is a
+ * native <details>/<summary> pair, so expanding and collapsing costs ZERO JS.
+ * Pure CSS; the class name is the whole API.
+ *
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). That ordering is load-bearing here: leaf rows are
+ * <a> elements, and core's element-level `a { color: var(--primary) }` would
+ * otherwise paint every file name blue. Uses core kostra tokens only — no
+ * dependency on any other plugin, and deliberately none on core's `.menu`
+ * either: that component is also built on <details>, but nothing here selects
+ * it (and nothing there selects this), so a `.menu` dropdown can sit inside a
+ * tree row without either restyling the other.
+ *
+ * Dynamic aspects (wiring contract, see README.md): expand/collapse is
+ * *native* — the browser toggles the `open` attribute on <details> by itself,
+ * and the CSS keys off `[open]` to swing the disclosure triangle. What is NOT
+ * native is *selection*: which node is highlighted (`aria-current`, or the
+ * `.tree__item--selected` class alias) is the consumer's to set — from a
+ * router, from a server render, or from four lines of vanilla JS. kostra ships
+ * no JS; example.html shows one non-normative way.
+ */
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
+  /* The pane's contents — not the pane. Deliberately transparent and
+   * border-less, the same call `.groupbox` makes: a tree stands on a surface
+   * the consumer already drew (a sidebar, a core .card, an explorer split).
+   * Painting --card here would duplicate .card and produce card-on-card the
+   * moment someone nests one.
+   *
+   * Mono on purpose. A tree is a column of *names* — file names, where
+   * `index.html` and `index.htm` must not look alike — the same "this is a
+   * location" reading as `.breadcrumb` and the path segment of
+   * `.status-bar`, and what sets it apart from the sans-serif command chrome
+   * (.toolbar, .menubar, .titlebar). Text stays selectable for the same
+   * reason it does in `.breadcrumb`: a name is something you copy.
+   *
+   * Everything inside is sized in `em`, so `font-size` on this element is the
+   * density knob — rows, indentation and the triangle all rescale together.
+   * That is why there is no `--compact` modifier: it would only re-spell one
+   * declaration the consumer can already write.
+   *
+   * `list-style` / `margin` are here so the class also works when it is put
+   * directly on the root <ul> instead of on a wrapper. */
+  .tree {
+    margin: 0;
+    padding: 0.2rem;
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    list-style: none;
+  }
+
+  /* Any list inside is structure, not bullets. <ol> works as well as <ul>,
+   * the same latitude `.breadcrumb` gives its trail. */
+  .tree ul,
+  .tree ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* --- One level down -------------------------------------------------
+   * Everything a folder holds except its own label: indented, and hung off
+   * the vertical guide hairline that is the win32 tell — the line runs from
+   * the folder's triangle down past its last child, so a deep tree stays
+   * readable when the rows themselves are far from the left edge.
+   *
+   * `> :not(summary)` rather than `> ul` on purpose: it catches the child
+   * list, a <div> wrapper, or rows placed directly inside the <details>, and
+   * adjacent children draw one continuous line rather than three stubs. The
+   * 0.55em offset puts the hairline under the middle of the parent's
+   * triangle.
+   *
+   * This must come after the list reset above — the two selectors tie on
+   * specificity, so source order is what makes the indent stick. */
+  .tree__branch > :not(summary) {
+    margin-left: 0.55em;
+    padding-left: 0.65em;
+    border-left: 1px solid var(--border-soft);
+  }
+
+  /* --- The two kinds of row -------------------------------------------
+   * A folder label (the <summary>) and a leaf (`.tree__item`) are the same
+   * box; only their color and their left inset differ. The summary is left
+   * unclassed on purpose — <details> and <summary> come as a pair, so the
+   * element selector is the honest one and the paste snippet stays free of
+   * ceremony (the same call `.menubar` makes for its labels).
+   *
+   * `display: block` rather than a flex row, and that is a deliberate trade:
+   * a block row is what lets `text-overflow: ellipsis` reach the label
+   * without wrapping it in a <span> the consumer would have to remember. The
+   * marker and any icon align with `vertical-align` instead. */
+  .tree__branch > summary,
+  .tree__item {
+    display: block;
+    width: 100%;
+    padding: 0.2em 0.4em 0.2em 0.3em;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    font: inherit;
+    /* Kill the native disclosure triangle in both engine families — this
+     * component draws its own (below). Harmless on a leaf. */
+    list-style: none;
+    text-align: left;
+    text-decoration: none;
+    /* A tree lives in a narrow pane, so a long name is clipped rather than
+     * wrapped: a wrapped second line starts back at the row's own padding and
+     * destroys the level rhythm the guides just established. `.tree--wrap`
+     * opts out. The row's own focus ring is unaffected — `overflow` clips a
+     * box's descendants, never the box's own box-shadow. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: var(--transition-base);
+  }
+
+  .tree__branch > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Folders read as the structure you scan, leaves as the content inside it:
+   * full --foreground for a folder label, the flat-chrome muted grey for a
+   * leaf until it is hovered, focused or selected (the same grammar as
+   * `.toolbar__button` and `.breadcrumb__item`). */
+  .tree__branch > summary {
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  /* The leaf's extra left inset is exactly the space a folder's triangle
+   * takes, so names line up in one column whatever the row is. */
+  .tree__item {
+    padding-left: calc(0.3em + 0.5em + 0.35em);
+    color: var(--muted-foreground);
+    cursor: default;
+  }
+
+  /* Only a real control is a target. A plain `<li class="tree__item">` (a
+   * leaf that is not navigable) must not pretend to be clickable — the same
+   * :is() guard `.breadcrumb__item` uses. */
+  .tree__item:is(a, button) {
+    cursor: pointer;
+  }
+
+  /* --- The disclosure triangle -----------------------------------------
+   * Drawn in CSS rather than typed as a glyph. `▸` (U+25B8) and `▶` (U+25B6)
+   * both risk a font fallback or an emoji-presentation render — the same
+   * font-safety worry that made `.breadcrumb` pick U+203A over a geometric
+   * shape — and a tree shows dozens of these at once, so one bad render is
+   * very visible. A clip-path has no font exposure at all and follows
+   * `currentColor`, so the marker turns accent-blue on a selected row for
+   * free. It recedes at 55% opacity until the row is engaged.
+   *
+   * It swings 90° instead of swapping shape: one element, one transform, and
+   * the rotation reads as the folder opening. */
+  .tree__branch > summary::before {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.35em;
+    background: currentColor;
+    clip-path: polygon(15% 0%, 100% 50%, 15% 100%);
+    opacity: 0.55;
+    transition: transform 150ms ease, opacity 150ms ease;
+    vertical-align: middle;
+  }
+
+  .tree__branch[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tree__branch > summary::before {
+      transition: none;
+    }
+  }
+
+  /* An inline <svg> before the name — a folder or file glyph — sized to the
+   * row and inheriting currentColor, the same contract as `.toolbar__button`
+   * and `.menubar__item`. */
+  .tree__branch > summary > svg,
+  .tree__item > svg {
+    width: 0.95em;
+    height: 0.95em;
+    margin-right: 0.3em;
+    vertical-align: middle;
+  }
+
+  /* --- Hover ------------------------------------------------------------
+   * The whole row lights up, not just the words: a `display: block` row means
+   * the hit area already spans the level's full width, which is what an
+   * explorer promises. */
+  .tree__branch > summary:hover,
+  .tree__item:is(a, button):hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .tree__branch > summary:hover::before {
+    opacity: 1;
+  }
+
+  /* --- Selected ---------------------------------------------------------
+   * `aria-current` is the contract — it is what assistive tech announces, and
+   * it works on a leaf and on a folder <summary> alike. Any truthful value
+   * matches (`true` for an app-state selection, `page` for a router-driven
+   * docs tree); the way to clear it is to REMOVE the attribute, and
+   * `aria-current="false"` is explicitly excluded so a framework that emits
+   * the falsy form does not light up every row.
+   *
+   * `.tree__item--selected` is a pure-visual alias for codebases that must
+   * key off a class; it announces nothing, so prefer the attribute. It is
+   * spelled `__item--selected` on a folder <summary> too — a folder is an
+   * item of the tree, and one name beats two.
+   *
+   * The `:is()` is load-bearing: it takes the highest specificity among its
+   * arguments, so the attribute form and the class form land on the SAME
+   * specificity and the pair can never be split by a hover rule. */
+  .tree__item:is([aria-current]:not([aria-current="false"]), .tree__item--selected),
+  .tree__branch
+    > summary:is([aria-current]:not([aria-current="false"]), .tree__item--selected) {
+    background: var(--accent);
+    border-color: color-mix(in oklab, var(--primary) 25%, var(--border));
+    color: var(--accent-foreground);
+  }
+
+  .tree__branch
+    > summary:is([aria-current]:not([aria-current="false"]), .tree__item--selected)::before {
+    opacity: 1;
+  }
+
+  /* --- Focus -------------------------------------------------------------
+   * On the pane's own background the pale --ring halo reads, so a row gets
+   * the usual ring + --primary border. */
+  .tree__branch > summary:focus-visible,
+  .tree__item:focus-visible {
+    background: var(--muted);
+    border-color: var(--primary);
+    color: var(--foreground);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  .tree__branch > summary:focus-visible::before {
+    opacity: 1;
+  }
+
+  /* A selected row must still show the ring. The selected rules above outrank
+   * the plain `:focus-visible` ones, which would silently drop the keyboard
+   * focus state — so the combination is restated at the higher specificity,
+   * the same lesson `.toolbar`, `.titlebar`, `.breadcrumb` and `.menubar`
+   * each learned. On the --accent fill the halo is invisible (--ring *is* the
+   * accent tint in both schemes), so the --primary border is what actually
+   * carries focus here. */
+  .tree__item:is([aria-current]:not([aria-current="false"]), .tree__item--selected):focus-visible,
+  .tree__branch
+    > summary:is([aria-current]:not([aria-current="false"]), .tree__item--selected):focus-visible {
+    background: var(--accent);
+    border-color: var(--primary);
+    color: var(--accent-foreground);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  /* --- Wrapping variant ---------------------------------------------------
+   * The default clips, because a tree's constrained axis is its width and a
+   * wrapped name breaks the level rhythm. Opt back into wrapping when nothing
+   * may be hidden — a docs navigation tree with prose labels rather than file
+   * names (pair it with a `font-family` override on `.tree`; prose does not
+   * want the mono face either). */
+  .tree--wrap .tree__branch > summary,
+  .tree--wrap .tree__item {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}

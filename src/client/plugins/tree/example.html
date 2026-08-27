@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra plugin — tree</title>
+    <!-- Core kostra + the plugin companion. In a real project the plugin CSS
+         lives in kostra-plugins.css; here we link the plugin file directly.
+         Paths resolve from the shipped skill layout (plugins/tree/):
+         ../../kostra.css is the skill's core copy. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      main {
+        max-width: 40rem;
+      }
+      /* The pane is the consumer's job — the plugin only draws the rows and
+         the guides. This is a plain bordered box with a --card fill; a real
+         app would use a core .card or one half of a split. */
+      .pane {
+        width: 17rem;
+        max-width: 100%;
+        margin-bottom: 1.5rem;
+        padding: 0.35rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-md);
+      }
+      .pane__head {
+        display: flex;
+        gap: 0.35rem;
+        padding: 0.15rem 0.15rem 0.45rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pane">
+      <div class="pane__head">
+        <button class="btn btn--outline btn--sm" id="expand" type="button">
+          Expand all
+        </button>
+        <button class="btn btn--outline btn--sm" id="collapse" type="button">
+          Collapse all
+        </button>
+      </div>
+
+      <nav class="tree" id="files" aria-label="Files">
+        <ul>
+          <li>
+            <details class="tree__branch" open>
+              <summary>src</summary>
+              <ul>
+                <li>
+                  <details class="tree__branch" open>
+                    <summary>client</summary>
+                    <ul>
+                      <li>
+                        <details class="tree__branch">
+                          <summary>pages</summary>
+                          <ul>
+                            <li><a class="tree__item" href="#">html</a></li>
+                            <li><a class="tree__item" href="#">preact</a></li>
+                            <li><a class="tree__item" href="#">plugins</a></li>
+                          </ul>
+                        </details>
+                      </li>
+                      <li><a class="tree__item" href="#">index.html</a></li>
+                      <li>
+                        <a class="tree__item" href="#" aria-current="true">
+                          styles.css
+                        </a>
+                      </li>
+                      <li><a class="tree__item" href="#">showcase.css</a></li>
+                    </ul>
+                  </details>
+                </li>
+                <li><a class="tree__item" href="#">server.ts</a></li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details class="tree__branch">
+              <summary>docs</summary>
+              <ul>
+                <li><a class="tree__item" href="#">plugin-system.md</a></li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details class="tree__branch">
+              <summary>scripts</summary>
+              <ul>
+                <li><a class="tree__item" href="#">build.ts</a></li>
+                <li><a class="tree__item" href="#">plugins.ts</a></li>
+              </ul>
+            </details>
+          </li>
+          <li><a class="tree__item" href="#">README.md</a></li>
+          <li><a class="tree__item" href="#">package.json</a></li>
+          <!-- A leaf that is not navigable: the class goes on a plain <li>.
+               No pointer, no hover chip — only a real control is a target. -->
+          <li class="tree__item">bun.lockb</li>
+        </ul>
+      </nav>
+    </div>
+
+    <main>
+      <h1>tree</h1>
+      <p>
+        A win32 file-explorer tree on native <code>&lt;details&gt;</code> /
+        <code>&lt;summary&gt;</code>. Expanding and collapsing a folder is
+        <strong>native</strong> — no JS involved. Tab through the pane and
+        press <kbd class="kbd">Enter</kbd> on a folder: it opens, the triangle
+        swings, and the focus ring survives every state.
+      </p>
+      <p>
+        What native <code>&lt;details&gt;</code> does <em>not</em> give you is
+        <strong>selection</strong> — which row is highlighted is application
+        state. The CSS reads <code>aria-current</code> (or the
+        <code>.tree__item--selected</code> class alias); setting it is yours.
+        Two non-normative ways are below.
+      </p>
+    </main>
+
+    <!-- NON-NORMATIVE reference wiring. Selection is the only thing the tree
+         needs from you, and it is four lines; "expand all / collapse all" is
+         one more each and belongs in the toolbar above the pane. Drive both
+         however your stack prefers — a router, a server render, or a
+         framework binding is equally valid. kostra ships no JS. -->
+    <script>
+      const tree = document.getElementById("files");
+
+      // Single selection. The CSS keys off aria-current, so this is the whole
+      // of it: clear the old one, set the new one. Matched on a.tree__item /
+      // button.tree__item, not on .tree__item — only a real control is a
+      // target, so the plain <li> leaf stays unselectable here too.
+      tree.addEventListener("click", (event) => {
+        const item = event.target.closest("a.tree__item, button.tree__item");
+        if (!item) return;
+        event.preventDefault(); // demo links go nowhere
+        for (const row of tree.querySelectorAll("[aria-current]")) {
+          row.removeAttribute("aria-current");
+        }
+        item.setAttribute("aria-current", "true");
+      });
+
+      // Expand / collapse all — a command, so it lives with the consumer.
+      const branches = tree.querySelectorAll(".tree__branch");
+      const setAll = (open) => {
+        for (const branch of branches) branch.open = open;
+      };
+      document.getElementById("expand").addEventListener("click", () => setAll(true));
+      document
+        .getElementById("collapse")
+        .addEventListener("click", () => setAll(false));
+    </script>
+  </body>
+</html>

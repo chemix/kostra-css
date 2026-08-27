@@ -15,3 +15,4 @@ in `SKILL.md`.
 | [status-bar](status-bar/README.md) | Win32-style footer status bar — segmented panels for ambient app state. | chrome, footer, layout, win32 | 2 |
 | [titlebar](titlebar/README.md) | Win32-style window title bar — app glyph, caption, and window-control buttons. | chrome, window, header, win32 | 2 |
 | [toolbar](toolbar/README.md) | Win32-style application toolbar — a strip of flat icon/text buttons with separators. | chrome, actions, layout, win32 | 2 |
+| [tree](tree/README.md) | Win32-style file-explorer tree — nested folders on native details, with guide hairlines and zero JS. | chrome, navigation, hierarchy, win32 | 1 |

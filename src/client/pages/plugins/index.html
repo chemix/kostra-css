@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/titlebar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/toolbar/plugin.css" />
+    <link rel="stylesheet" href="../../plugins/tree/plugin.css" />
     <style>
       /* Page-local chrome only — no design-system classes here. */
       .ds-page {
@@ -101,6 +102,24 @@
         grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
         align-items: start;
       }
+      /* A pane for the tree demo. The plugin paints no surface on purpose —
+         it stands on one the consumer already drew — so the showcase draws a
+         plain bordered box, and a deliberately narrow one so the clipping
+         and the deep-nesting indent are visible. */
+      .ds-pane {
+        width: 18rem;
+        max-width: 100%;
+        padding: 0.35rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+      .ds-panerow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: start;
+      }
       .ds-tag {
         display: inline-block;
         font-family: var(--font-mono);
@@ -133,6 +152,7 @@
           <li><a href="#status-bar">status-bar</a></li>
           <li><a href="#titlebar">titlebar</a></li>
           <li><a href="#toolbar">toolbar</a></li>
+          <li><a href="#tree">tree</a></li>
         </ul>
       </header>
 
@@ -241,6 +261,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <td>Win32-style application toolbar — a strip of flat icon/text buttons with separators.</td>
                 <td><span class="ds-tag">chrome, actions, layout, win32</span></td>
                 <td><code>2</code></td>
+              </tr>
+              <tr>
+                <td><a href="#tree">tree</a></td>
+                <td>Win32-style file-explorer tree — nested folders on native details, with guide hairlines and zero JS.</td>
+                <td><span class="ds-tag">chrome, navigation, hierarchy, win32</span></td>
+                <td><code>1</code></td>
               </tr>
             </tbody>
           </table>
@@ -1020,6 +1046,200 @@ app.css             your custom CSS — kostra never touches it</code></pre>
           </div>
         </div>
       </section>
+
+      <!-- tree -->
+      <section class="ds-section" id="tree">
+        <h2>tree <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          The folder pane of a file explorer: nested folders on native
+          <code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code>, indented
+          level by level and tied together by vertical guide hairlines.
+          Expanding and collapsing costs <strong>zero JS</strong>; the
+          disclosure triangle swings on <code>[open]</code>. Set in mono, like
+          <code>.breadcrumb</code> — both are <em>locations</em>. No shadcn
+          counterpart (see below).
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo — expand a folder (no JS involved)</p>
+            <div class="ds-panerow">
+              <div class="ds-pane">
+                <nav class="tree" id="demo-tree" aria-label="Files">
+                  <ul>
+                    <li>
+                      <details class="tree__branch" open>
+                        <summary>src</summary>
+                        <ul>
+                          <li>
+                            <details class="tree__branch" open>
+                              <summary>client</summary>
+                              <ul>
+                                <li>
+                                  <details class="tree__branch" open>
+                                    <summary>pages</summary>
+                                    <ul>
+                                      <li>
+                                        <details class="tree__branch">
+                                          <summary>plugins</summary>
+                                          <ul>
+                                            <li><a class="tree__item" href="#tree">index.html</a></li>
+                                          </ul>
+                                        </details>
+                                      </li>
+                                      <li><a class="tree__item" href="#tree">html</a></li>
+                                      <li><a class="tree__item" href="#tree">preact</a></li>
+                                    </ul>
+                                  </details>
+                                </li>
+                                <li><a class="tree__item" href="#tree">index.html</a></li>
+                                <li><a class="tree__item" href="#tree" aria-current="true">styles.css</a></li>
+                                <li><a class="tree__item" href="#tree">showcase.css</a></li>
+                              </ul>
+                            </details>
+                          </li>
+                          <li><a class="tree__item" href="#tree">server.ts</a></li>
+                        </ul>
+                      </details>
+                    </li>
+                    <li>
+                      <details class="tree__branch">
+                        <summary>docs</summary>
+                        <ul>
+                          <li><a class="tree__item" href="#tree">plugin-system.md</a></li>
+                        </ul>
+                      </details>
+                    </li>
+                    <li>
+                      <details class="tree__branch">
+                        <summary>scripts</summary>
+                        <ul>
+                          <li><a class="tree__item" href="#tree">build.ts</a></li>
+                          <li><a class="tree__item" href="#tree">plugins.ts</a></li>
+                        </ul>
+                      </details>
+                    </li>
+                    <li><a class="tree__item" href="#tree">README.md</a></li>
+                    <li><a class="tree__item" href="#tree">a-deliberately-long-file-name.config.json</a></li>
+                    <li class="tree__item">bun.lockb</li>
+                  </ul>
+                </nav>
+              </div>
+              <p class="ds-section__hint" style="margin: 0; flex: 1 1 16rem">
+                Four levels deep, in an 18rem pane. Each level costs
+                <code>1.2em</code>, and a name that outruns the pane is
+                <strong>clipped</strong>, not wrapped — a wrapped line would
+                start back at the row's own padding and destroy the level
+                rhythm the guides just established. (<code>.tree--wrap</code>
+                inverts that for a prose-labelled docs tree.) The row's focus
+                ring survives the clipping: <code>overflow</code> clips a
+                box's descendants, never its own <code>box-shadow</code>.
+                <br /><br />
+                <span class="kbd">Tab</span> through the pane and press
+                <span class="kbd">Enter</span> on a folder — the triangle
+                swings and the ring stays visible in every state, including on
+                the selected row (where the pale <code>--ring</code> halo is
+                invisible against <code>--accent</code>, so the
+                <code>--primary</code> border carries focus).
+                <code>bun.lockb</code> is a plain
+                <code>&lt;li class="tree__item"&gt;</code>: no pointer, no
+                hover chip — only a real control is a target.
+              </p>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">JS:api — the wiring contract, live</p>
+            <div class="ds-row">
+              <button class="btn btn--outline btn--sm" id="tree-expand" type="button">
+                Expand all
+              </button>
+              <button class="btn btn--outline btn--sm" id="tree-collapse" type="button">
+                Collapse all
+              </button>
+              <span class="status">
+                <span class="dot dot--ok" aria-hidden></span>
+                <span id="tree-label">styles.css</span>
+              </span>
+            </div>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              <strong>Native, free:</strong> expand / collapse (the
+              <code>open</code> attribute on <code>&lt;details&gt;</code>,
+              which the CSS keys off), the initial state (ship
+              <code>&lt;details open&gt;</code> from the server for the folders
+              on the current path), and <span class="kbd">Tab</span>
+              reachability. <strong>Not native, yours:</strong>
+              <em>selection</em> — click any file above and watch the highlight
+              move. The CSS only reads <code>aria-current</code> (any truthful
+              value; <code>aria-current="false"</code> is excluded on purpose)
+              or the <code>.tree__item--selected</code> class alias. Setting it
+              is four lines, and often not a runtime toggle at all: a
+              server-rendered tree or a router just emits the attribute on the
+              right row, the way <code>.breadcrumb</code> does.
+              <em>Expand&nbsp;all&nbsp;/&nbsp;collapse&nbsp;all</em> is one
+              more line each — a command, so it belongs in the
+              <code>.toolbar</code> above the pane, not in the plugin.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Same reason the markup here is a plain
+              <code>&lt;nav aria-label&gt;</code> with nested
+              <code>&lt;ul&gt;</code>s and not <code>role="tree"</code>: that
+              role <em>promises</em> roving <span class="kbd">↑</span>
+              <span class="kbd">↓</span> <span class="kbd">←</span>
+              <span class="kbd">→</span> navigation and type-ahead. A
+              <code>&lt;summary&gt;</code> already announces its
+              expanded/collapsed state, and the lists already carry the
+              hierarchy. Add the role the day you ship the keyboard model.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;nav class="tree" aria-label="Files"&gt;
+  &lt;ul&gt;
+    &lt;li&gt;
+      &lt;details class="tree__branch" open&gt;
+        &lt;summary&gt;src&lt;/summary&gt;
+        &lt;ul&gt;
+          &lt;li&gt;
+            &lt;details class="tree__branch"&gt;
+              &lt;summary&gt;client&lt;/summary&gt;
+              &lt;ul&gt;
+                &lt;li&gt;&lt;a class="tree__item" href="#"&gt;index.html&lt;/a&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;a class="tree__item" href="#" aria-current="true"&gt;styles.css&lt;/a&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/details&gt;
+          &lt;/li&gt;
+          &lt;li&gt;&lt;a class="tree__item" href="#"&gt;server.ts&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/details&gt;
+    &lt;/li&gt;
+    &lt;li&gt;&lt;a class="tree__item" href="#"&gt;README.md&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Modifiers</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>__branch</code></td><td>One folder — a <code>&lt;details&gt;</code>. Its <code>&lt;summary&gt;</code> is the folder row (styled unclassed; the pair <em>is</em> the structure), and everything else it holds is indented and hung off the guide hairline.</td></tr>
+                <tr><td><code>__item</code></td><td>A leaf row — <code>&lt;a&gt;</code>, <code>&lt;button&gt;</code>, or a plain <code>&lt;li&gt;</code> (which gets no pointer and no hover). Its left inset equals a folder's triangle, so names line up in one column.</td></tr>
+                <tr><td><code>[aria-current]</code></td><td>The selected node — on a leaf or on a folder <code>&lt;summary&gt;</code>. The contract, because it is what gets announced (see JS:api above).</td></tr>
+                <tr><td><code>__item--selected</code></td><td>Pure-visual class alias for the same look, for codebases that must key off a class.</td></tr>
+                <tr><td><code>--wrap</code></td><td>Let long labels wrap instead of clipping — for a docs tree with prose labels.</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              No <code>--compact</code>: everything inside is sized in
+              <code>em</code>, so <code>font-size</code> on <code>.tree</code>
+              rescales rows, indentation and the triangle together — a
+              modifier would only re-spell one declaration you can already
+              write.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- Dogfood: a real fixed footer bar for this page, showing --fixed live. -->
@@ -1097,6 +1317,36 @@ app.css             your custom CSS — kostra never touches it</code></pre>
         menubarLabel.textContent = on ? "wired" : "native only";
         if (on) closeMenus(menubar.querySelector(".menubar__menu[open]"));
       });
+
+      // The tree's expand/collapse is NATIVE — <details> does it alone. The
+      // one thing it leaves out is selection, and this is the whole of it:
+      // clear the old aria-current, set the new one. Expand/collapse all is a
+      // command, so it lives out here with the consumer too. Matched on
+      // a.tree__item / button.tree__item, not on .tree__item — only a real
+      // control is a target, so the plain <li> leaf (bun.lockb) stays
+      // unselectable here too.
+      const treeEl = document.getElementById("demo-tree");
+      const treeLabel = document.getElementById("tree-label");
+      treeEl.addEventListener("click", (event) => {
+        const item = event.target.closest("a.tree__item, button.tree__item");
+        if (!item) return;
+        for (const row of treeEl.querySelectorAll("[aria-current]")) {
+          row.removeAttribute("aria-current");
+        }
+        item.setAttribute("aria-current", "true");
+        treeLabel.textContent = item.textContent.trim();
+      });
+
+      const branches = treeEl.querySelectorAll(".tree__branch");
+      const setBranches = (open) => {
+        for (const branch of branches) branch.open = open;
+      };
+      document
+        .getElementById("tree-expand")
+        .addEventListener("click", () => setBranches(true));
+      document
+        .getElementById("tree-collapse")
+        .addEventListener("click", () => setBranches(false));
 
       // Same idea for the toolbar: flip aria-pressed on the view group. One
       // non-normative way — the plugin only reads the attribute.
