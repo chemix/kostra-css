@@ -1,0 +1,153 @@
+/*
+ * kostra plugin: splitter (v1)
+ *
+ * The win32 paned window — an explorer split, an editor beside its preview,
+ * a log pane under a table. Two panes, a hairline divider, and a FIRST pane
+ * the user can size by dragging. The drag is `resize`, the native CSS
+ * property: the browser draws the grip, tracks the pointer and writes the new
+ * size itself, so this component is a *static* one — zero JS, no wiring
+ * contract. Pure CSS; the class name is the whole API.
+ *
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). Uses core kostra tokens only, and selects nothing
+ * from another plugin — a `.tree` in the left pane and a `.status-bar` under
+ * the split are ordinary markup composition, not a CSS dependency, so append
+ * order stays irrelevant and every install is atomic.
+ *
+ * Deliberately LAYOUT, not surface: transparent, no padding, no outer border.
+ * A splitter divides a region the consumer has already drawn (a core .card, a
+ * window frame, the app shell). Painting --card here would duplicate .card and
+ * fight every pane whose content wants to sit flush against the edge.
+ *
+ * The honest boundary: native `resize` gives one grip, in the pane's
+ * bottom-INLINE-END corner, and no keyboard path. A splitter with a
+ * full-height draggable bar, double-click-to-collapse or arrow-key sizing
+ * needs shipped JS, which is out of kostra's scope → shadcn's Resizable
+ * (react-resizable-panels). README.md spells this out.
+ */
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
+  /* The split region. A flex row whose height comes from the CONSUMER —
+   * an explicit `height`, a `flex: 1` in an app shell, a grid row. The plugin
+   * ships none: a default height would be wrong in every second layout, and a
+   * splitter with no height is the one bug that is instantly visible.
+   *
+   * `align-items: stretch` (the flex default, restated because it is
+   * load-bearing) is what makes both panes full height, and therefore what
+   * puts the resize grip at the bottom of the divider rather than floating
+   * halfway up.
+   *
+   * `min-width/min-height: 0` so the region can itself be a flex item that
+   * shrinks — without them a splitter nested in another splitter's pane
+   * refuses to go below its content width. */
+  .splitter {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* The remainder pane: takes whatever the sized pane leaves.
+   *
+   * `flex: 1 1 0` — a zero basis, so two remainder panes split the leftover
+   * space evenly instead of by content width.
+   *
+   * `min-width: 0` is the flexbox trap this component exists to avoid: a flex
+   * item's automatic minimum size is its CONTENT's min-content width, so one
+   * long unbroken string (a path, a URL, a wide <table>) would push the pane
+   * past its share and shove the divider off-screen. Zeroing it is what makes
+   * `overflow: auto` below actually engage — content scrolls inside the pane
+   * instead of blowing out the split. */
+  .splitter__pane {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* The sized pane — the one the user drags.
+   *
+   * `resize` is inert unless `overflow` is anything but `visible`; the base
+   * rule above already sets `auto`, and it is restated here so this rule reads
+   * as the complete recipe and survives a consumer who overrides the base.
+   *
+   * `flex: 0 1 auto` — never grows (its width is its own business), but may
+   * shrink down to `--splitter-min` when the region gets narrow. Shrinking
+   * degrades gracefully; `flex-shrink: 0` would instead push the remainder
+   * pane to zero and then overflow the whole region.
+   *
+   * The three sizes are custom properties, which is API, not JS — set them in
+   * a stylesheet, inline, or per-breakpoint in a media query. The width is a
+   * *starting* width: the moment the user drags, the browser writes an inline
+   * `width` that wins over this rule (and over `--splitter-size`), while
+   * min/max keep bounding it. That inline width is also why the size does not
+   * survive a reload — persisting it is the consumer's call, not the
+   * plugin's. */
+  .splitter__pane--resizable {
+    flex: 0 1 auto;
+    width: var(--splitter-size, 16rem);
+    min-width: var(--splitter-min, 8rem);
+    max-width: var(--splitter-max, 32rem);
+    /* The divider. It belongs to the sized pane on purpose: the grip the
+     * browser draws sits in this pane's bottom corner, so the hairline and
+     * the handle line up as one seam instead of two unrelated marks.
+     * Logical property, so it flips with `direction: rtl` — as does the
+     * native grip. */
+    border-inline-end: 1px solid var(--border);
+    overflow: auto;
+    resize: horizontal;
+  }
+
+  /* The grip, where it is stylable at all.
+   *
+   * `::-webkit-resizer` is Blink/WebKit only — Firefox draws its own corner
+   * and offers no hook, and that is fine: this is progressive enhancement, so
+   * a browser that ignores the rule still shows a working platform grip. The
+   * point is only to swap the platform's light-grey widget for kostra's own
+   * hairlines, which follow the theme into dark mode.
+   *
+   * Diagonal bands running bottom-left → top-right: the gradient axis points
+   * at the corner, the bands sit perpendicular to it. --border-strong rather
+   * than --border, because the grip is a 15px square that has to read at a
+   * glance. */
+  .splitter__pane--resizable::-webkit-resizer {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0 2px,
+      var(--border-strong) 2px 3px
+    );
+  }
+
+  /* --- Stacked variant --------------------------------------------------
+   * The same split turned 90°: a top pane the user drags taller or shorter
+   * (a results grid over a detail form, an editor over a console).
+   *
+   * Every horizontal declaration is explicitly undone rather than left to
+   * chance — `width: auto`, `max-width: none` — because the sized pane still
+   * matches the rule above and a leftover `max-width: 32rem` would quietly
+   * cap a full-width stacked pane. The child combinator keeps a nested
+   * splitter inside a pane from being re-oriented by its ancestor. */
+  .splitter--vertical {
+    flex-direction: column;
+  }
+
+  .splitter--vertical > .splitter__pane--resizable {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: var(--splitter-size, 12rem);
+    min-height: var(--splitter-min, 4rem);
+    max-height: var(--splitter-max, 24rem);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border);
+    resize: vertical;
+  }
+}

@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../../plugins/breadcrumb/plugin.css" />
     <link rel="stylesheet" href="../../plugins/groupbox/plugin.css" />
     <link rel="stylesheet" href="../../plugins/menubar/plugin.css" />
+    <link rel="stylesheet" href="../../plugins/splitter/plugin.css" />
     <link rel="stylesheet" href="../../plugins/status-bar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/titlebar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/toolbar/plugin.css" />
@@ -120,6 +121,37 @@
         gap: 1rem;
         align-items: start;
       }
+      /* A frame + a height for the splitter demos. Both are page-local on
+         purpose: the plugin is pure layout — transparent, no border, and no
+         height opinion — so the surface around a split is always the
+         consumer's. */
+      .ds-splitframe {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .ds-splitframe > .splitter {
+        height: 17rem;
+      }
+      /* Padding lives on the pane CONTENT, never on the pane, so a flush list
+         can sit in one pane and a padded body in the other. */
+      .ds-splitbody {
+        padding: 0.9rem 1rem;
+        font-size: 0.85rem;
+      }
+      .ds-splitbody > :first-child {
+        margin-top: 0;
+      }
+      .ds-splitlog {
+        margin: 0;
+        padding: 0.7rem 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        line-height: 1.7;
+        color: var(--muted-foreground);
+        white-space: pre;
+      }
       .ds-tag {
         display: inline-block;
         font-family: var(--font-mono);
@@ -149,6 +181,7 @@
           <li><a href="#breadcrumb">breadcrumb</a></li>
           <li><a href="#groupbox">groupbox</a></li>
           <li><a href="#menubar">menubar</a></li>
+          <li><a href="#splitter">splitter</a></li>
           <li><a href="#status-bar">status-bar</a></li>
           <li><a href="#titlebar">titlebar</a></li>
           <li><a href="#toolbar">toolbar</a></li>
@@ -243,6 +276,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <td>Win32-style application menu bar — top-level menus with zero-JS details dropdowns.</td>
                 <td><span class="ds-tag">chrome, navigation, menu, win32</span></td>
                 <td><code>2</code></td>
+              </tr>
+              <tr>
+                <td><a href="#splitter">splitter</a></td>
+                <td>Win32-style two-pane split — a hairline divider and a first pane the user drags, on native CSS resize.</td>
+                <td><span class="ds-tag">chrome, layout, panes, win32</span></td>
+                <td><code>1</code></td>
               </tr>
               <tr>
                 <td><a href="#status-bar">status-bar</a></td>
@@ -748,6 +787,248 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <tr><td><code>__separator</code></td><td>Hairline rule between groups — <code>&lt;hr&gt;</code>, an empty <code>&lt;li role="separator"&gt;</code>, or a <code>&lt;span&gt;</code>.</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- splitter -->
+      <section class="ds-section" id="splitter">
+        <h2>splitter <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          The paned window: two panes, a hairline divider, and a first pane the
+          user drags. The drag is native CSS <code>resize</code> — the browser
+          paints the grip, tracks the pointer and writes the size — so this is
+          the third plugin here with <strong>no wiring contract</strong>. It is
+          also the one whose limits you should read before choosing it.
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo — an explorer split (drag the grip in the left pane's bottom-right corner)</p>
+            <!-- The frame and the height are page-local: the plugin is pure
+                 layout, transparent and with no height opinion. The `tree`
+                 inside is markup composition — this page already links every
+                 plugin — NOT a CSS dependency: splitter/plugin.css names no
+                 other plugin's selector, and vice versa. -->
+            <div class="ds-splitframe">
+              <div
+                class="splitter"
+                style="--splitter-size: 13rem; --splitter-min: 7rem; --splitter-max: 24rem"
+              >
+                <aside class="splitter__pane splitter__pane--resizable">
+                  <nav class="tree" aria-label="Files">
+                    <ul>
+                      <li>
+                        <details class="tree__branch" open>
+                          <summary>src</summary>
+                          <ul>
+                            <li>
+                              <details class="tree__branch" open>
+                                <summary>client</summary>
+                                <ul>
+                                  <li><a class="tree__item" href="#splitter">index.html</a></li>
+                                  <li><a class="tree__item" href="#splitter" aria-current="true">styles.css</a></li>
+                                  <li><a class="tree__item" href="#splitter">showcase.css</a></li>
+                                </ul>
+                              </details>
+                            </li>
+                            <li><a class="tree__item" href="#splitter">server.ts</a></li>
+                          </ul>
+                        </details>
+                      </li>
+                      <li>
+                        <details class="tree__branch">
+                          <summary>scripts</summary>
+                          <ul>
+                            <li><a class="tree__item" href="#splitter">build.ts</a></li>
+                            <li><a class="tree__item" href="#splitter">plugins.ts</a></li>
+                          </ul>
+                        </details>
+                      </li>
+                      <li><a class="tree__item" href="#splitter">package.json</a></li>
+                      <li><a class="tree__item" href="#splitter">CONTRIBUTING.md</a></li>
+                      <li><a class="tree__item" href="#splitter">a-long-file-name-that-clips.tsx</a></li>
+                    </ul>
+                  </nav>
+                </aside>
+
+                <section class="splitter__pane">
+                  <div class="ds-splitbody">
+                    <h3>styles.css</h3>
+                    <p>
+                      The remainder pane takes whatever the sized pane leaves.
+                      Both panes are <code>overflow: auto</code> and
+                      <code>min-width: 0</code>, so long content
+                      <em>scrolls inside the pane</em> rather than pushing the
+                      divider off-screen — shrink the left pane until the file
+                      names clip.
+                    </p>
+                    <p>
+                      Drag past <code>7rem</code> or <code>24rem</code> and the
+                      clamp holds: <code>--splitter-min</code> and
+                      <code>--splitter-max</code> bound the inline size the
+                      browser writes.
+                    </p>
+                    <p>
+                      The <code>tree</code> on the left is ordinary markup
+                      composition. <code>splitter/plugin.css</code> contains no
+                      selector naming another plugin, so append order stays
+                      irrelevant and every install is atomic.
+                    </p>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Stacked — <code>.splitter--vertical</code></p>
+            <div class="ds-splitframe">
+              <div
+                class="splitter splitter--vertical"
+                style="--splitter-size: 7rem; --splitter-min: 3rem; --splitter-max: 12rem"
+              >
+                <div class="splitter__pane splitter__pane--resizable">
+                  <div class="ds-splitbody">
+                    <h3>Editor</h3>
+                    <p>
+                      One modifier turns the split 90°: the sized pane switches
+                      to <code>resize: vertical</code>, the divider moves to its
+                      bottom edge, and the same three custom properties now mean
+                      height. Drag this pane's bottom-right corner up or down.
+                    </p>
+                  </div>
+                </div>
+                <div class="splitter__pane">
+                  <pre class="ds-splitlog">$ bun run build
+  build:css     synced 2 copies
+  build:plugins built 8 plugin(s)
+  bundling      pages/html
+  bundling      pages/preact
+  bundling      pages/plugins
+  done          dist/ in 214ms
+$ bun test
+  9 pass, 0 fail
+$ _</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">No JS:api — the browser does the dragging</p>
+            <p style="margin: 0">
+              No dynamic class to toggle, no script in
+              <code>example.html</code>. <code>resize</code> is a CSS property:
+              the grip is a UA widget, and the size it produces is an inline
+              <code>width</code> (or <code>height</code>) the browser writes and
+              this plugin never reads. Same bucket as
+              <code>breadcrumb</code> and <code>groupbox</code>.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Two consequences of that inline style: the dragged size
+              <strong>does not survive a reload</strong> (persisting it is your
+              call — and that means <em>your</em>
+              <code>el.style.width</code>, not JS kostra ships), and switching a
+              live splitter between the two variants leaves the stale inline
+              size behind. Clear it if you toggle the variant at runtime.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Custom-property API — sizes without JS</p>
+            <table class="table">
+              <thead>
+                <tr><th>property</th><th>row</th><th>stacked</th><th>meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>--splitter-size</code></td><td><code>16rem</code></td><td><code>12rem</code></td><td><strong>Starting</strong> size of the sized pane — inert once the user drags.</td></tr>
+                <tr><td><code>--splitter-min</code></td><td><code>8rem</code></td><td><code>4rem</code></td><td>Floor: the drag clamp, and the limit the pane shrinks to in a narrow region.</td></tr>
+                <tr><td><code>--splitter-max</code></td><td><code>32rem</code></td><td><code>24rem</code></td><td>Ceiling for the drag.</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Set them on the <code>.splitter</code> (they inherit), inline, or
+              per breakpoint in a media query — custom properties are API, not
+              JavaScript.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Limitations — and where JS starts</p>
+            <p style="margin: 0">
+              Native <code>resize</code> is a small, sharp tool, and the plugin
+              does not paper over its edges. The grip is the
+              <strong>platform corner widget</strong> in the sized pane's
+              bottom inline-end corner — not a full-height bar you can grab
+              anywhere — it looks different per engine
+              (<code>::-webkit-resizer</code>, the only hook that exists, is
+              Blink/WebKit-only; Firefox draws its own), and it disappears if
+              you override the pane's <code>overflow</code> to
+              <code>visible</code>. There is <strong>no keyboard path</strong>
+              to a CSS resizer and no ARIA to attach, and a 15px corner is a
+              poor touch target. Only the <em>leading</em> pane can be sized:
+              <code>resize</code> grows a box toward its own corner, so a
+              trailing inspector that should size from its left edge cannot be
+              done this way.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              So: a sidebar the user can widen <em>a bit</em>, where the layout
+              works fine either way → this plugin. A grab-anywhere divider bar,
+              keyboard-resizable panes, double-click-to-collapse, snap points,
+              persisted layout, or three linked panes → shipped JavaScript,
+              which is out of kostra's scope →
+              <a href="https://ui.shadcn.com/docs/components/resizable">shadcn's
+              <code>Resizable</code></a> (over
+              <code>react-resizable-panels</code>). The markup shape is the
+              same, so that exit is a rename plus a dependency.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Markup</p>
+            <pre class="ds-code"><code>&lt;div class="splitter" style="height: 22rem; --splitter-size: 14rem"&gt;
+  &lt;aside class="splitter__pane splitter__pane--resizable"&gt;
+    &lt;!-- the pane the user drags — put it FIRST --&gt;
+  &lt;/aside&gt;
+  &lt;section class="splitter__pane"&gt;
+    &lt;!-- the remainder — takes whatever is left --&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+
+&lt;!-- stacked: one modifier, same three properties (now heights) --&gt;
+&lt;div class="splitter splitter--vertical" style="height: 22rem"&gt;
+  &lt;div class="splitter__pane splitter__pane--resizable"&gt;…&lt;/div&gt;
+  &lt;div class="splitter__pane"&gt;…&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Two things to remember: <code>--resizable</code> goes on the
+              <strong>first</strong> pane, and <code>.splitter</code> needs a
+              height from you (an explicit one, a <code>flex: 1</code> in an app
+              shell, or a grid row). The plugin ships none — a default would be
+              wrong in every second layout.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Anatomy</p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>.splitter</code></td><td>The split region: flex row, <code>align-items: stretch</code> (what puts the grip at the bottom of the divider), <code>min-width/min-height: 0</code> so it can nest inside another pane. Transparent, no padding, no border — it divides a surface you already drew.</td></tr>
+                <tr><td><code>__pane</code></td><td>The remainder pane: <code>flex: 1 1 0</code>, <code>min-width: 0</code>, <code>overflow: auto</code>. That zeroed minimum is load-bearing — without it a long path or a wide table shoves the divider off-screen instead of scrolling.</td></tr>
+                <tr><td><code>__pane--resizable</code></td><td>The pane the user drags: <code>resize: horizontal</code>, the size + clamp, and the divider hairline on its inline-end edge. Named <code>--resizable</code>, not <code>--fixed</code>: it has a <em>definite</em> size, and calling the draggable pane "fixed" reads backwards.</td></tr>
+                <tr><td><code>--vertical</code></td><td>Stack instead of side by side — the sized pane switches to <code>resize: vertical</code> and its height/min/max.</td></tr>
+                <tr><td><code>::-webkit-resizer</code></td><td>The grip, restyled to kostra hairlines where the engine allows it. Progressive enhancement: elsewhere the platform grip shows through unchanged.</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              The sized pane shrinks but never grows (<code>flex: 0 1 auto</code>):
+              in a region too narrow for its width it gives ground down to
+              <code>--splitter-min</code> rather than squeezing the remainder to
+              zero and overflowing. Nest a second <code>.splitter</code> in a
+              pane for a three-way split — but each level adds another corner
+              grip, so past two, go to JS.
+            </p>
           </div>
         </div>
       </section>
