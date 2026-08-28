@@ -265,7 +265,7 @@ documents this for both core and plugin contributions.
 | 2 | Plugin unit | Data in one skill, not installable subskills | Discovery needs a central catalog; don't pre-install 30 unused subskills |
 | 3 | Bundling | Full contents bundled in the skill folder, offline | Matches kostra's self-contained, no-network identity |
 | 4 | Catalog shape | Two-tier: lean generated `catalog.md` + on-demand per-plugin folders | Keeps everyday context lean |
-| 5 | Delivery | Companion `kostra-plugins.css`, `@layer kostra.plugins`, header manifest | Core stays pristine/updatable; single-file holds for zero-plugin apps |
+| 5 | Delivery | Companion `kostra-plugins.css`, `@layer kostra.plugins`, header manifest *(superseded 2026-08-27 — see erratum in §9; the shipped contract is the sibling layer `kostra-plugins`)* | Core stays pristine/updatable; single-file holds for zero-plugin apps |
 | 6 | Lifecycle | check-installed → check-catalog → append+register; integer version; pin-with-nudge | Idempotent reuse; no silent rewrites of shipped UI |
 | 7 | JS boundary | Pure-CSS only; README documents wiring contract; example may carry non-normative vanilla-JS | Keeps the clean exit-to-shadcn boundary; kostra owns appearance, consumer owns state |
 | 8 | Naming | Bare, unprefixed, BEM-ish; uniqueness via curated catalog | Consumer never feels the core/plugin seam |

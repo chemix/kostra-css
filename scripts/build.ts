@@ -1,7 +1,7 @@
 // Static production build. All asset and nav URLs are relative, so dist/
 // can be hosted from any base path (GitHub Pages project subpath, a domain
 // root, file server, …). URL structure mirrors the dev server: /, /html,
-// /preact, plus /kostra.css as the downloadable distributable.
+// /preact, /plugins, plus /kostra.css as the downloadable distributable.
 import { cp, rename, rm } from "node:fs/promises";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -26,8 +26,8 @@ if (!result.success) {
   process.exit(1);
 }
 
-// Bun preserves the source directory structure (pages/html, pages/preact);
-// the public URLs are /html and /preact.
+// Bun preserves the source directory structure (pages/html, pages/preact,
+// pages/plugins); the public URLs are /html, /preact and /plugins.
 await rename(`${root}dist/pages/html`, `${root}dist/html`);
 await rename(`${root}dist/pages/preact`, `${root}dist/preact`);
 await rename(`${root}dist/pages/plugins`, `${root}dist/plugins`);
