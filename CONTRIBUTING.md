@@ -43,6 +43,26 @@ bun run build          # build:css + build:plugins + static build into dist/
 - `bun run build:plugins` — builds `src/client/plugins/*` into the skill and
   regenerates `plugins/catalog.md`.
 
+### The rendered cascade test
+
+`tests/skeleton.test.ts` checks the *text* of the layer contract; `tests/cascade.test.ts`
+checks that it actually **behaves**. It loads `public/kostra.css` and a real
+`plugin.css` into a headless browser and reads back computed colors, asserting
+that a plugin rule beats the core rule it targets, that a consumer's unlayered
+CSS beats both layers, and that neither depends on which stylesheet loads first
+(it runs both orders, including plugin-before-core). Expected colors are
+resolved from the live custom properties, so retuning a token cannot break it.
+Run it alone with `bun run test:cascade`.
+
+It needs `Bun.WebView` — Bun ≥ 1.4, plus an installed Chrome/Chromium/Edge/Brave
+on Linux and Windows (macOS uses system WebKit). Where that is missing the whole
+suite **skips** with a one-line reason instead of failing, so `bun test` stays
+green on older Bun and on browserless CI. A skip is not a pass: if you touch
+layer statements, make sure you see it actually run. CI runs the suite with
+`CASCADE_REQUIRED=1`, which turns a missing backend into a hard failure rather
+than a skip — `ubuntu-latest` ships Chromium, so on the runner it always runs
+for real.
+
 ---
 
 ## Contributing a plugin (the common path)

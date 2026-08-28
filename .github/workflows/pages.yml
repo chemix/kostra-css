@@ -24,6 +24,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      - run: bun test
+        env:
+          # ubuntu-latest ships Chromium, so Bun.WebView has a backend here:
+          # the rendered cascade test must actually run, never silently skip.
+          CASCADE_REQUIRED: 1
       - run: bun run build
       - uses: actions/upload-pages-artifact@v3
         with:
