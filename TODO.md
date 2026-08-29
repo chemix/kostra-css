@@ -41,7 +41,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 15. [x] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
 16. [x] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
 17. [x] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
-18. [ ] [Showcase `/palettes` a aktualizace token dokumentace](#task-18)
+18. [x] [Showcase `/palettes` a aktualizace token dokumentace](#task-18)
 19. [ ] [Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`](#task-19)
 
 **Přehled:** **10 z 10 hotovo v části A** — plugin systém je kompletní:
@@ -49,12 +49,13 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 7 z 9** — návrh
+**Část B: 8 z 9** — návrh
 [`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
 (úkoly 11–12), knihovna palet založena (úkol 13), build pipeline stojí
 (úkol 14), validace hlídá celý řetěz (úkol 15), skill nese runtime
-proceduru (úkol 16) a theme-toggle add-on je devátým pluginem (úkol 17).
-Zbývá: 18 → 19 dokumentace a showcase.
+proceduru (úkol 16), theme-toggle add-on je devátým pluginem (úkol 17)
+a `/palettes` showcase běží (úkol 18). Zbývá poslední: graduace
+dokumentace (úkol 19).
 
 ---
 
@@ -732,7 +733,7 @@ hardcoded barvu palety.
 ---
 
 <a id="task-18"></a>
-## 18. [ ] Showcase `/palettes` a aktualizace token dokumentace
+## 18. [x] Showcase `/palettes` a aktualizace token dokumentace
 
 **Odkaz na návrh:** [§3](./docs/palette-system.md#3-build--distribution-topology),
 [§6 Boundaries](./docs/palette-system.md#6-boundaries--what-a-palette-owns).
@@ -751,6 +752,18 @@ a `/preact` aktualizovat popis tokenů (jeden blok, `light-dark()`,
 **Hotovo, když:** route `/palettes` běží v dev i ve statickém `dist/`; ukazuje
 všechny palety z katalogu; `/html` i `/preact` popisují token strukturu shodně
 a beze změny vzhledu komponent.
+
+> **Hotovo v této dávce.** Stránka `/palettes` (chrome `.ds-*`, How palettes
+> work, katalog zrcadlící `palettes/catalog.md` doslovně, per-paletové sekce
+> s kontrastními tabulkami vč. poctivých odchylek). Preview mechanismus: jeden
+> paleta-agnostický nebundlovaný `preview.html` v iframe per paleta, linkuje
+> `./kostra.css` splicovanou serverem/buildem; dva panely s přišpendleným
+> `color-scheme` ukazují oba módy současně bez JS (obchází Bun downlevel).
+> Routes v dev (`/palettes/:id/{preview.html,kostra.css}` + 404) i statický
+> build (`dist/palettes/<id>/`), splice fidelity byte-ověřena. Token
+> dokumentace na `/html` a `/preact` sjednoceně popisuje `light-dark()` blok.
+> Do úkolu 19 se přenáší: stale strom + dev komentář v `README.md`, stale
+> název testu „three showcase routes" ve skeleton testu.
 
 ---
 

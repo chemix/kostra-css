@@ -17,6 +17,8 @@ double as the documentation:
   framework-agnostic
 - [`/plugins`](https://chemix.github.io/kostra-css/plugins) — beyond-core,
   pure-CSS building blocks (a curated catalog, starting with `status-bar`)
+- [`/palettes`](https://chemix.github.io/kostra-css/palettes) — the bundled
+  color identities, previewed in both schemes
 
 ## Quick start
 

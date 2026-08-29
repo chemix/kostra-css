@@ -37,8 +37,16 @@
       <section class="ds-section" id="colors">
         <h2>Colors</h2>
         <p class="ds-section__hint">
-          CSS custom properties from <code>:root</code>. Values apply to the
-          light scheme; <code>color-scheme</code> is <code>light dark</code>.
+          CSS custom properties from a single <code>:root</code> block. Every
+          color is one <code>light-dark(&lt;light&gt;, &lt;dark&gt;)</code> pair
+          — there is no separate dark block to keep in sync — and
+          <code>color-scheme</code> is <code>light dark</code>, so a chip
+          resolves to whichever half your system asks for while the hex printed
+          beside it is always the light one. The lone exception is
+          <code>--select-chevron</code>: a data URI cannot read a custom
+          property, so it is derived from
+          <code>--select-chevron-color</code> and its dark half is the one
+          <code>prefers-color-scheme</code> override left in the file.
         </p>
         <div class="ds-swatches">
           <div class="ds-swatch">

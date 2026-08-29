@@ -2,10 +2,27 @@ import index from "./client/index.html";
 import htmlShowcase from "./client/pages/html/index.html";
 import preactShowcase from "./client/pages/preact/index.html";
 import pluginsShowcase from "./client/pages/plugins/index.html";
+import palettesShowcase from "./client/pages/palettes/index.html";
+import {
+  collectPalettes,
+  renderPalette,
+  splicePalette,
+} from "../scripts/palettes.ts";
 
 /** A repo-relative file, resolved from this module rather than the cwd. */
 const file = (path: string) =>
   Bun.file(new URL(`../${path}`, import.meta.url).pathname);
+
+// The palette previews on /palettes are unbundled documents (same reason as
+// the theme-toggle demo below), each loading a kostra.css that actually
+// carries its palette. Rendering that here — rather than shipping N static
+// copies — means the dev server performs the very substitution the skill
+// performs in a consumer project, and `bun scripts/build.ts` writes the same
+// bytes into dist/. Collected once at startup; `bun --watch` restarts on a
+// palette-source edit anyway.
+const paletteZones = new Map(
+  (await collectPalettes()).map((p) => [p.id, renderPalette(p)] as const),
+);
 
 const host = Bun.env.KOSTRA_HOST ?? "127.0.0.1";
 const port = Number(Bun.env.KOSTRA_PORT ?? "3032");
@@ -18,6 +35,7 @@ const server = Bun.serve({
     "/html": htmlShowcase,
     "/preact": preactShowcase,
     "/plugins": pluginsShowcase,
+    "/palettes": palettesShowcase,
     "/kostra.css": () =>
       new Response(Bun.file(new URL("../public/kostra.css", import.meta.url).pathname)),
 
@@ -43,6 +61,24 @@ const server = Bun.serve({
       new Response(file(".claude/skills/kostra-css/palettes/default/toggle-patch.css"), {
         headers: { "content-type": "text/css; charset=utf-8" },
       }),
+
+    // One preview document per palette, served UNBUNDLED for the same reason:
+    // the two panels inside it pin `color-scheme`, which a downlevelled
+    // `light-dark()` polyfill ignores. The HTML is one palette-agnostic file
+    // (it links `./kostra.css` relatively), the CSS is spliced per id. Paths
+    // mirror the built layout, so one relative href works in dev and in dist.
+    "/palettes/:id/preview.html": () =>
+      new Response(file("src/client/pages/palettes/preview.html"), {
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+    "/palettes/:id/kostra.css": async (req) => {
+      const zone = paletteZones.get(req.params.id);
+      if (!zone) return new Response("unknown palette\n", { status: 404 });
+      const styles = await file("src/client/styles.css").text();
+      return new Response(splicePalette(styles, zone), {
+        headers: { "content-type": "text/css; charset=utf-8" },
+      });
+    },
     "/healthz": new Response("ok\n", {
       headers: { "content-type": "text/plain; charset=utf-8" },
     }),
@@ -55,5 +91,6 @@ console.log(
     `  /html     — plain HTML showcase\n` +
     `  /preact   — Preact showcase\n` +
     `  /plugins  — plugins showcase\n` +
+    `  /palettes — palette gallery\n` +
     `  /healthz  — smoke endpoint`,
 );

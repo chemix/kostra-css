@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kostra — palettes</title>
+    <link rel="stylesheet" href="../../styles.css" />
+    <link rel="stylesheet" href="../../showcase.css" />
+    <!-- No palette CSS is linked here, and that is not an oversight: a palette
+         is not something a page switches on. Each palette below renders in an
+         <iframe> over its own spliced kostra.css — the real artifact, not a
+         re-declaration of it. See "How palettes work" → "What this page is".
+
+         (The bundler would make an inline attempt pointless anyway: it
+         downlevels `light-dark()` into a `prefers-color-scheme` polyfill that
+         ignores `color-scheme`, so the two schemes could not be shown side by
+         side in this document's own CSS. Same constraint /plugins hit with
+         theme-toggle.) -->
+    <style>
+      /* Page-local chrome only — no design-system classes here. */
+      pre.ds-code {
+        margin: 0;
+        padding: 0.8rem 1rem;
+        background: var(--muted);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-sm);
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        line-height: 1.55;
+        color: var(--foreground);
+      }
+      pre.ds-code code {
+        background: none;
+        padding: 0;
+        font-size: inherit;
+      }
+      /* Each preview is its own document (see the section below), so it needs
+         a frame with a real height. Tall enough to hold both panels side by
+         side without a scrollbar; it scrolls internally when the frame is too
+         narrow for two columns and they stack. */
+      .ds-frame {
+        display: block;
+        width: 100%;
+        height: 36rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+        color-scheme: light dark;
+      }
+      .ds-tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--muted-foreground);
+      }
+      /* Frontmatter strip above a palette's preview. */
+      .ds-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.35rem 0.9rem;
+        margin: 0 0 0.8rem;
+        font-size: 0.78rem;
+        color: var(--muted-foreground);
+      }
+      .ds-meta code {
+        font-family: var(--font-mono);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ds-page">
+      <header class="ds-header">
+        <h1>kostra — palettes</h1>
+        <p>
+          The project's color identity as a <strong>named, versioned choice
+          made once</strong> — at vendor time, into the token block of the
+          vendored <code>kostra.css</code>. <a href="../">← back to intro</a>
+          · <a href="../html">/html</a> · <a href="../preact">/preact</a>
+          · <a href="../plugins">/plugins</a>
+        </p>
+        <p class="ds-section__hint">
+          This is a <em>gallery</em>, not a skin switcher. There is no runtime
+          palette switching in kostra and none is planned — a product that
+          needs live theme swapping has outgrown a CSS file.
+        </p>
+        <ul class="ds-toc">
+          <li><a href="#how">How palettes work</a></li>
+          <li><a href="#catalog">Catalog</a></li>
+          <li><a href="#default">default</a></li>
+          <li><a href="#monochrome">monochrome</a></li>
+        </ul>
+      </header>
+
+      <!-- How palettes work -->
+      <section class="ds-section" id="how">
+        <h2>How palettes work</h2>
+        <p class="ds-section__hint">
+          One identity per project, applied once, living <em>in</em> the file
+          you already carry — still one stylesheet, still pristine outside one
+          delimited region.
+        </p>
+        <div class="ds-stage ds-grid">
+          <div class="ds-block">
+            <p class="ds-block__label">Vendor time, not runtime</p>
+            <p style="margin: 0">
+              The palette question is asked once: when the
+              <code>kostra-css</code> skill first copies
+              <code>kostra.css</code> into a project. Say nothing and the file
+              carries <code>default @1</code> — a real answer, not a
+              placeholder. Ask for something else ("black and white", "warm",
+              "our brand is green") and the chosen palette's values land
+              <strong>directly in the vendored file's token block, as its
+              defaults</strong>. Nothing is layered on top, nothing is decided
+              at load time, and no palette data is ever fetched: kostra does
+              not phone home.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">The substitution zone</p>
+            <pre class="ds-code"><code>:root {
+  color-scheme: light dark;         /* structure — core-owned, outside the zone */
+  --radius: 0.5rem; --font-sans: …; --transition-base: …;
+}
+
+/* kostra:palette-begin */
+/* kostra palette: monochrome @1 · origin: bundled */
+:root {
+  --background: light-dark(#ffffff, #0b0b0b);
+  …                                 /* the complete token set */
+}
+/* kostra:palette-end */
+
+@layer kostra { /* all component rules, unchanged */ }</code></pre>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Two greppable markers, and a one-line manifest as the
+              <strong>first line inside</strong> them — identity and record
+              travel together, so one replacement can never leave the file
+              claiming a palette it no longer carries. Three origins:
+              <code>bundled</code> (from the catalog, so an upstream version
+              exists to compare against), <code>generated</code> (the agent
+              wrote it; there is no upstream to nudge about) and
+              <code>local</code> (kept in the consumer's own repo). Applying a
+              palette is a <em>string replacement between the markers</em> — no
+              CSS parsing, and idempotent by construction, because the
+              operation is "replace the zone", never "append an override".
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Substitution, not a companion file</p>
+            <p style="margin: 0">
+              The symmetric move — a <code>kostra-palette.css</code> beside
+              <code>kostra-plugins.css</code> — is rejected on purpose. A
+              companion can only <em>override</em>, so any token a palette
+              forgets keeps the upstream value and a half-applied palette
+              renders as a chimera instead of failing loudly. Substitution
+              makes incompleteness impossible, keeps one source of truth for
+              one identity, and preserves the promise that the
+              <code>:root</code> block <em>is</em> a finished shadcn theme:
+              one block, one paste.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              The zone stays <strong>unlayered</strong>, like the token block
+              it replaces. Unlayered declarations sort after every named layer
+              — which is why no plugin can retint core tokens from inside
+              <code>@layer kostra-plugins</code>, and why your own
+              <code>:root { --primary: … }</code> in <code>app.css</code> still
+              wins for a one-token tweak.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Complete, or it is not a palette</p>
+            <p style="margin: 0">
+              A palette defines <strong>every</strong> token in the set — 19
+              shadcn contract names plus 11 kostra extensions — and nothing
+              else. A missing token does not fall back to a default; it makes
+              the core rule that uses it render with nothing. The build
+              generates the contract into the skill as
+              <code>palettes/TOKENS.md</code> and validates every palette
+              against it, bundled or agent-generated alike.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Token <em>names</em> are frozen — they are the shadcn migration
+              escape hatch. A palette that needs a name core does not have is
+              not a palette; it is a core change, argued separately.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">One block, two schemes</p>
+            <p style="margin: 0">
+              Every color-carrying token is a single
+              <code>light-dark(&lt;light&gt;, &lt;dark&gt;)</code> pair, so
+              there is no hand-synced dark block to drift (the old one already
+              had drifted: <code>.badge--success</code> carried a light-mode
+              literal that dark never overrode).
+              <code>light-dark()</code> resolves against the element's used
+              <code>color-scheme</code>, which core sets to
+              <code>light dark</code> on <code>:root</code>, outside the zone —
+              so a plain install follows the OS.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              A <strong>manual</strong> light/dark switch is not core: it is
+              the <a href="../plugins#theme-toggle"><code>theme-toggle</code></a>
+              add-on, which flips <code>color-scheme</code> and lets every pair
+              re-resolve — so it works with a palette it has never seen. One
+              exception, <code>--select-chevron</code>: a data URI cannot read
+              a custom property, so the build derives the two URIs from
+              <code>--select-chevron-color</code> and emits a per-palette
+              <code>toggle-patch.css</code> for the toggle.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">What a palette owns</p>
+            <table class="table">
+              <tbody>
+                <tr><td><strong>Palette</strong></td><td>Color, and only color — the 30-token set, including the shadow tokens (they travel whole, geometry included) and <code>--select-chevron-color</code>.</td></tr>
+                <tr><td><strong>Core</strong></td><td>Everything else in the file: component rules, <code>color-scheme</code>, the radius scale, type, motion. A palette can never change how a component is built, only what color it is.</td></tr>
+                <tr><td><strong>Plugin</strong></td><td>Beyond-core components. A plugin uses core tokens, so it is skinned by whatever palette the project carries — for free. Its own knobs (<code>--splitter-size</code> and friends) are consumer inputs, not palette tokens.</td></tr>
+                <tr><td><strong>Out of scope</strong></td><td>Runtime skin switching, per-component theming (<code>--btn-*</code>), theme-builder UIs, palette registries. The honest exit for those is shadcn.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Two-tier catalog</p>
+            <p style="margin: 0">
+              Same context economy as plugins: the skill always reads the lean
+              generated <code>palettes/catalog.md</code> (one row per palette),
+              and opens <code>palettes/&lt;id&gt;/</code> only on a hit. No
+              other palette's values ever enter context. When nothing fits, the
+              agent writes one — behind an explicit checklist in
+              <code>TOKENS.md</code>: complete set, both modes chosen
+              deliberately, contract-shaped semantics, and contrast
+              <em>computed</em> in both modes rather than claimed.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Re-vendoring — transplant, then nudge</p>
+            <p style="margin: 0">
+              A newer <code>kostra.css</code> arrives the day you re-vendor,
+              never on its own. Your identity survives it: the skill extracts
+              the existing zone and splices it into the new file, so core gets
+              the update and the project keeps its colors. Then it diffs the
+              <em>token names</em> — a purely local, mechanical check that
+              catches the one way a preserved palette can silently break, core
+              growing a token the palette does not define. A newer bundled
+              version is <em>mentioned</em>, never applied silently; missing
+              markers stop the process and ask.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Hence the amended rule: <strong>nobody edits
+              <code>kostra.css</code> outside the markers.</strong> Everything
+              outside them stays byte-comparable with upstream, so a diff
+              against a fresh download is still meaningful.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">What this page is</p>
+            <p style="margin: 0">
+              A preview of each bundled palette, and nothing more. Each frame
+              below is <strong>its own document</strong> loading
+              <code>palettes/&lt;id&gt;/kostra.css</code> — core kostra with
+              that palette's zone actually spliced in, produced by the same
+              <code>renderPalette()</code> + <code>splicePalette()</code> pair
+              the skill runs in a consumer project. Nothing on this page
+              re-declares a palette value, so a preview cannot drift from the
+              artifact it previews.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Both schemes are shown side by side inside each frame, by pinning
+              <code>color-scheme</code> on each half — the same mechanism the
+              toggle add-on uses, minus the switch. The frames are unbundled on
+              purpose: Bun's CSS pipeline downlevels <code>light-dark()</code>
+              into a <code>prefers-color-scheme</code> polyfill that ignores
+              <code>color-scheme</code>, so in bundled CSS both panels would
+              render identically. Check your own build for
+              <code>light-dark(</code> before relying on either.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Add a palette</p>
+            <p style="margin: 0">
+              The catalog grows the ordinary open-source way — a PR against the
+              repo: a folder under <code>src/client/palettes/&lt;id&gt;/</code>
+              with <code>palette.css</code> (the complete set, one
+              <code>:root</code>, <code>light-dark()</code> pairs) and a
+              <code>README.md</code> carrying the frontmatter, the intent and a
+              <em>computed</em> contrast table. See the
+              <a href="https://github.com/chemix/kostra-css/blob/main/CONTRIBUTING.md">contributing
+              guide</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalog -->
+      <section class="ds-section" id="catalog">
+        <h2>Catalog</h2>
+        <p class="ds-section__hint">
+          The lean, generated index (<code>palettes/catalog.md</code>). One row
+          per palette — the skill reads this first and only opens a palette's
+          folder on a hit.
+        </p>
+        <div class="ds-stage">
+          <table class="table">
+            <thead>
+              <tr><th>id</th><th>summary</th><th>tags</th><th>v</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="#default">default</a></td>
+                <td>kostra's original scheme — cool paper greys, a single navy accent, win32 hairlines.</td>
+                <td><span class="ds-tag">neutral, win32, blue, default</span></td>
+                <td><code>1</code></td>
+              </tr>
+              <tr>
+                <td><a href="#monochrome">monochrome</a></td>
+                <td>Ink on paper — greyscale chrome, one restrained blue for focus rings, hue only where it carries meaning.</td>
+                <td><span class="ds-tag">monochrome, neutral, high-contrast, greyscale</span></td>
+                <td><code>1</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- default -->
+      <section class="ds-section" id="default">
+        <h2>default <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          kostra's original scheme — cool paper greys, a single navy accent,
+          win32 hairlines. The palette every project gets unless somebody asks
+          for something else, and the one
+          <code>public/kostra.css</code> always carries.
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Preview — both schemes, one real stylesheet</p>
+            <p class="ds-meta">
+              <span><code>id</code> default</span>
+              <span><code>version</code> 1</span>
+              <span><code>tags</code> <span class="ds-tag">neutral, win32, blue, default</span></span>
+              <span><code>origin</code> bundled</span>
+            </p>
+            <iframe
+              class="ds-frame"
+              src="../palettes/default/preview.html"
+              title="default palette — light and dark preview"
+              loading="lazy"
+            ></iframe>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">The intent</p>
+            <p style="margin: 0">
+              Warm-neutral paper (<code>#f4f4f2</code>) with cards floating a
+              shade lighter, a restrained navy (<code>#2458a6</code>) as the one
+              accent, and hairline borders doing the structural work instead of
+              shadows — the win32 lineage the component set comes from. Dark
+              mode is a cool near-black (<code>#0e1014</code>) with the navy
+              lifted to a legible periwinkle.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              <code>default</code> is <strong>not a special case</strong>: it is
+              the first palette, rendered by the same renderer, validated by the
+              same rules and spliced by the same function as every other one. It
+              is simply the one the build splices back into
+              <code>src/client/styles.css</code> — which is why editing kostra's
+              own colors means editing
+              <code>src/client/palettes/default/palette.css</code> and re-running
+              <code>bun run build:palettes</code>. A hand edit inside the markers
+              is a test failure.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Contrast — computed, not asserted</p>
+            <table class="table">
+              <thead>
+                <tr><th>pair</th><th>target</th><th>light</th><th>dark</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>--foreground</code> on <code>--background</code></td><td>≥ 7</td><td>15.84</td><td>15.51</td></tr>
+                <tr><td><code>--foreground</code> on <code>--card</code> / <code>--popover</code></td><td>≥ 7</td><td>16.85</td><td>14.49</td></tr>
+                <tr><td><code>--foreground</code> on <code>--muted</code></td><td>≥ 7</td><td>15.28</td><td>13.32</td></tr>
+                <tr><td><code>--muted-foreground</code> on <code>--background</code></td><td>≥ 4.5</td><td>5.26</td><td>6.13</td></tr>
+                <tr><td><code>--muted-foreground</code> on <code>--card</code></td><td>≥ 4.5</td><td>5.59</td><td>5.73</td></tr>
+                <tr><td><code>--primary-foreground</code> on <code>--primary</code></td><td>≥ 4.5</td><td>6.95</td><td>7.52</td></tr>
+                <tr><td><code>--destructive-foreground</code> on <code>--destructive</code></td><td>≥ 4.5</td><td>6.57</td><td>5.46</td></tr>
+                <tr><td><code>--accent-foreground</code> on <code>--accent</code></td><td>≥ 4.5</td><td>5.96</td><td>5.55</td></tr>
+                <tr><td><code>--border</code> on <code>--background</code></td><td>≥ 1.5</td><td>1.53</td><td><strong>1.41</strong></td></tr>
+                <tr><td><code>--border</code> on <code>--card</code></td><td>≥ 1.5</td><td>1.62</td><td><strong>1.32</strong></td></tr>
+                <tr><td><code>--success</code> as text on <code>--background</code></td><td>≥ 4.5</td><td>4.55</td><td>10.93</td></tr>
+                <tr><td><code>--warning</code> as text on <code>--background</code></td><td>≥ 4.5</td><td>4.71</td><td>11.41</td></tr>
+                <tr><td><code>--destructive</code> as text on <code>--background</code></td><td>≥ 4.5</td><td>5.97</td><td>5.46</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              <code>--border-soft</code> (1.23 light / 1.29 dark) is deliberately
+              below the hairline target — it is the whisper divider, by design.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Two honest caveats, recorded rather than rounded away</p>
+            <p style="margin: 0">
+              <strong>Dark hairlines sit just under the 1.5 target</strong>
+              (1.41 on <code>--background</code>, 1.32 on <code>--card</code>).
+              This palette carries today's shipped values exactly, so the
+              shortfall is documented rather than silently retuned — raising
+              <code>#2a2f37</code> is a visual change to already-shipped UI and
+              belongs in a <code>default @2</code> with its own argument.
+            </p>
+            <p style="margin: 0.6rem 0 0">
+              <strong>The state trio is separated by hue, not lightness</strong>
+              (L* 39.5 / 46.9 / 45.9 light; 57.2 / 79.2 / 80.7 dark — success and
+              warning are within ~1 L* of each other in both modes). A viewer who
+              sees no hue cannot tell <code>.dot--ok</code> from
+              <code>.dot--connecting</code>. <a href="#monochrome">monochrome</a>
+              shows that constraint being met; it is written down here so a
+              palette author does not read <code>default</code> as the reference
+              implementation of the contrast checklist.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- monochrome -->
+      <section class="ds-section" id="monochrome">
+        <h2>monochrome <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          Ink on paper — greyscale chrome, one restrained blue for focus rings,
+          hue only where it carries meaning. The proof that the zone really is
+          the whole identity: same components, same geometry, nothing else
+          touched.
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Preview — both schemes, one real stylesheet</p>
+            <p class="ds-meta">
+              <span><code>id</code> monochrome</span>
+              <span><code>version</code> 1</span>
+              <span><code>tags</code> <span class="ds-tag">monochrome, neutral, high-contrast, greyscale</span></span>
+              <span><code>origin</code> bundled</span>
+            </p>
+            <iframe
+              class="ds-frame"
+              src="../palettes/monochrome/preview.html"
+              title="monochrome palette — light and dark preview"
+              loading="lazy"
+            ></iframe>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">The intent</p>
+            <p style="margin: 0">
+              Every surface, every border, every piece of type is a neutral
+              grey; the drop shadows lose the faint blue cast the default
+              palette carries. What survives in color is only what would lose
+              information without it: the <strong>focus ring</strong> (one
+              restrained blue) and the <strong>three state signals</strong>. The
+              win32 character is intact — the page sits a shade darker than the
+              cards, hairlines still do the structural work,
+              <code>--border-soft</code> is still a whisper.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Good for documentation, dashboards and internal tools where the
+              app's own content supplies the color and the chrome should get out
+              of the way; good for print-like layouts; good as a starting point
+              for a brand palette, since the only decisions left to make are the
+              accents.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Why the state colors keep their hue</p>
+            <p style="margin: 0">
+              The brief says "pure greyscale, one blue focus ring", and that is
+              followed everywhere except <code>--success</code> /
+              <code>--warning</code> / <code>--destructive</code>. kostra paints
+              <code>.btn--destructive</code> with
+              <code>background: var(--destructive)</code> and
+              <code>.btn--default</code> with
+              <code>background: var(--primary)</code>. In a greyscale palette
+              <code>--primary</code> is ink — so a greyscale
+              <code>--destructive</code> is either the same ink (Delete looks
+              exactly like Save) or a lighter grey (Delete looks <em>less</em>
+              urgent than Save, and like a disabled control). Both
+              <strong>repurpose a contract token</strong>, which the palette
+              rules forbid more strongly than the brief asks for greyscale.
+            </p>
+            <p style="margin: 0.6rem 0 0">
+              So the hues are washed most of the way back to ink (a
+              <code>#6f1d16</code> oxblood, a <code>#2f6042</code> moss, a
+              <code>#8a6209</code> ochre in light mode) <strong>and</strong>
+              given a real lightness ladder, which
+              <a href="#default">default</a> does not have: L* 24.7 / 36.7 / 44.5
+              light and 61.7 / 68.5 / 79.4 dark, i.e. every pair at least 6.9 L*
+              apart. Desaturate the frame above to greyscale and the three dots
+              are still three different greys, in a stable order.
+            </p>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              <code>--ring</code> is the single non-neutral surface color
+              (<code>#b4cdf0</code> light / <code>#24406b</code> dark), pitched
+              deliberately higher than default's — 1.58:1 against
+              <code>--card</code> versus 1.13:1 — because in an otherwise grey
+              interface the halo is the only thing pointing at the focused
+              control. The ring's <em>border</em> still turns
+              <code>--primary</code>, i.e. ink, so focus is never signalled by
+              hue alone. <code>--accent</code>, the subtle hover surface, is grey
+              here where default tints it blue: hovering a menu item tints, it
+              does not colorize.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Contrast — computed, not asserted</p>
+            <table class="table">
+              <thead>
+                <tr><th>pair</th><th>target</th><th>light</th><th>dark</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>--foreground</code> on <code>--background</code></td><td>≥ 7</td><td>16.30</td><td>15.86</td></tr>
+                <tr><td><code>--foreground</code> on <code>--card</code> / <code>--popover</code></td><td>≥ 7</td><td>17.47</td><td>14.77</td></tr>
+                <tr><td><code>--foreground</code> on <code>--muted</code></td><td>≥ 7</td><td>15.04</td><td>13.76</td></tr>
+                <tr><td><code>--muted-foreground</code> on <code>--background</code></td><td>≥ 4.5</td><td>6.08</td><td>6.91</td></tr>
+                <tr><td><code>--muted-foreground</code> on <code>--card</code></td><td>≥ 4.5</td><td>6.52</td><td>6.43</td></tr>
+                <tr><td><code>--primary-foreground</code> on <code>--primary</code></td><td>≥ 4.5</td><td>16.48</td><td>16.60</td></tr>
+                <tr><td><code>--destructive-foreground</code> on <code>--destructive</code></td><td>≥ 4.5</td><td>11.27</td><td>6.49</td></tr>
+                <tr><td><code>--accent-foreground</code> on <code>--accent</code></td><td>≥ 4.5</td><td>12.84</td><td>12.76</td></tr>
+                <tr><td><code>--border</code> on <code>--background</code></td><td>≥ 1.5</td><td>1.62</td><td>1.66</td></tr>
+                <tr><td><code>--border</code> on <code>--card</code></td><td>≥ 1.5</td><td>1.74</td><td>1.54</td></tr>
+                <tr><td><code>--ring</code> on <code>--card</code></td><td>visible</td><td>1.58</td><td>1.74</td></tr>
+                <tr><td><code>--success</code> as text on <code>--background</code></td><td>≥ 4.5</td><td>6.65</td><td>8.09</td></tr>
+                <tr><td><code>--warning</code> as text on <code>--background</code></td><td>≥ 4.5</td><td>4.98</td><td>11.23</td></tr>
+                <tr><td><code>--destructive</code> as text on <code>--background</code></td><td>≥ 4.5</td><td>10.25</td><td>6.49</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Every target is met. <code>--border-soft</code> is 1.25:1 in both
+              modes — under the hairline target on purpose, as in every kostra
+              palette. State-color lightness ladder (the color-blind check):
+              light L* 24.7 / 36.7 / 44.5 with a 7.8 minimum gap, dark L* 61.7 /
+              68.5 / 79.4 with a 6.9 minimum gap.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Notes for a consumer</p>
+            <table class="table">
+              <tbody>
+                <tr><td>Alpha tokens</td><td>Real choices, not copies. <code>--surface-translucent</code> is a white wash in both modes (0.34 light / 0.05 dark), <code>--ring-destructive</code> keeps default's 0.20/0.25 alphas over this palette's oxblood, and <code>--overlay</code> dims through <code>--foreground</code> in light mode and <code>--background</code> in dark — so the modal backdrop actually darkens the page in both.</td></tr>
+                <tr><td>Shadows</td><td>Neutral black (<code>rgba(0, 0, 0, …)</code>), unlike default's blue-tinted ink. The geometry is untouched — same <code>0 1px 2px</code> / <code>0 4px 14px</code> scale, so nothing moves when you swap palettes.</td></tr>
+                <tr><td>Chevron</td><td><code>--select-chevron-color</code> tracks <code>--muted-foreground</code> (<code>#5c5c5c</code> / <code>#9a9a9a</code>). It is mode-dependent, so this palette ships a <code>toggle-patch.css</code> for the <a href="../plugins#theme-toggle"><code>theme-toggle</code></a> add-on.</td></tr>
+                <tr><td>Structure</td><td>Nothing outside the token set changed: radii, type and motion are core-owned and this palette does not touch them.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

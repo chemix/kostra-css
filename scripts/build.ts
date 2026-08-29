@@ -1,8 +1,11 @@
 // Static production build. All asset and nav URLs are relative, so dist/
 // can be hosted from any base path (GitHub Pages project subpath, a domain
 // root, file server, …). URL structure mirrors the dev server: /, /html,
-// /preact, /plugins, plus /kostra.css as the downloadable distributable.
+// /preact, /plugins, /palettes, plus /kostra.css as the downloadable
+// distributable.
 import { cp, rename, rm } from "node:fs/promises";
+
+import { collectPalettes, renderPalette, splicePalette } from "./palettes.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -14,6 +17,7 @@ const result = await Bun.build({
     `${root}src/client/pages/html/index.html`,
     `${root}src/client/pages/preact/index.html`,
     `${root}src/client/pages/plugins/index.html`,
+    `${root}src/client/pages/palettes/index.html`,
   ],
   outdir: `${root}dist`,
   root: `${root}src/client`,
@@ -27,10 +31,12 @@ if (!result.success) {
 }
 
 // Bun preserves the source directory structure (pages/html, pages/preact,
-// pages/plugins); the public URLs are /html, /preact and /plugins.
+// pages/plugins, pages/palettes); the public URLs are /html, /preact,
+// /plugins and /palettes.
 await rename(`${root}dist/pages/html`, `${root}dist/html`);
 await rename(`${root}dist/pages/preact`, `${root}dist/preact`);
 await rename(`${root}dist/pages/plugins`, `${root}dist/plugins`);
+await rename(`${root}dist/pages/palettes`, `${root}dist/palettes`);
 await rm(`${root}dist/pages`, { recursive: true });
 
 // The moved pages now sit one level deep instead of two, so their relative
@@ -39,6 +45,7 @@ for (const page of [
   `${root}dist/html/index.html`,
   `${root}dist/preact/index.html`,
   `${root}dist/plugins/index.html`,
+  `${root}dist/palettes/index.html`,
 ]) {
   const html = await Bun.file(page).text();
   await Bun.write(page, html.replaceAll('="../../chunk-', '="../chunk-'));
@@ -65,6 +72,20 @@ for (const [from, to] of [
   ],
 ]) {
   await cp(`${root}${from}`, `${root}${to}`);
+}
+
+// The /palettes previews. One unbundled document per palette — same file every
+// time, because it links `./kostra.css` relatively — beside a kostra.css that
+// really carries that palette. The pair `renderPalette()` + `splicePalette()`
+// is exactly what the kostra-css skill runs on a consumer's vendored file, so
+// a preview cannot drift from the artifact it previews (and, like the
+// theme-toggle demo, it has to stay out of the bundler: a downlevelled
+// `light-dark()` ignores the `color-scheme` the two preview panels pin).
+const styles = await Bun.file(`${root}src/client/styles.css`).text();
+for (const palette of await collectPalettes()) {
+  const dir = `${root}dist/palettes/${palette.id}`;
+  await Bun.write(`${dir}/kostra.css`, splicePalette(styles, renderPalette(palette)));
+  await cp(`${root}src/client/pages/palettes/preview.html`, `${dir}/preview.html`);
 }
 
 console.log(`built ${result.outputs.length} outputs into dist/`);

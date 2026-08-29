@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kostra palette preview</title>
+
+    <!-- ONE stylesheet, and it is the point of this file: `./kostra.css` here
+         is core kostra with THIS palette's zone spliced in — the exact file a
+         consumer would carry after the skill applied the palette. The build
+         writes one per palette next to this document (dist/palettes/<id>/),
+         the dev server splices the same bytes on the fly, and both come out of
+         `splicePalette(renderPalette(p))` — the same function pair the skill
+         runs at vendor time.
+
+         Nothing else is linked. No showcase.css, no plugin: what you see is
+         what core kostra + this palette render, with no help.
+
+         This document is also deliberately NOT bundled. Bun's CSS pipeline
+         downlevels `light-dark()` into a `prefers-color-scheme` polyfill that
+         ignores `color-scheme`, so in a bundled chunk the two panels below
+         would render identically. Same reason /plugins iframes the
+         theme-toggle example. -->
+    <link rel="stylesheet" href="./kostra.css" />
+
+    <style>
+      /* Page chrome only — tokens, never literal colors, or the panels could
+         not each render in their own scheme. */
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        font-family: var(--font-sans);
+      }
+
+      .pv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+      }
+
+      /* The whole mechanism, in two declarations. `light-dark()` resolves
+         against the element's USED color-scheme, and color-scheme inherits —
+         so pinning it on a subtree re-resolves every token underneath. Core
+         sets `light dark` on :root (outside the palette zone), which is why
+         the rest of the page follows the OS while these two do not. */
+      .pv-panel {
+        padding: 1.1rem 1.2rem 1.4rem;
+        background: var(--background);
+        color: var(--foreground);
+      }
+      .pv-panel--light {
+        color-scheme: light;
+      }
+      .pv-panel--dark {
+        color-scheme: dark;
+        border-left: 1px solid var(--border);
+      }
+
+      .pv-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .pv-head strong {
+        font-size: 0.95rem;
+      }
+      .pv-head code {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--muted-foreground);
+      }
+
+      .pv-label {
+        margin: 1.1rem 0 0.5rem;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted-foreground);
+      }
+
+      .pv-swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        gap: 0.45rem;
+      }
+      .pv-swatch {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+      .pv-chip {
+        flex: 0 0 auto;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-xs);
+      }
+      .pv-name {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--foreground);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .pv-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .pv-note {
+        margin: 0.9rem 0 0;
+        font-size: 0.72rem;
+        line-height: 1.5;
+        color: var(--muted-foreground);
+      }
+      .pv-note code {
+        font-family: var(--font-mono);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pv-grid">
+      <!-- Light panel -->
+      <section class="pv-panel pv-panel--light" aria-label="Light scheme">
+        <div class="pv-head">
+          <strong>Light</strong>
+          <code>color-scheme: light</code>
+        </div>
+
+        <p class="pv-label">Color tokens</p>
+        <div class="pv-swatches">
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--background)"></span><span class="pv-name">--background</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--card)"></span><span class="pv-name">--card</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--muted)"></span><span class="pv-name">--muted</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--border)"></span><span class="pv-name">--border</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--border-soft)"></span><span class="pv-name">--border-soft</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--foreground)"></span><span class="pv-name">--foreground</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--muted-foreground)"></span><span class="pv-name">--muted-foreground</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--primary)"></span><span class="pv-name">--primary</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--accent)"></span><span class="pv-name">--accent</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--ring)"></span><span class="pv-name">--ring</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--destructive)"></span><span class="pv-name">--destructive</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--success)"></span><span class="pv-name">--success</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--warning)"></span><span class="pv-name">--warning</span></div>
+        </div>
+
+        <p class="pv-label">Core components, unmodified</p>
+        <div class="pv-row">
+          <button class="btn btn--default" type="button">Primary</button>
+          <button class="btn btn--outline" type="button">Outline</button>
+          <button class="btn btn--secondary" type="button">Secondary</button>
+          <button class="btn btn--destructive" type="button">Delete</button>
+        </div>
+        <div class="pv-row" style="margin-top: 0.55rem">
+          <span class="badge">badge</span>
+          <span class="badge badge--secondary">secondary</span>
+          <span class="badge badge--success">success</span>
+          <span class="badge badge--destructive">error</span>
+          <span class="kbd">Ctrl</span>
+        </div>
+        <div class="pv-row" style="margin-top: 0.55rem">
+          <input class="input input--sm" type="text" value="input" aria-label="Sample input" style="width: 9rem" />
+          <span class="status"><span class="dot dot--ok" aria-hidden="true"></span> ok</span>
+          <span class="status"><span class="dot dot--connecting" aria-hidden="true"></span> connecting</span>
+          <span class="status"><span class="dot dot--error" aria-hidden="true"></span> error</span>
+        </div>
+
+        <div class="card" style="margin-top: 0.8rem">
+          <div class="card__header">
+            <h3 class="card__title">Card</h3>
+            <p class="card__description">
+              A surface a shade off the page, hairline border, no shadow at rest.
+            </p>
+          </div>
+        </div>
+
+        <p class="pv-note">
+          Every color above comes from the <em>first</em> half of this palette's
+          <code>light-dark()</code> pairs.
+        </p>
+      </section>
+
+      <!-- Dark panel: identical markup, one different class -->
+      <section class="pv-panel pv-panel--dark" aria-label="Dark scheme">
+        <div class="pv-head">
+          <strong>Dark</strong>
+          <code>color-scheme: dark</code>
+        </div>
+
+        <p class="pv-label">Color tokens</p>
+        <div class="pv-swatches">
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--background)"></span><span class="pv-name">--background</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--card)"></span><span class="pv-name">--card</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--muted)"></span><span class="pv-name">--muted</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--border)"></span><span class="pv-name">--border</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--border-soft)"></span><span class="pv-name">--border-soft</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--foreground)"></span><span class="pv-name">--foreground</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--muted-foreground)"></span><span class="pv-name">--muted-foreground</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--primary)"></span><span class="pv-name">--primary</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--accent)"></span><span class="pv-name">--accent</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--ring)"></span><span class="pv-name">--ring</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--destructive)"></span><span class="pv-name">--destructive</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--success)"></span><span class="pv-name">--success</span></div>
+          <div class="pv-swatch"><span class="pv-chip" style="background: var(--warning)"></span><span class="pv-name">--warning</span></div>
+        </div>
+
+        <p class="pv-label">Core components, unmodified</p>
+        <div class="pv-row">
+          <button class="btn btn--default" type="button">Primary</button>
+          <button class="btn btn--outline" type="button">Outline</button>
+          <button class="btn btn--secondary" type="button">Secondary</button>
+          <button class="btn btn--destructive" type="button">Delete</button>
+        </div>
+        <div class="pv-row" style="margin-top: 0.55rem">
+          <span class="badge">badge</span>
+          <span class="badge badge--secondary">secondary</span>
+          <span class="badge badge--success">success</span>
+          <span class="badge badge--destructive">error</span>
+          <span class="kbd">Ctrl</span>
+        </div>
+        <div class="pv-row" style="margin-top: 0.55rem">
+          <input class="input input--sm" type="text" value="input" aria-label="Sample input" style="width: 9rem" />
+          <span class="status"><span class="dot dot--ok" aria-hidden="true"></span> ok</span>
+          <span class="status"><span class="dot dot--connecting" aria-hidden="true"></span> connecting</span>
+          <span class="status"><span class="dot dot--error" aria-hidden="true"></span> error</span>
+        </div>
+
+        <div class="card" style="margin-top: 0.8rem">
+          <div class="card__header">
+            <h3 class="card__title">Card</h3>
+            <p class="card__description">
+              A surface a shade off the page, hairline border, no shadow at rest.
+            </p>
+          </div>
+        </div>
+
+        <p class="pv-note">
+          The same markup, one class apart — these are the <em>second</em>
+          halves of the same pairs. One block, two schemes, no dark override to
+          keep in sync.
+        </p>
+      </section>
+    </div>
+
+    <!-- Deliberately absent: <select>. Its chevron is a background-image data
+         URI and a data URI cannot read a custom property, so the dark half
+         lives in a `@media (prefers-color-scheme: dark)` block that follows
+         the OS, not these panels' color-scheme. One of the two panels would
+         therefore show the wrong chevron on any given machine. That leak — and
+         the generated per-palette toggle-patch.css that covers it for a manual
+         toggle — is documented on /plugins#theme-toggle. -->
+  </body>
+</html>
