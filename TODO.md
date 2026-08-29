@@ -39,7 +39,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 13. [x] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
 14. [x] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
 15. [x] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
-16. [ ] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
+16. [x] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
 17. [ ] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
 18. [ ] [Showcase `/palettes` a aktualizace token dokumentace](#task-18)
 19. [ ] [Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`](#task-19)
@@ -49,11 +49,11 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 5 z 9** — návrh
+**Část B: 6 z 9** — návrh
 [`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
 (úkoly 11–12), knihovna palet založena (úkol 13), build pipeline stojí
-(úkol 14) a validace hlídá celý řetěz (úkol 15: 53 testů). Zbývá:
-16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
+(úkol 14), validace hlídá celý řetěz (úkol 15) a skill nese runtime
+proceduru (úkol 16). Zbývá: 17 dodá theme-toggle add-on, 18 → 19 dokumentaci.
 
 ---
 
@@ -624,7 +624,7 @@ test:cascade` prochází na stroji s prohlížečem (a v CI s `CASCADE_REQUIRED=
 ---
 
 <a id="task-16"></a>
-## 16. [ ] Runtime procedura ve `SKILL.md`
+## 16. [x] Runtime procedura ve `SKILL.md`
 
 **Odkaz na návrh:** [§5 Skill runtime procedure](./docs/palette-system.md#5-skill-runtime-procedure),
 [§4](./docs/palette-system.md#4-consumer-delivery--the-substitution-zone),
@@ -666,6 +666,18 @@ generovanou paletu a re-vendor postupem; odkazuje na `palettes/catalog.md`
 a `palettes/TOKENS.md`; token tabulka ve skillu odpovídá nové struktuře
 (`light-dark()`, `--select-chevron-color`) a v souboru nezůstala žádná zmínka
 o dvou blocích.
+
+> **Hotovo v této dávce.** Sekce „Palettes (the project's color identity)" ve
+> SKILL.md: zóna + manifest, two-tier katalog, instalace (splice popsaný jako
+> mechanická string operace vč. trailing-newline sémantiky), checklist pro
+> generované palety (§5.3/§5.4 s čísly kontrastů), re-vendor transplantace
+> s token-name diffem a fail-closed stopkou, toggle-patch unlayered. Pět
+> chirurgických úprav jinde v souboru (zastaralá dark-mode věta, zúžený
+> anti-pattern, wrong-tool bullet, chevron řádek v token tabulce, exit
+> strategie). Procedura self-testována i QA cold-execution: doslovné
+> následování prózy == splicePalette() byte-po-bytu; tři prozaické
+> nejednoznačnosti nalezeny a opraveny před dodáním. Odkazy na theme-toggle
+> podmíněné — katalogový záznam dodá úkol 17.
 
 ---
 

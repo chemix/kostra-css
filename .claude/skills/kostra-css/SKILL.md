@@ -28,6 +28,10 @@ If the project already has Tailwind, shadcn, MUI, Chakra or similar **and** the 
    <link rel="stylesheet" href="/kostra.css">
    ```
 3. Write classes directly in markup. No imports, no JS, no `clsx`/`cva`.
+4. **Colors — usually nothing to do.** The copied file already carries kostra's
+   `default` palette, and that is a real answer, not a placeholder. Only if the
+   user asked for a specific look ("black and white", "warmer", "our brand is
+   green") go to **Palettes** below. Do not offer a palette menu unprompted.
 
 For Preact/React, use `class=` if the project's JSX is configured for Preact (the markup stays portable), otherwise `className=`.
 
@@ -233,7 +237,7 @@ Kostra extensions beyond the contract (a migrating project brings these itself):
 | Surfaces  | `--surface-translucent` |
 | Focus     | `--ring-destructive` |
 | Overlay   | `--overlay` (dialog `::backdrop` scrim) |
-| Icons     | `--select-chevron` (SVG data-URI, recolored in the dark block) |
+| Icons     | `--select-chevron-color` (the chevron stroke; `--select-chevron` is the SVG data-URI *derived* from it — never hand-write one) |
 | Radii     | `--radius-pill` |
 | Type      | `--font-sans`, `--font-mono` |
 | Shadows   | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
@@ -241,7 +245,9 @@ Kostra extensions beyond the contract (a migrating project brings these itself):
 
 Hover shades have no tokens — components derive them via `color-mix(in oklab, var(--primary) 88%, var(--foreground))` and similar.
 
-Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every token re-resolves, you do not write dark variants yourself.
+Every color-carrying token is declared **once**, as a `light-dark(<light>, <dark>)` pair, in a single `:root` block — the **palette substitution zone** of `kostra.css`, between `/* kostra:palette-begin */` and `/* kostra:palette-end */`. `color-scheme: light dark` on the structural `:root` outside the zone makes those pairs follow the OS, so dark mode is automatic and you never write dark variants yourself: use a token, don't re-declare it under a media query. (The zone keeps one small `@media (prefers-color-scheme: dark)` override, for `--select-chevron` alone — a data URI cannot read a custom property. It is generated; leave it be.)
+
+A **manual** light/dark switch is not core — it is the `theme-toggle` add-on (see Palettes). Swapping the whole token set for a different identity is what a palette does, also below; the exact set a palette must define is `palettes/TOKENS.md`.
 
 ## Working examples
 
@@ -340,16 +346,196 @@ non-normative vanilla-JS way. Write the wiring for the project's framework;
 kostra takes no stance. Anything that needs kostra-shipped JS is out of scope —
 that's the honest signal to reach for shadcn.
 
+## Palettes (the project's color identity)
+
+Every color-carrying token lives in one delimited region of `kostra.css` — the
+**palette substitution zone**. A palette *is* that region: the complete token
+set, both schemes, as `light-dark()` pairs. It is chosen **once, at vendor
+time**, and swapped as a whole. There is no runtime skin switching — a project
+has exactly one identity, always. Everything else in the file (component rules,
+radii, type, motion) is core and never varies with the palette.
+
+```css
+/* kostra:palette-begin */
+/* kostra palette: monochrome @1 · origin: bundled */
+:root {
+  --background: light-dark(#f4f4f4, #0d0d0d);
+  /* … the complete token set … */
+}
+/* kostra:palette-end */
+```
+
+- **Two markers**, machine-greppable: replace between them without parsing CSS.
+- **A one-line manifest**, the *first line inside* the zone (so one replacement
+  can never leave a stale identity line behind):
+  `/* kostra palette: <id> @<version> · origin: <bundled|generated|local> */`.
+  `bundled` = from this skill's library, so an upstream version exists to
+  compare against; `generated` = an agent invented it, there is no upstream and
+  no newer version to claim; `local` = read from a palette file kept in the
+  consumer's own repo.
+- **The zone is unlayered**, like the token block it replaces. That is why a
+  consumer's own `:root { --primary: … }` override still wins, and why no
+  plugin can retint core tokens from inside `@layer kostra-plugins`.
+
+Palette data lives under `palettes/`, two-tier for the same context economy as
+plugins:
+
+- `palettes/catalog.md` — a **lean generated index**, one row per palette
+  (id · summary · tags · version). Read this first; it's the only palette data
+  that enters context by default.
+- `palettes/<id>/` — read **only on a hit**: `palette.css` (the *rendered
+  zone*, markers and manifest included), `README.md` (intent + contrast table),
+  and `toggle-patch.css` where the palette needs one. No other palette's values
+  ever load.
+- `palettes/TOKENS.md` — the required token set plus the generated-palette
+  checklist. Read it before *writing* a palette, not before picking one.
+
+### Installing a palette
+
+1. **Did the user ask for a specific look?** → **No: done.** The vendored file
+   already carries `default @1`. Don't ask, don't offer a shopping list.
+2. **Yes** → read `palettes/catalog.md`.
+3. **A bundled palette fits** → splice it (below).
+4. **Nothing fits** → generate one (below), splice it, offer to save it into
+   the project.
+5. **If `kostra-plugins.css` lists `theme-toggle`** → re-apply that palette's
+   `toggle-patch.css` in the same pass (below).
+
+**The splice** — a plain string replacement, the same operation kostra's own
+build performs on every run:
+
+- In the project's `kostra.css`, locate `/* kostra:palette-begin */` and
+  `/* kostra:palette-end */`.
+- Replace everything from the opening marker through the closing marker
+  **inclusive** with the contents of `palettes/<id>/palette.css`. That file *is*
+  a rendered zone: it opens with the begin marker, carries the manifest as its
+  first line inside, and ends with the end marker — so values and identity land
+  together, in one edit. The new text ends *at* that closing marker: the
+  palette file's own trailing newline is not part of the zone, and pasting it
+  in leaves a stray blank line.
+- Change nothing else in the file. Never append an override, never merge
+  token-by-token, never keep the old block around commented out.
+- Re-asking later ("actually, make it warmer") is this same step against the
+  same markers — **idempotent by construction**, because the operation replaces
+  the zone rather than stacking on it.
+- **No markers in the file?** Pre-palette install, or hand-edited. **Stop and
+  ask** — see Re-vendoring.
+
+### Generating a palette
+
+When nothing in the catalog fits, write the palette yourself. This is the path
+most likely to ship something broken, so it is a checklist, not a vibe: read
+`palettes/TOKENS.md` and satisfy it. The load-bearing parts:
+
+- **Complete.** Every token in `TOKENS.md`, nothing missing, nothing extra. A
+  missing token does not fall back to a default — the core rule that uses it
+  renders with *nothing*. A palette that wants a **new token name** is not a
+  palette, it is a core change, argued separately: the shadcn contract is
+  frozen.
+- **Both modes.** Every value is a `light-dark(<light>, <dark>)` pair unless it
+  is genuinely mode-invariant (an alias like `--input: var(--border)` is fine),
+  and both halves are deliberate — a dark mode that is the light mode on a dark
+  background is not a dark mode.
+- **Contract semantics unchanged.** `--muted` is a *surface*,
+  `--muted-foreground` is *text*; `--accent` is a subtle hover surface that
+  `--accent-foreground` must read on; `--ring` is a focus ring visible against
+  `--card` and `--background`; `--secondary` may alias `--muted`. Re-color
+  them freely; never repurpose them.
+- **Contrast, actually computed, in both modes.** Report the numbers; never
+  claim conformance you didn't compute. `--foreground` on `--background` /
+  `--card` / `--popover` / `--muted` — target ≥ 7:1, never below 4.5:1.
+  `--muted-foreground` on `--background` and `--card` — ≥ 4.5:1 (it carries
+  real text). `--primary-foreground` on `--primary`,
+  `--destructive-foreground` on `--destructive`, `--accent-foreground` on
+  `--accent` — ≥ 4.5:1. `--border` on `--background` and `--card` — ≥ 1.5:1
+  (hairlines must be visible; `--border-soft` may go lower, it's a whisper by
+  design), and `--ring` must read against the surface it surrounds.
+  `--success` / `--warning` / `--destructive` as text on `--background` —
+  ≥ 4.5:1 **and separated from each other by lightness, not hue alone**: the
+  status dots are the whole signal for a color-blind reader.
+- **The alpha tokens are real choices**, not derivations: `--overlay` must
+  actually dim the page in *both* modes (a light scrim over a dark page is a
+  bug), `--surface-translucent` sits on card-ish surfaces,
+  `--ring-destructive` is a focus halo.
+- **`--select-chevron-color` is a plain color.** `--select-chevron` is derived
+  from it: copy the URI shape from a bundled `palette.css` and substitute the
+  hex URL-encoded as `%23rrggbb` — in the `:root` value (light half) and in the
+  small `@media (prefers-color-scheme: dark)` block the zone keeps for the dark
+  half. Never invent a URI by hand.
+- **Manifest:** `origin: generated`. What you write is a whole zone, shaped
+  exactly like a bundled `palette.css` — begin marker, manifest line, the
+  `:root` block, the chevron `@media` block, end marker — and it goes in by the
+  same splice. Then offer to save that zone into the consumer's own repo (e.g.
+  `palettes/<id>.palette.css`) so a re-vendor can re-apply it byte-for-byte;
+  from then on the manifest reads `origin: local`.
+- **Never leave the file half-swapped.** Render the whole zone first, then
+  replace the whole zone.
+
+A generated palette the user likes is the natural seed of a PR back into
+`src/client/palettes/<id>/` in the kostra repo — the same ordinary-OSS growth
+story as plugins.
+
+### Re-vendoring a newer `kostra.css`
+
+kostra never phones home. A newer core arrives only when the developer
+re-copies the file, and this catalog is as fresh as that last copy. A project
+carrying a non-default palette must not lose it, so the update is a
+**transplant + nudge**, never a silent recolor:
+
+1. **Extract the existing file's zone** — everything between the markers; its
+   first line is the manifest. **No markers?** → **STOP and ask.** That's a
+   pre-palette install or a hand-edited file; never guess which colors a human
+   meant to keep.
+2. **Manifest says `default @N · origin: bundled`?** → the zone is upstream's
+   anyway: take the new `kostra.css` wholesale. Done.
+3. **Otherwise** → splice the *preserved* zone into the *new* file's markers
+   (same string replacement as above). The project keeps its identity, core
+   gets the update.
+4. **Diff the token NAME set** — names, not values — of the preserved zone
+   against the **new** file's own default zone. Read that zone *before* step 3
+   overwrites it, or read it afterwards from `palettes/default/palette.css`,
+   which is the same content:
+   - names the new core expects but the palette lacks → **report them** and
+     offer to add them, seeded from the new default zone's values and flagged
+     as unskinned. This is the nudge, and it catches the one way a preserved
+     palette breaks silently: core growing a token the palette never defined.
+   - names the palette has that core no longer uses → harmless; report.
+5. **`origin: bundled` and this skill now ships a newer version of that
+   palette?** → *mention* it ("monochrome @2 is available; want the update?").
+   Never apply it silently — a surprise recolor of shipped UI is exactly what
+   erodes trust in a design system. `origin: generated` has no upstream, so
+   there is never a newer version to mention.
+
+The kostra repo's `public/kostra.css` and this skill's bundled `kostra.css`
+always carry `default @1`. Substitution happens only in the consumer's copy.
+
+### Manual light/dark — the `theme-toggle` add-on
+
+`prefers-color-scheme` is core behavior: the `light-dark()` pairs follow the OS
+out of the box. A **manual** in-app switch is not core — it is the
+`theme-toggle` plugin, installed like any other plugin. Because it only flips
+`color-scheme`, it needs no palette knowledge and works with a palette it has
+never seen. The one exception is `--select-chevron`, whose URI is a baked
+string: a project running `theme-toggle` also needs the active palette's
+`palettes/<id>/toggle-patch.css` added to `kostra-plugins.css` **outside** any
+`@layer` block — like core's token block it must stay unlayered, or it could
+never win. Re-apply it whenever the project is re-skinned, and record the
+source palette in the plugin manifest (`theme-toggle @1 (palette: monochrome
+@1)`). A palette whose
+chevron color is mode-invariant ships no patch file at all. The plugin's own
+README carries the wiring contract.
+
 ## Anti-patterns
 
 - **Don't** wrap classes in a React/Preact component "for type safety". Kostra is CSS-first; the class is the API. A `<Button variant="default">` shim leaks the design system into TypeScript and breaks the drop-in promise.
 - **Don't** add `cva`, `clsx`, `tailwind-merge` or any class-builder. Strings only.
 - **Don't** rename or shadow the tokens (`--brand-color` over `--primary`). The tokens implement the shadcn theme contract — keep that escape hatch intact.
 - **Don't** mix kostra with a competing system on the same page. Pick one.
-- **Don't** edit `kostra.css` in place for project-specific tweaks. Override tokens in your own stylesheet:
+- **Don't** edit `kostra.css` in place **outside the palette markers**. Everything outside `/* kostra:palette-begin */` … `/* kostra:palette-end */` is upstream kostra and must stay byte-comparable with it, or the next re-vendor wipes the edit. Inside the markers is the one sanctioned exception, and only as a whole-zone swap (see Palettes). For a *small* project-specific deviation, override tokens in your own stylesheet — still the right answer:
   ```css
   :root { --primary: oklch(0.6 0.2 250); }
   ```
+  For the project's *whole* color identity, apply a palette instead of accumulating overrides in two places.
 - **Don't** introduce JS for primitives kostra already covers natively (dropdown via `<details>`, modal via `<dialog>` + `showModal()`, disabled via `disabled` attribute).
 
 ## Exit strategy → shadcn
@@ -374,13 +560,13 @@ Kostra is built to be outgrown. Tokens implement the shadcn theme contract and c
 
 Example: `class="btn btn--outline btn--sm"` → `<Button variant="outline" size="sm">`.
 
-**Rule for mixed projects:** in a project where shadcn is already running, build new UI in shadcn and swap kostra classes out opportunistically (when you touch the code anyway) — do not start new kostra surfaces there. The kostra `:root`/dark token block stays as the shadcn theme, so both systems share one visual identity during the transition.
+**Rule for mixed projects:** in a project where shadcn is already running, build new UI in shadcn and swap kostra classes out opportunistically (when you touch the code anyway) — do not start new kostra surfaces there. The kostra palette zone — one `:root` block of `light-dark()` pairs — stays as the shadcn theme, so both systems share one visual identity during the transition (it follows the OS as-is; if the shadcn side drives dark mode by class, add `.dark { color-scheme: dark }`).
 
 The full migration cheat-sheet (token table including legacy pre-rename names, class table, `@theme inline` recipe) lives in `MAPPING.md` in the kostra source repo.
 
 ## When kostra is the wrong tool
 
-- The project needs **dynamic theming per user**, not just light/dark. Reach for CSS variables wired to a state store, or a real component library.
+- The project needs **runtime theming** — a live skin picker, per-user themes switched without a redeploy. kostra answers *which colors* with a palette chosen once at vendor time, and *light or dark* with the `theme-toggle` add-on; neither swaps identities at runtime. Live switching means wiring tokens to a state store, or a real component library.
 - The project ships **dozens of bespoke components** (data grids, rich editors, charts). Kostra handles primitives; complex widgets need their own thing.
 - The team uses **utility-first CSS** (Tailwind). Don't bolt kostra on top — pick one.
 
