@@ -151,7 +151,9 @@ function Showcase() {
         <p>
           The same design system via Preact. Same classes, same layout —
           just JSX instead of static HTML. <a href="../">← back to intro</a>
-          {" · "}<a href="../html">/html version →</a>
+          {" · "}<a href="../html">/html</a>
+          {" · "}<a href="../plugins">/plugins</a>
+          {" · "}<a href="../palettes">/palettes</a>
         </p>
         <ul class="ds-toc">
           {toc.map(([id, label]) => (
