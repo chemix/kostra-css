@@ -179,7 +179,7 @@ src/client/palettes/<id>/          ← source of truth (palette.css + README.md)
         └─→ .claude/skills/kostra-css/palettes/
               catalog.md                       ← GENERATED lean index (one row per palette)
               TOKENS.md                        ← GENERATED required-token contract + checklist
-              <id>/palette.css                 ← RENDERED zone: markers + manifest + tokens
+              <id>/palette.css                 ← RENDERED zone: markers wrapping manifest + tokens
               <id>/toggle-patch.css            ← generated only when needed (§8)
               <id>/README.md                   ← copied
 
@@ -240,11 +240,11 @@ The vendored `kostra.css` gains exactly one delimited, replaceable region:
   font-family: var(--font-sans);
 }
 
-/* kostra palette: monochrome @1 · origin: bundled
- * Generated block — replace it as a whole; the kostra-css skill does this at
- * vendor time. Everything outside the markers is upstream kostra: keep it
- * pristine so a newer kostra.css can be dropped in. */
+/* The palette substitution zone. Generated block — replace it as a whole; the
+ * kostra-css skill does this at vendor time. Everything outside the markers is
+ * upstream kostra: keep it pristine so a newer kostra.css can be dropped in. */
 /* kostra:palette-begin */
+/* kostra palette: monochrome @1 · origin: bundled */
 :root {
   --background: light-dark(#ffffff, #0b0b0b);
   /* … the complete token set … */
@@ -264,7 +264,13 @@ Three properties, each deliberate:
    (`/* kostra plugins: status-bar @2 */`):
    `/* kostra palette: <id> @<version> · origin: <bundled|generated|local> */`.
    It is the local record of *what identity this file carries* — the thing that
-   powers reuse, idempotency and the re-vendor nudge.
+   powers reuse, idempotency and the re-vendor nudge. **The manifest is the
+   first line *inside* the markers, not above them**: identity and record must
+   travel together, so one string replacement between the markers can never
+   leave the file claiming a palette it no longer carries. `renderPalette()`
+   emits it as part of the zone and `splicePalette()` replaces it along with
+   the tokens (§3); the durable prose about the zone stays outside, where it
+   belongs to core.
    - `bundled` — came from the skill's palette library, so an upstream version
      exists to compare against.
    - `generated` — the agent invented it. There is no upstream; the freshness
@@ -326,7 +332,8 @@ Installing kostra into a project:
    → yes: read palettes/catalog.md (lean index).
 3. Bundled palette matches?
    → yes: splice palettes/<id>/palette.css between the markers of the
-          project's kostra.css. Done — the manifest line comes with it.
+          project's kostra.css. Done — the manifest line comes with it,
+          as the zone's first line.
    → no:  generate one (below), splice it, and offer to save it as
           <project>/palettes/<id>.palette.css so it can be re-applied later.
 4. If kostra-plugins.css lists `theme-toggle`, refresh its palette patch (§8).
@@ -424,7 +431,8 @@ lands on top of it. The plugin system's answer to the analogous question was
 
 ```
 Re-vendoring kostra.css over an existing install:
-1. Read the existing file's manifest line and extract its zone.
+1. Extract the existing file's zone (everything between the markers); its
+   first line is the manifest.
    No markers found? → STOP and ask. (Pre-palette install, or a hand-edited
    file.) Never guess which colors were intentional.
 2. Manifest says `default @N · origin: bundled`?
@@ -607,7 +615,7 @@ OS); the example cycles through all three, because a toggle with no way back to
 |---|---|---|---|
 | 1 | When is a skin applied | **Vendor time**, into the vendored `kostra.css` token block | One file, one identity, no second source of truth; not runtime state |
 | 2 | Delivery mechanism | **Substitution zone** in `kostra.css`, not a companion override file | Override files can only be partial → chimera renders; substitution makes incompleteness impossible; keeps the one-block shadcn paste |
-| 3 | Zone contract | Two marker comments + a one-line manifest `id @version · origin` | Mechanical swap without parsing CSS; manifest rhymes with the plugin manifest and powers reuse/idempotency/nudge |
+| 3 | Zone contract | Two marker comments wrapping a one-line manifest `id @version · origin` (**inside** the zone) + the tokens | Mechanical swap without parsing CSS; manifest rhymes with the plugin manifest and powers reuse/idempotency/nudge; keeping it inside means one replacement can never leave a stale identity line |
 | 4 | Edit rule for `kostra.css` | Amended: nobody edits it **outside the markers** | Core stays byte-comparable with upstream; the zone is expected to differ |
 | 5 | Palette format | **CSS**, one `:root` block, `light-dark()` pairs | Values include expressions (`color-mix`), not just hexes; source language = target language, so the build is render+splice |
 | 6 | Light/dark structure | Collapse the two blocks into `light-dark()` | Kills the hand-synced dark block (already drifted once); makes the manual toggle palette-agnostic and drift-proof |

@@ -5,10 +5,25 @@
  * anything) and use the classes. No JS hooks, no build steps.
  *
  * Tokens directly implement the shadcn theme contract (--background,
- * --foreground, --primary, --ring, --radius, ...) — the :root/dark block
- * below can be pasted into a shadcn project as a finished theme. Plus a few
- * kostra extensions (--success, --warning, --border-soft, ...), clearly
- * separated in the code.
+ * --foreground, --primary, --ring, --radius, ...). Every color-carrying token
+ * lives in ONE :root block — the palette substitution zone below — where the
+ * value is a `light-dark(<light>, <dark>)` pair, so both schemes sit side by
+ * side instead of in a hand-synced `@media (prefers-color-scheme: dark)`
+ * override. That block is a finished shadcn theme, pasteable as one unit (one
+ * caveat: it follows the OS, so shadcn's own `.dark` class does nothing until
+ * you add `.dark { color-scheme: dark }`). Plus a few kostra extensions
+ * (--success, --warning, --border-soft, ...), clearly separated in the code.
+ *
+ * Structure vs identity. The first :root block below carries the
+ * mode-invariant structure — `color-scheme`, the radius scale, type, motion —
+ * and is core-owned; a palette never touches it. The zone that follows carries
+ * the identity. The rule for this file is: nobody edits kostra.css *outside*
+ * the palette markers.
+ *
+ * Support floor: `light-dark()` requires an evergreen engine (Chrome 123,
+ * Safari 17.5, Firefox 120 — all mid-2024). There is no fallback and none is
+ * offered; it is the same floor kostra already assumes for `:has()`,
+ * `color-mix()` and `@starting-style`.
  *
  * Component rules live in @layer kostra — the consumer's unlayered utilities
  * (e.g. Tailwind) deterministically override them. Migration cheat sheet:
@@ -25,74 +40,25 @@
  * over both. */
 @layer kostra, kostra-plugins;
 
+/* Structure — core-owned and mode-invariant, deliberately *outside* the
+ * palette zone. `color-scheme: light dark` is what makes every `light-dark()`
+ * pair below follow the OS preference; the rest is geometry, type and motion,
+ * which are not identity and which no palette may touch. */
 :root {
   color-scheme: light dark;
-
-  /* === Colors — shadcn theme contract ============================== */
-  --background: #f4f4f2;
-  --foreground: #171a1f;
-  --card: #fbfbfa;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: #2458a6;
-  --primary-foreground: #ffffff;
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --muted: #f0f0ed;
-  --muted-foreground: #626760;
-  --accent: #e7eefb;
-  --accent-foreground: var(--primary);
-  --destructive: #b42318;
-  --destructive-foreground: #ffffff;
-  --border: #c8c8c2;
-  --input: var(--border);
-  --ring: #e7eefb;
 
   /* === Radii — one number tunes the whole scale ==================== */
   --radius: 0.5rem; /* 8px — panels, dropdowns */
   --radius-sm: calc(var(--radius) - 2px); /* 6px — buttons, inputs */
   --radius-xs: calc(var(--radius) - 4px); /* 4px — kbd, code */
   --radius-lg: calc(var(--radius) + 6px); /* 14px — large floating panels */
-
-  /* === kostra extensions (beyond the shadcn contract) ============== */
-  --success: #16803c;
-  --warning: #a15c00;
-  --border-soft: #deded9;
-  --border-strong: #8f928a;
-
-  /* Muted translucent surface (trigger buttons, ghost states). */
-  --surface-translucent: rgba(255, 255, 255, 0.34);
-
-  /* Focus ring color for destructive actions (counterpart of --ring). */
-  --ring-destructive: rgba(180, 35, 24, 0.2);
-
-  /* The ::backdrop surface under a modal dialog — dims the page.
-   * The light scheme darkens via --foreground, the dark one via
-   * --background; a single color-mix expression can't cover both
-   * schemes, hence a token. */
-  --overlay: color-mix(in oklab, var(--foreground) 45%, transparent);
-
-  /* Select chevron. A data-URI can't read a custom property, so the stroke
-   * color is baked into the string — the one color the token block can't
-   * express as a single value. --select-chevron-color is the declared
-   * source (same value as --muted-foreground today, but a palette may part
-   * them); --select-chevron below is *derived* from it, with the hex
-   * URL-encoded as %23xxxxxx. Never hand-write the URI: change the color
-   * token and re-derive. */
-  --select-chevron-color: #626760;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23626760' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
   --radius-pill: 999px;
 
+  /* === Type ======================================================== */
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow-md: 0 1px 2px rgba(16, 24, 40, 0.12);
-  --shadow-lg: 0 4px 14px rgba(15, 23, 42, 0.08),
-    0 2px 4px rgba(15, 23, 42, 0.04);
-
+  /* === Motion ====================================================== */
   --transition-base: background-color 150ms ease, border-color 150ms ease,
     color 150ms ease;
   --transition-with-shadow: var(--transition-base), box-shadow 150ms ease;
@@ -100,45 +66,103 @@
   font-family: var(--font-sans);
 }
 
+/* The palette substitution zone.
+ *
+ * Everything between the two markers below is ONE replaceable unit — the
+ * project's color identity, and the only region of this file that is expected
+ * to differ from upstream. The kostra-css skill swaps it wholesale at vendor
+ * time (replace between the markers; never append an override), and the
+ * manifest line inside records which identity landed here, so a re-vendor can
+ * transplant it into a newer kostra.css. Outside the markers this file is
+ * upstream kostra: keep it pristine.
+ *
+ * The zone stays UNLAYERED, like the token block it replaces. That is
+ * load-bearing, not cosmetic: unlayered declarations sort after every named
+ * layer, so no plugin could ever retint these tokens from inside
+ * @layer kostra-plugins — while a consumer's own unlayered
+ * `:root { --primary: … }` still wins on source order, exactly as documented.
+ */
+/* kostra:palette-begin */
+/* kostra palette: default @1 · origin: bundled */
+:root {
+  /* === Colors — shadcn theme contract ============================== */
+  --background: light-dark(#f4f4f2, #0e1014);
+  --foreground: light-dark(#171a1f, #e6e8eb);
+  --card: light-dark(#fbfbfa, #15181d);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: light-dark(#2458a6, #6aa3ff);
+  --primary-foreground: light-dark(#ffffff, #0e1014);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#f0f0ed, #1c2026);
+  --muted-foreground: light-dark(#626760, #8a93a0);
+  --accent: light-dark(#e7eefb, #1a2c47);
+  --accent-foreground: var(--primary);
+  --destructive: light-dark(#b42318, #ef5350);
+  --destructive-foreground: light-dark(#ffffff, #0e1014);
+  --border: light-dark(#c8c8c2, #2a2f37);
+  --input: var(--border);
+  --ring: light-dark(#e7eefb, #1a2c47);
+
+  /* === kostra extensions (beyond the shadcn contract) ============== */
+  --success: light-dark(#16803c, #4ade80);
+  --warning: light-dark(#a15c00, #fbbf24);
+  --border-soft: light-dark(#deded9, #232830);
+  --border-strong: light-dark(#8f928a, #3f4651);
+
+  /* Muted translucent surface (trigger buttons, ghost states). The alphas
+   * differ per scheme, so this is an explicit pair, not a derivation. */
+  --surface-translucent: light-dark(
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.04)
+  );
+
+  /* Focus ring color for destructive actions (counterpart of --ring). */
+  --ring-destructive: light-dark(rgba(180, 35, 24, 0.2), rgba(239, 83, 80, 0.25));
+
+  /* The ::backdrop surface under a modal dialog — dims the page. The light
+   * scheme darkens via --foreground, the dark one via --background, and the
+   * alphas differ too, so each half of the pair is its own expression. */
+  --overlay: light-dark(
+    color-mix(in oklab, var(--foreground) 45%, transparent),
+    color-mix(in oklab, var(--background) 80%, transparent)
+  );
+
+  /* Select chevron. A data-URI can't read a custom property, so the stroke
+   * color is baked into the string — the one palette value `light-dark()`
+   * cannot carry. --select-chevron-color is the declared source (same value
+   * as --muted-foreground today, but a palette may part them);
+   * --select-chevron is *derived* from it, with the hex URL-encoded as
+   * %23xxxxxx, which is why it needs the one remaining @media block below.
+   * Never hand-write the URI: change the color token and re-derive. */
+  --select-chevron-color: light-dark(#626760, #8a93a0);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23626760' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Shadows travel whole: the geometry is shared, only the ink changes. */
+  --shadow-sm: 0 1px 2px light-dark(rgba(16, 24, 40, 0.05), rgba(0, 0, 0, 0.25));
+  --shadow-md: 0 1px 2px light-dark(rgba(16, 24, 40, 0.12), rgba(0, 0, 0, 0.4));
+  --shadow-lg: 0 4px 14px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.5)),
+    0 2px 4px light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.35));
+}
+
+/* The single remaining scheme override in the file, and the only one there
+ * will ever be: the dark half of the derived chevron URI (see above). It lives
+ * inside the zone because it is palette data, and it disappears the day the
+ * chevron is drawn from tokens instead of a data-URI. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0e1014;
-    --foreground: #e6e8eb;
-    --card: #15181d;
-    --primary: #6aa3ff;
-    --primary-foreground: #0e1014;
-    --secondary: var(--muted);
-    --secondary-foreground: var(--foreground);
-    --muted: #1c2026;
-    --muted-foreground: #8a93a0;
-    --accent: #1a2c47;
-    --destructive: #ef5350;
-    --destructive-foreground: #0e1014;
-    --border: #2a2f37;
-    --ring: #1a2c47;
-
-    /* kostra extensions */
-    --success: #4ade80;
-    --warning: #fbbf24;
-    --border-soft: #232830;
-    --border-strong: #3f4651;
-    --surface-translucent: rgba(255, 255, 255, 0.04);
-    --ring-destructive: rgba(239, 83, 80, 0.25);
-    --overlay: color-mix(in oklab, var(--background) 80%, transparent);
-    /* Derived from --select-chevron-color, as in the light block. */
-    --select-chevron-color: #8a93a0;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.5),
-      0 2px 4px rgba(0, 0, 0, 0.35);
   }
 }
+/* kostra:palette-end */
 
 /*
  * All rules below live in the `kostra` layer. The consumer's unlayered styles
- * (e.g. Tailwind utilities) deterministically override them; the token
- * :root/dark blocks above stay unlayered so both sides can see them.
+ * (e.g. Tailwind utilities) deterministically override them; the token :root
+ * blocks above (structure and palette zone alike) stay unlayered so both sides
+ * can see them.
  */
 @layer kostra {
   * {

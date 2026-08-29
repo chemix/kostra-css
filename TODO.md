@@ -35,7 +35,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 ### Část B — palette/skin systém
 
 11. [x] [Tokenizační sweep: žádná barva mimo token blok](#task-11)
-12. [ ] [Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`](#task-12)
+12. [x] [Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`](#task-12)
 13. [ ] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
 14. [ ] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
 15. [ ] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
@@ -49,9 +49,9 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 1 z 9** — návrh
-[`docs/palette-system.md`](./docs/palette-system.md) hotový, tokenizační sweep
-(úkol 11) dodán. Doporučené pořadí je číselné: 12 dokončí přípravu core, 13 → 15 postaví
+**Část B: 2 z 9** — návrh
+[`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
+(úkoly 11–12: tokenizace + `light-dark()` zóna). Doporučené pořadí je číselné: 13 → 15 postaví
 knihovnu a její pojistky, 16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
 
 ---
@@ -450,7 +450,7 @@ vrací jen řádky uvnitř `:root` / dark bloku; sync kopie jsou přegenerované
 ---
 
 <a id="task-12"></a>
-## 12. [ ] Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`
+## 12. [x] Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`
 
 **Odkaz na návrh:** [§2 palette.css — the format](./docs/palette-system.md#2-what-a-palette-is),
 [§4 Consumer delivery](./docs/palette-system.md#4-consumer-delivery--the-substitution-zone).
@@ -467,9 +467,12 @@ strukturu od identity:
   (19 shadcn + 11 kostra rozšíření dle §2 návrhu), plus minimální
   `@media (prefers-color-scheme: dark)` **jen pro `--select-chevron`** (data-URI
   neumí číst custom property — jediný token, který `light-dark()` neunese).
-- Zónu ohraničit markery a manifestem:
-  `/* kostra palette: default @1 · origin: bundled */`,
-  `/* kostra:palette-begin */` … `/* kostra:palette-end */`.
+- Zónu ohraničit markery `/* kostra:palette-begin */` …
+  `/* kostra:palette-end */`; manifest
+  `/* kostra palette: default @1 · origin: bundled */` je **první řádek
+  uvnitř** zóny (identita a záznam cestují spolu — jedna výměna obsahu mezi
+  markery pak nikdy nenechá v souboru zastaralý manifest). Trvalá próza
+  o zóně zůstává nad začátečním markerem, patří core.
 - Zóna **zůstává nezalayerovaná** a řadí se *za* strukturní `:root`.
 - Aktualizovat hlavičkový komentář souboru (co je zóna, že mimo ni se needituje)
   a poznámku o podpoře `light-dark()` (evergreen od poloviny 2024, bez fallbacku
@@ -479,6 +482,17 @@ strukturu od identity:
 `/preact` a `/plugins` je ve světlém i tmavém módu vizuálně shodný s předchozím
 stavem (ověřit v prohlížeči, ne jen testem); `bun run build:css`; `bun test`
 prochází.
+
+> **Hotovo v této dávce.** Zóna postavena přesně dle §4 (manifest jako první
+> řádek uvnitř — návrh k tomu srovnán, viz decision log ř. 3), všech 30 tokenů
+> jako `light-dark()` páry s aliasy zachovanými, chevron přes jediný zbývající
+> dark media blok. Skeleton testy: +2 zónové invarianty, boundary logika
+> přepsána (kryje i strukturní `:root`), 15 sabotážních injekcí kouše. Vizuální
+> regrese nulová v obou schématech (computed-style diff 4736 řádků, liší se jen
+> fáze animace `.dot--connecting`). Poznámka pro úkol 17: minifikace showcase
+> chunků downleveluje `light-dark()` na `prefers-color-scheme` polyfill —
+> demo theme-toggle musí linkovat nebundlovanou `kostra.css`, nebo zvednout
+> build target.
 
 ---
 
