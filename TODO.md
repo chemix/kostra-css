@@ -34,7 +34,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 
 ### Část B — palette/skin systém
 
-11. [ ] [Tokenizační sweep: žádná barva mimo token blok](#task-11)
+11. [x] [Tokenizační sweep: žádná barva mimo token blok](#task-11)
 12. [ ] [Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`](#task-12)
 13. [ ] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
 14. [ ] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
@@ -49,9 +49,9 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 0 z 9** — návrh
-[`docs/palette-system.md`](./docs/palette-system.md) hotový, implementace
-nezačala. Doporučené pořadí je číselné: 11 → 12 připraví core, 13 → 15 postaví
+**Část B: 1 z 9** — návrh
+[`docs/palette-system.md`](./docs/palette-system.md) hotový, tokenizační sweep
+(úkol 11) dodán. Doporučené pořadí je číselné: 12 dokončí přípravu core, 13 → 15 postaví
 knihovnu a její pojistky, 16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
 
 ---
@@ -407,7 +407,7 @@ a [§9 Implementation notes](./docs/palette-system.md#9-implementation-notes--as
 ---
 
 <a id="task-11"></a>
-## 11. [ ] Tokenizační sweep: žádná barva mimo token blok
+## 11. [x] Tokenizační sweep: žádná barva mimo token blok
 
 **Odkaz na návrh:** [§9 Implementation notes](./docs/palette-system.md#9-implementation-notes--assumptions),
 [§2 Required token set](./docs/palette-system.md#2-what-a-palette-is).
@@ -437,6 +437,15 @@ opravdu vyměnila *celý* vzhled. Struktura bloků se v tomto úkolu ještě nem
 **Hotovo, když:** `grep -nE '#[0-9a-f]{3,8}|rgba?\(' src/client/styles.css`
 vrací jen řádky uvnitř `:root` / dark bloku; sync kopie jsou přegenerované;
 `bun test` prochází; změna dark vzhledu `.badge--success` je popsaná v commitu.
+
+> **Hotovo v této dávce.** `.badge--success` odvozen přes `color-mix` (light
+> pixel-identický, dark záměrně opraven — požehnáno maintainerem);
+> `--select-chevron-color` zaveden v obou blocích jako deklarovaný zdroj URI.
+> Pluginy prověřeny — nula literálů, beze změn. Skeleton test rozšířen o dva
+> invarianty: žádný barevný literál mimo token bloky (values-only scan,
+> case-insensitive, anti-vacuity guard, ověřeno sabotážními injekcemi)
+> a shoda chevron URI s deklarovaným tokenem. Testy 20 pass / 1789 asercí,
+> vizuální regrese: jediná změna computed stylu je dark `.badge--success`.
 
 ---
 
