@@ -243,6 +243,21 @@ describe("kostra project", () => {
     expect(css).not.toMatch(/@layer[^;{]*kostra\.plugins/);
   });
 
+  /**
+   * The ONE sanctioned unlayered plugin (docs/palette-system.md §8, decision
+   * 17). `theme-toggle` does not paint a component — it flips `color-scheme`
+   * so core's `light-dark()` tokens re-resolve. Core's token block is
+   * unlayered, and unlayered declarations sort after *every* named layer, so
+   * the same rules inside `@layer kostra-plugins` would silently do nothing.
+   *
+   * The exemption is an id allow-list, not a frontmatter opt-out, precisely so
+   * it cannot spread: a second unlayered plugin fails the test below until a
+   * human argues its case here. Exempt plugins are not unchecked — they trade
+   * the layer contract for the stricter one asserted in their own branch (no
+   * `@layer` anywhere, `:root[data-theme]` for order-independence).
+   */
+  const UNLAYERED_PLUGINS = new Set(["theme-toggle"]);
+
   test("plugin ids and class-names are unique", async () => {
     const plugins = await collectPlugins();
     const ids = plugins.map((p) => p.id);
@@ -255,6 +270,28 @@ describe("kostra project", () => {
     const bases: string[] = [];
     for (const p of plugins) {
       const css = await Bun.file(`${p.dir}/plugin.css`).text();
+
+      if (UNLAYERED_PLUGINS.has(p.id)) {
+        // The exemption's own contract, asserted in the same breath as the
+        // rule it lifts.
+        // (Comments are prose — the file's header explains the layers it is
+        // staying out of, so the check is on the rules, not the text.)
+        expect(
+          strip(css),
+          `${p.id} is exempt: its rules must carry no @layer at all`,
+        ).not.toContain("@layer");
+        // `:root[data-theme]` (0,2,0) is what beats core's own
+        // `:root { color-scheme: light dark }` (0,1,0) whichever stylesheet
+        // the browser parses first; the bare form covers subtree islands.
+        expect(css).toContain(':root[data-theme="dark"]');
+        expect(css).toContain(':root[data-theme="light"]');
+        expect(css).toMatch(/^\[data-theme="dark"\]/m);
+        // The reason has to travel with the file: this one gets pasted into
+        // kostra-plugins.css by hand, next to a layer block it must stay out of.
+        expect(css).toContain("UNLAYERED ON PURPOSE");
+        continue;
+      }
+
       expect(css).toContain("@layer kostra-plugins {");
       expect(css).not.toContain("@layer kostra.plugins");
 

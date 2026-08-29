@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kostra plugin — theme-toggle</title>
+
+    <!-- Anti-FOUC: apply the stored choice BEFORE first paint. This has to be
+         an inline, render-blocking script in <head> — anything that runs later
+         flashes the wrong scheme. Absent / unreadable storage = follow the OS,
+         which is core's own default, so the failure mode is the right one. -->
+    <script>
+      try {
+        var stored = localStorage.getItem("kostra-theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.dataset.theme = stored;
+        }
+      } catch (e) {
+        /* private mode, blocked storage — fall through to the OS preference */
+      }
+    </script>
+
+    <!-- Core kostra + the plugin companion + the active palette's chevron
+         patch. In a real project all three live in kostra.css and
+         kostra-plugins.css; here the example links them directly. Paths
+         resolve from the shipped skill layout (plugins/theme-toggle/):
+         ../../kostra.css is the skill's core copy, ../../palettes/default/ is
+         the palette this file's kostra.css carries.
+
+         Both companion files are UNLAYERED on purpose (see plugin.css) — in a
+         consumer project they go into kostra-plugins.css *outside* the
+         @layer kostra-plugins block. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <link rel="stylesheet" href="../../palettes/default/toggle-patch.css" />
+
+    <style>
+      /* Page chrome only — tokens, never literal colors: this page has to
+         retint completely when the toggle flips. */
+      body {
+        margin: 0;
+        padding: 1.25rem;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      main {
+        max-width: 40rem;
+        display: grid;
+        gap: 1rem;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .row--between {
+        justify-content: space-between;
+      }
+      .island {
+        padding: 0.75rem 0.9rem;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius);
+        background: var(--card);
+        color: var(--card-foreground);
+      }
+      .hint {
+        margin: 0;
+        color: var(--muted-foreground);
+        font-size: 0.82rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="row row--between">
+        <div>
+          <strong>theme-toggle</strong>
+          <p class="hint" id="state-hint">following the system preference</p>
+        </div>
+
+        <!-- The toggle itself is core: a ghost icon button. The plugin adds no
+             component class — it only reacts to data-theme on <html>. -->
+        <button
+          class="btn btn--ghost btn--icon"
+          id="theme-button"
+          type="button"
+          aria-label="Theme: system"
+          title="Theme: system"
+        >
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 18v3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="card">
+        <div>
+          <p class="hint">
+            Every control below is plain core kostra. Nothing here declares a
+            color twice — the toggle flips <code>color-scheme</code> and each
+            <code>light-dark()</code> token re-resolves.
+          </p>
+          <div class="row" style="margin-top: 0.8rem">
+            <button class="btn btn--default" type="button">Primary</button>
+            <button class="btn btn--outline" type="button">Outline</button>
+            <span class="badge">badge</span>
+            <span class="badge badge--secondary">secondary</span>
+          </div>
+          <div class="row" style="margin-top: 0.8rem">
+            <input class="input input--sm" type="text" value="input" aria-label="Sample input" style="width: 9rem" />
+            <!-- The one leak: this chevron is a baked data URI, so the manual
+                 toggle needs the palette's generated toggle-patch.css linked
+                 above. Remove that link and the chevron stops following. -->
+            <select class="select select--sm" aria-label="Sample select" style="width: 9rem">
+              <option>chevron</option>
+              <option>follows the patch</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="island" data-theme="dark">
+        <strong>Subtree island</strong>
+        <p class="hint">
+          This box carries <code>data-theme="dark"</code> of its own, so it stays
+          dark in both document themes — <code>color-scheme</code> inherits, and
+          so does every token under it.
+        </p>
+        <div class="row" style="margin-top: 0.6rem">
+          <button class="btn btn--default btn--sm" type="button">Primary</button>
+          <select class="select select--sm" aria-label="Island select" style="width: 9rem">
+            <option>island chevron</option>
+          </select>
+        </div>
+        <p class="hint" style="margin-top: 0.6rem">
+          Known gap: the chevron patch is <code>:root</code>-scoped, so this
+          select keeps the <em>document's</em> chevron color. See README.md.
+        </p>
+      </div>
+
+      <p class="hint">
+        Non-normative wiring below — one vanilla-JS way to drive the attribute.
+        kostra ships no JS; write this for your own stack.
+      </p>
+    </main>
+
+    <script>
+      /* ONE non-normative way to wire the contract. Three states, in a cycle:
+         system → light → dark → system. Dropping the "system" state would be a
+         downgrade from core's default behavior, so it stays in the loop. */
+      (function () {
+        var KEY = "kostra-theme";
+        var STATES = ["system", "light", "dark"];
+        var ICONS = {
+          /* monitor / sun / moon — icons are the example's business, not the
+             plugin's; the plugin has no markup contract at all. */
+          system: '<rect x="2" y="4" width="20" height="14" rx="2" /><path d="M8 21h8M12 18v3" />',
+          light: '<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" />',
+          dark: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />',
+        };
+        var LABELS = {
+          system: "following the system preference",
+          light: "forced light",
+          dark: "forced dark",
+        };
+
+        var html = document.documentElement;
+        var button = document.getElementById("theme-button");
+        var icon = document.getElementById("theme-icon");
+        var hint = document.getElementById("state-hint");
+
+        function current() {
+          var value = html.dataset.theme;
+          return value === "light" || value === "dark" ? value : "system";
+        }
+
+        function apply(state) {
+          /* THE contract, in two lines: set data-theme for a forced scheme,
+             remove it to hand control back to the OS. */
+          if (state === "system") delete html.dataset.theme;
+          else html.dataset.theme = state;
+
+          try {
+            if (state === "system") localStorage.removeItem(KEY);
+            else localStorage.setItem(KEY, state);
+          } catch (e) {
+            /* storage blocked: the toggle still works for this page view */
+          }
+
+          icon.innerHTML = ICONS[state];
+          hint.textContent = LABELS[state];
+          button.setAttribute("aria-label", "Theme: " + state);
+          button.setAttribute("title", "Theme: " + state);
+        }
+
+        button.addEventListener("click", function () {
+          apply(STATES[(STATES.indexOf(current()) + 1) % STATES.length]);
+        });
+
+        apply(current());
+      })();
+    </script>
+  </body>
+</html>

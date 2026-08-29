@@ -14,6 +14,7 @@ in `SKILL.md`.
 | [menubar](menubar/README.md) | Win32-style application menu bar — top-level menus with zero-JS details dropdowns. | chrome, navigation, menu, win32 | 2 |
 | [splitter](splitter/README.md) | Win32-style two-pane split — a hairline divider and a first pane the user drags, on native CSS resize. | chrome, layout, panes, win32 | 1 |
 | [status-bar](status-bar/README.md) | Win32-style footer status bar — segmented panels for ambient app state. | chrome, footer, layout, win32 | 2 |
+| [theme-toggle](theme-toggle/README.md) | Manual light/dark switch — a data-theme attribute flips color-scheme and the whole palette re-resolves. | theming, dark-mode, color-scheme, add-on | 1 |
 | [titlebar](titlebar/README.md) | Win32-style window title bar — app glyph, caption, and window-control buttons. | chrome, window, header, win32 | 2 |
 | [toolbar](toolbar/README.md) | Win32-style application toolbar — a strip of flat icon/text buttons with separators. | chrome, actions, layout, win32 | 2 |
 | [tree](tree/README.md) | Win32-style file-explorer tree — nested folders on native details, with guide hairlines and zero JS. | chrome, navigation, hierarchy, win32 | 1 |

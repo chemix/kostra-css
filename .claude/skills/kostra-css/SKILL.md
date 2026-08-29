@@ -288,7 +288,9 @@ two-tier so it stays out of the everyday context:
 3. **In the catalog?** Read `plugins/catalog.md`. If an X plugin exists →
    - ensure `kostra-plugins.css` exists next to `kostra.css` and is `<link>`ed
      once in the `<head>` (after `kostra.css`);
-   - append `plugins/X/plugin.css` into it;
+   - append `plugins/X/plugin.css` into it (the file carries its own
+     `@layer kostra-plugins { … }` block — paste it whole; `theme-toggle` is
+     the one plugin whose rules are unlayered, see Palettes below);
    - register `X @<version>` in the header manifest;
    - write the markup.
 4. **No plugin?** Build it ad hoc (today's behavior) and note: "this looks
@@ -513,7 +515,12 @@ always carry `default @1`. Substitution happens only in the consumer's copy.
 
 `prefers-color-scheme` is core behavior: the `light-dark()` pairs follow the OS
 out of the box. A **manual** in-app switch is not core — it is the
-`theme-toggle` plugin, installed like any other plugin. Because it only flips
+`theme-toggle` plugin (`plugins/theme-toggle/`), installed like any other
+plugin with **one exception**: its `plugin.css` goes into `kostra-plugins.css`
+*outside* the `@layer kostra-plugins { … }` block, never inside it. The rules
+are unlayered on purpose — core's token block is unlayered too, and unlayered
+declarations sort after every named layer, so a layered copy would silently do
+nothing. Because it only flips
 `color-scheme`, it needs no palette knowledge and works with a palette it has
 never seen. The one exception is `--select-chevron`, whose URI is a baked
 string: a project running `theme-toggle` also needs the active palette's

@@ -40,7 +40,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 14. [x] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
 15. [x] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
 16. [x] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
-17. [ ] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
+17. [x] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
 18. [ ] [Showcase `/palettes` a aktualizace token dokumentace](#task-18)
 19. [ ] [Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`](#task-19)
 
@@ -49,11 +49,12 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 6 z 9** — návrh
+**Část B: 7 z 9** — návrh
 [`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
 (úkoly 11–12), knihovna palet založena (úkol 13), build pipeline stojí
-(úkol 14), validace hlídá celý řetěz (úkol 15) a skill nese runtime
-proceduru (úkol 16). Zbývá: 17 dodá theme-toggle add-on, 18 → 19 dokumentaci.
+(úkol 14), validace hlídá celý řetěz (úkol 15), skill nese runtime
+proceduru (úkol 16) a theme-toggle add-on je devátým pluginem (úkol 17).
+Zbývá: 18 → 19 dokumentace a showcase.
 
 ---
 
@@ -682,7 +683,7 @@ o dvou blocích.
 ---
 
 <a id="task-17"></a>
-## 17. [ ] Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)
+## 17. [x] Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)
 
 **Odkaz na návrh:** [§8 Manual light/dark](./docs/palette-system.md#8-manual-lightdark--the-theme-toggle-add-on),
 [§10 rozhodnutí 16–19](./docs/palette-system.md#10-decision-log).
@@ -714,6 +715,19 @@ o dvou blocích.
 i skeleton testem; kaskádová sonda z úkolu 15 potvrdí, že přepínač skutečně
 mění computed barvy v obou pořadích načtení; `example.html` neobsahuje žádnou
 hardcoded barvu palety.
+
+> **Hotovo v této dávce.** Plugin `theme-toggle@1` dle §8: nezalayerované
+> `:root[data-theme]` + bare `[data-theme]` island pravidla (skeleton test má
+> úzkou allow-list výjimku, sabotážně ověřenou oběma směry). Tři zděděné
+> nálezy uzavřeny: (A) Bun downleveluje `light-dark()` v bundlovaných chuncích
+> a nemá CSS-target přepínač → demo běží v iframe nad nebundlovanou
+> `kostra.css`, raw soubory kopírovány do `dist/` a servírovány v dev;
+> caveat pro konzumenty v README. (B) Island gap patche ponechán `:root`-only,
+> zdokumentován a přibit testem. (C) „runtime flip nefunguje" byl artefakt
+> měření (interpolace `transition: color 150ms` v okamžiku čtení) — žádný
+> engine bug, žádný repaint nudge; kaskádový test nyní runtime cestu přímo
+> asserted přes `document.getAnimations()`. Adversariálně ověřeno nad
+> monochrome paletou. Testy 59 pass / 2379 asercí.
 
 ---
 

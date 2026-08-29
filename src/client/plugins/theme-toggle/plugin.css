@@ -1,0 +1,53 @@
+/*
+ * kostra plugin: theme-toggle (v1)
+ *
+ * A manual light/dark switch. `prefers-color-scheme` is core behavior and
+ * stays core behavior; an in-app override is an add-on, and this is it.
+ *
+ * The whole plugin is `color-scheme`. Core declares every color-carrying
+ * token once, as a `light-dark(<light>, <dark>)` pair, and a `light-dark()`
+ * value resolves against the element's used color-scheme — which inherits.
+ * So flipping the scheme on <html> re-resolves the entire palette, and this
+ * file needs to know no palette value at all: it works with a palette it has
+ * never seen, and it cannot drift from one. (The single exception is
+ * `--select-chevron`, a data URI that cannot read a custom property — see
+ * README.md and the palette's generated `toggle-patch.css`.)
+ *
+ * UNLAYERED ON PURPOSE — do not move these rules inside
+ * `@layer kostra-plugins { … }`.
+ * Core's token block is unlayered, and in CSS Cascade 5 normal declarations
+ * outside every layer sort AFTER all named layers. An unlayered
+ * `:root { color-scheme: light dark }` therefore beats anything in
+ * `@layer kostra-plugins`, whatever its specificity — a layered version of
+ * this file would silently do nothing. That is also why this file carries no
+ * `@layer kostra, kostra-plugins;` statement: it registers no layer.
+ *
+ * `:root[data-theme]` is (0,2,0) so it out-specifies core's own
+ * `:root { color-scheme: light dark }` (0,1,0) regardless of which stylesheet
+ * the browser parses first — a consumer who links the companion before
+ * kostra.css must not silently lose their toggle.
+ *
+ * Wiring contract (README.md): the consumer sets `data-theme="light"` /
+ * `"dark"` on <html> (or any subtree root) and persists it; absent = follow
+ * the OS. kostra ships no JS — example.html shows one non-normative way.
+ */
+
+/* The document switch. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Subtree islands — a card, a preview pane, an email composer shown in the
+ * other scheme. Nothing competes at this specificity, and `color-scheme`
+ * inherits, so every `light-dark()` token under the island re-resolves. */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}

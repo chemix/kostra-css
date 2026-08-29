@@ -33,13 +33,23 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { collectPalettes, renderPalette, splicePalette } from "../scripts/palettes";
+import {
+  collectPalettes,
+  renderPalette,
+  renderTogglePatch,
+  splicePalette,
+} from "../scripts/palettes";
 
 const ROOT = resolve(import.meta.dir, "..");
 const CORE_CSS = pathToFileURL(join(ROOT, "public", "kostra.css")).href;
 const PLUGIN_CSS = pathToFileURL(
   join(ROOT, "src", "client", "plugins", "menubar", "plugin.css"),
 ).href;
+/** The shipped `theme-toggle` plugin, inlined verbatim into the probe page
+ *  below — the suite tests the real artifact, not a paraphrase of it. */
+const TOGGLE_CSS = await Bun.file(
+  join(ROOT, "src", "client", "plugins", "theme-toggle", "plugin.css"),
+).text();
 
 /** The stylesheet order under test. `adversarial` puts the plugin first. */
 type Order = "normal" | "adversarial";
@@ -220,20 +230,38 @@ describe.skipIf(view === null)("plugin layer cascade (rendered)", () => {
  *      `:root[data-theme]` rule out-specifies the zone's own `color-scheme`
  *      whichever stylesheet the engine parsed first (§8);
  *   4. plugin-beats-core and unlayered-beats-both still hold under the swapped
- *      palette, in light and dark, in both stylesheet orders.
+ *      palette, in light and dark, in both stylesheet orders;
+ *   5. the `<select>` chevron — the one token `color-scheme` cannot reach —
+ *      follows the toggle through the palette's generated `toggle-patch.css`,
+ *      and, as documented, does NOT follow a subtree island.
  *
- * The `[data-theme]` rules are inlined here as a four-line stand-in for the
- * `theme-toggle` add-on (TODO task 17), quoted from docs/palette-system.md §8.
- * When that plugin lands, point these <style> contents at its plugin.css.
+ * The `[data-theme]` rules come from the shipped
+ * `plugins/theme-toggle/plugin.css`, read off disk and inlined — this suite
+ * tests the artifact a consumer installs, so a change to it that breaks the
+ * toggle fails here.
  *
- * The attribute is set at page LOAD, not flipped at runtime, and that is a
- * finding rather than a convenience: in the backend this suite drives
- * (Chromium 151) a runtime `color-scheme` change does not re-resolve
- * `light-dark()` for elements that already exist — a node inserted after the
- * flip reads the new scheme, its siblings keep the old one. Only the *cascade*
- * half of a runtime flip is asserted below (the computed `color-scheme` on
- * <html>), because the paint half is the engine's to fix. Task 17 should carry
- * the note: an in-app toggle can need a reflow nudge on this engine.
+ * Both halves of a toggle are covered: pages loaded WITH the attribute (the
+ * server-rendered / anti-FOUC path) and the attribute flipped at RUNTIME on an
+ * already-painted document (what the example's button does).
+ *
+ * Task 15 recorded a suspicion that a runtime `color-scheme` change does not
+ * re-resolve `light-dark()` on nodes that already exist. It was tracked down
+ * while writing this suite and it is NOT an engine bug: kostra transitions
+ * `color` (150ms, `--transition-base`), and `getComputedStyle` during a
+ * running transition returns the interpolated frame — read one tick after the
+ * flip, an element mid-transition still reports the old color while an element
+ * with no transition already reports the new one. Wait for the animations to
+ * finish (`settle()` below) and every node re-resolves, in both directions and
+ * back to "system", on Chromium 151 (Bun.WebView) and 152 (CDP). No repaint
+ * nudge is needed in the plugin, and the assertions below are the standing
+ * guard for that.
+ *
+ * A second measurement trap, this one a property of custom properties:
+ * `getComputedStyle(el).getPropertyValue("--foo")` returns the *unresolved*
+ * `light-dark(a, b)` token stream in every scheme — the pair is resolved by
+ * the property that consumes it. Read tokens through a real declaration
+ * (`style.color = "var(--foo)"`), as the probes here do, or the measurement
+ * looks frozen while the page is in fact retinting.
  */
 
 /** Tokens probed end-to-end. Each is a plain `light-dark(#hex, #hex)` pair in
@@ -261,10 +289,16 @@ function hexPairs(body: string, names: string[]): Record<string, [string, string
 }
 
 /** The probe page: the spliced stylesheet, the menubar plugin, a consumer's
- *  unlayered utility and the toggle stand-in — plus one scope per scheme.
+ *  unlayered utility and a full theme-toggle install (plugin.css + the
+ *  palette's chevron patch) — plus one scope per scheme.
  *  `theme` is the `data-theme` the document loads with (`null` = follow the
  *  OS, the state a toggle must be able to return to). */
-function paletteFixture(cssHref: string, order: Order, theme: string | null): string {
+function paletteFixture(
+  cssHref: string,
+  order: Order,
+  theme: string | null,
+  patch: string,
+): string {
   const links = [
     `<link rel="stylesheet" href="${cssHref}">`,
     `<link rel="stylesheet" href="${PLUGIN_CSS}">`,
@@ -274,12 +308,13 @@ function paletteFixture(cssHref: string, order: Order, theme: string | null): st
   return `<!doctype html>
 <html${theme ? ` data-theme="${theme}"` : ""}><head><meta charset="utf-8"><title>kostra palette probe</title>
 <style>/* the consumer's unlayered utility */ .probe-unlayered { color: var(--destructive); }</style>
-<style>/* stand-in for the theme-toggle add-on — unlayered on purpose (§8) */
-:root[data-theme="dark"]  { color-scheme: dark; }
-:root[data-theme="light"] { color-scheme: light; }
-[data-theme="dark"]  { color-scheme: dark; }
-[data-theme="light"] { color-scheme: light; }
-</style>
+<style>/* the shipped theme-toggle plugin.css, verbatim — unlayered on purpose (§8),
+   and emitted BEFORE both <link>s so source order alone would lose it */
+${TOGGLE_CSS}
+/* …and the INSTALLED palette's generated toggle-patch.css, the other half of
+   the install: the chevron is a baked data URI, the one palette value
+   light-dark() cannot carry. */
+${patch}</style>
 ${links.join("\n")}
 </head>
 <body>
@@ -295,15 +330,17 @@ ${links.join("\n")}
       <a id="probe-plugin-island" class="menubar__item" href="#">plugin over core, dark</a>
     </div>
     <a id="probe-core-island" href="#">core, dark</a>
+    <select id="probe-chevron-island" class="select"><option>island</option></select>
     <div id="light-island" data-theme="light">nested back to light</div>
   </div>
+  <select id="probe-chevron" class="select"><option>document</option></select>
 </body></html>`;
 }
 
 /** Resolve the probed tokens in each scope and normalize the expected hexes in
  *  the same engine, so the comparison is rgb() against rgb(). */
 function readPalette(expected: unknown, tokens: string[]): string {
-  return `(() => {
+  return `(async () => {
   const EXPECT = ${JSON.stringify(expected)};
   const NAMES = ${JSON.stringify(tokens)};
   const norm = (value) => {
@@ -347,18 +384,49 @@ function readPalette(expected: unknown, tokens: string[]): string {
     pluginIsland: probe("probe-plugin-island"),
     coreIsland: probe("probe-core-island"),
     scheme: { loaded: scheme() },
+    // The chevron, in both scopes: the one token the toggle cannot flip on its
+    // own, so this reads the *patch*, not \`color-scheme\`.
+    chevron: getComputedStyle(document.getElementById("probe-chevron")).backgroundImage,
+    chevronIsland: getComputedStyle(document.getElementById("probe-chevron-island"))
+      .backgroundImage,
   };
 
-  // The cascade half of a runtime toggle: does the unlayered
+  // A runtime toggle, both halves. Cascade: does the unlayered
   // \`:root[data-theme]\` rule (0,2,0) win over the zone's neighbour
-  // \`:root { color-scheme: light dark }\` (0,1,0)? (The paint half is not
-  // asserted — see this file's header on runtime light-dark() invalidation.)
+  // \`:root { color-scheme: light dark }\` (0,1,0)? Paint: do the colors of
+  // nodes that ALREADY EXIST re-resolve, and do they come back?
+  // \`probe()\` reads elements present since load — never a fresh node, which
+  // would pick up the new scheme even if the old ones were stale.
+  //
+  // The read has to WAIT: kostra transitions \`color\` (150ms, --transition-base
+  // on .menubar__item and friends), and getComputedStyle during a running
+  // transition returns the interpolated frame — the old color, one tick after
+  // the flip. That is the whole of the "runtime flip does not re-resolve"
+  // suspicion recorded in task 15: a measurement artifact, not an engine bug.
+  const settle = async () => {
+    await Promise.all(
+      document.getAnimations().map((a) => a.finished.catch(() => {})),
+    );
+    await new Promise((r) => requestAnimationFrame(() => r()));
+  };
+  const painted = () => ({
+    core: probe("probe-core"),
+    plugin: probe("probe-plugin"),
+    unlayered: probe("probe-unlayered"),
+    island: probe("probe-core-island"),
+  });
   html.setAttribute("data-theme", "dark");
   out.scheme.dark = scheme();
+  await settle();
+  out.runtimeDark = painted();
   html.setAttribute("data-theme", "light");
   out.scheme.light = scheme();
+  await settle();
+  out.runtimeLight = painted();
   html.removeAttribute("data-theme");
   out.scheme.absent = scheme();
+  await settle();
+  out.runtimeAbsent = painted();
   if (loaded !== null) html.setAttribute("data-theme", loaded);
   return out;
 })()`;
@@ -368,6 +436,8 @@ describe.skipIf(view === null)("palette substitution (rendered)", () => {
   /** results[order][theme-at-load] */
   const results: Record<string, any> = {};
   const THEMES = [null, "dark"] as const;
+  /** The URL-encoded stroke hexes the installed palette's patch declares. */
+  let chevron: { light: string; dark: string };
 
   beforeAll(async () => {
     const palettes = await collectPalettes();
@@ -403,12 +473,25 @@ describe.skipIf(view === null)("palette substitution (rendered)", () => {
       ),
     };
 
+    // The other half of a theme-toggle install: the installed palette's
+    // generated chevron patch. Its two URIs are what the probes below expect,
+    // so a patch rendered from a *different* palette could not pass.
+    const patch = renderTogglePatch(monochrome);
+    if (!patch) {
+      throw new Error("monochrome's chevron color is mode-dependent — it must emit a patch");
+    }
+    const strokes = [...patch.matchAll(/stroke='(%23[0-9a-fA-F]{3,8})'/g)].map((m) => m[1]);
+    if (strokes.length !== 2 || strokes[0] === strokes[1]) {
+      throw new Error(`expected a light and a dark chevron in the patch, got ${strokes}`);
+    }
+    chevron = { light: strokes[0], dark: strokes[1] };
+
     for (const order of ["normal", "adversarial"] as const) {
       for (const theme of THEMES) {
         const name = `${order}-${theme ?? "os"}`;
         results[name] = await evaluatePage(
           `palette-${name}`,
-          paletteFixture(cssHref, order, theme),
+          paletteFixture(cssHref, order, theme, patch),
           readPalette(expected, PROBED_TOKENS),
         );
       }
@@ -417,6 +500,28 @@ describe.skipIf(view === null)("palette substitution (rendered)", () => {
 
   for (const order of ["normal", "adversarial"] as const) {
     describe(`${order} load order`, () => {
+      test("the chevron follows the toggle — via the palette's patch", () => {
+        // color-scheme cannot reach a baked data URI, so this is the patch
+        // doing the work. Loaded light: the light URI; loaded dark: the dark
+        // one, which the zone's own `prefers-color-scheme` override could not
+        // have produced in this (light-preferring) engine.
+        expect(results[`${order}-os`].chevron).toContain(chevron.light);
+        expect(results[`${order}-dark`].chevron).toContain(chevron.dark);
+      });
+
+      test("a select inside an island keeps the DOCUMENT's chevron", () => {
+        // The documented gap (§8, plugin README): the generated patch is
+        // :root-scoped, so the one baked URI does not follow a subtree island
+        // even though every other token under it does. Asserted rather than
+        // merely written down — if a later patch variant starts covering bare
+        // [data-theme], this test is where that decision surfaces.
+        expect(results[`${order}-os`].chevronIsland).toContain(chevron.light);
+        expect(results[`${order}-os`].island["--background"]).toBe(
+          results[`${order}-os`].expected.dark["--background"],
+        );
+        expect(results[`${order}-dark`].chevronIsland).toContain(chevron.dark);
+      });
+
       test("the spliced stylesheet actually loaded", () => {
         // 2 <style> + kostra + plugin. A 404'd file:// link would resolve
         // every token to nothing and make each comparison below vacuous.
@@ -467,6 +572,31 @@ describe.skipIf(view === null)("palette substitution (rendered)", () => {
         expect(scheme.dark).toBe("dark");
         expect(scheme.light).toBe("light");
         expect(scheme.absent).toBe("light dark"); // the way back to "system"
+      });
+
+      test("a runtime flip repaints nodes that already exist", () => {
+        // What the example's button does: set the attribute on an
+        // already-painted document. Every probe here is an element present
+        // since load, so this fails if `light-dark()` only re-resolved for
+        // freshly inserted nodes (the suspicion task 15 recorded; it does not
+        // reproduce on this backend — see the header).
+        for (const theme of ["os", "dark"] as const) {
+          const r = results[`${order}-${theme}`];
+          expect(r.runtimeDark.core).toBe(r.expected.dark["--primary"]);
+          expect(r.runtimeDark.plugin).toBe(r.expected.dark["--foreground"]);
+          expect(r.runtimeDark.unlayered).toBe(r.expected.dark["--destructive"]);
+          expect(r.runtimeLight.core).toBe(r.expected.light["--primary"]);
+          expect(r.runtimeLight.plugin).toBe(r.expected.light["--foreground"]);
+          expect(r.runtimeLight.unlayered).toBe(r.expected.light["--destructive"]);
+          // …and removing the attribute hands the document back to the OS
+          // (light in this headless engine) — the third state a toggle owes
+          // its user.
+          expect(r.runtimeAbsent.core).toBe(r.expected.light["--primary"]);
+          // An island keeps its own scheme through every document flip.
+          expect(r.runtimeDark.island).toBe(r.expected.dark["--primary"]);
+          expect(r.runtimeLight.island).toBe(r.expected.dark["--primary"]);
+          expect(r.runtimeAbsent.island).toBe(r.expected.dark["--primary"]);
+        }
       });
 
       test("plugin-beats-core still holds under the swapped palette", () => {

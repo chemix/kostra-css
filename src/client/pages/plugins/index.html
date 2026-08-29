@@ -18,6 +18,12 @@
     <link rel="stylesheet" href="../../plugins/titlebar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/toolbar/plugin.css" />
     <link rel="stylesheet" href="../../plugins/tree/plugin.css" />
+    <!-- theme-toggle is deliberately NOT linked here. It would be pointless:
+         this page's CSS goes through the bundler, which downlevels
+         `light-dark()` into a `prefers-color-scheme` polyfill that ignores
+         `color-scheme`, so the attribute would flip and nothing would retint.
+         Its demo runs in an <iframe> over the unprocessed kostra.css instead —
+         see the theme-toggle section. -->
     <style>
       /* Page-local chrome only — no design-system classes here. */
       .ds-page {
@@ -40,6 +46,17 @@
         background: none;
         padding: 0;
         font-size: inherit;
+      }
+      /* The theme-toggle demo runs in its own document (see that section for
+         why), so it needs a frame with a real height. */
+      .ds-frame {
+        display: block;
+        width: 100%;
+        height: 30rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card);
+        color-scheme: light dark;
       }
       /* Give the inline demo bar a frame so its full-width nature reads even
          though it is not the fixed footer variant. */
@@ -183,6 +200,7 @@
           <li><a href="#menubar">menubar</a></li>
           <li><a href="#splitter">splitter</a></li>
           <li><a href="#status-bar">status-bar</a></li>
+          <li><a href="#theme-toggle">theme-toggle</a></li>
           <li><a href="#titlebar">titlebar</a></li>
           <li><a href="#toolbar">toolbar</a></li>
           <li><a href="#tree">tree</a></li>
@@ -211,6 +229,13 @@
               still beat both. Both files open with the same
               <code>@layer kostra, kostra-plugins;</code> statement, so that
               order holds no matter which one the browser parses first.
+            </p>
+            <p style="margin: 0.6rem 0 0">
+              One documented exception:
+              <a href="#theme-toggle"><code>theme-toggle</code></a> touches
+              tokens rather than components, and unlayered core tokens beat
+              every layer — so its rules are appended <em>outside</em> the
+              layer block.
             </p>
           </div>
           <div class="ds-block">
@@ -288,6 +313,12 @@ app.css             your custom CSS — kostra never touches it</code></pre>
                 <td>Win32-style footer status bar — segmented panels for ambient app state.</td>
                 <td><span class="ds-tag">chrome, footer, layout, win32</span></td>
                 <td><code>2</code></td>
+              </tr>
+              <tr>
+                <td><a href="#theme-toggle">theme-toggle</a></td>
+                <td>Manual light/dark switch — a data-theme attribute flips color-scheme and the whole palette re-resolves.</td>
+                <td><span class="ds-tag">theming, dark-mode, color-scheme, add-on</span></td>
+                <td><code>1</code></td>
               </tr>
               <tr>
                 <td><a href="#titlebar">titlebar</a></td>
@@ -1103,6 +1134,113 @@ $ _</pre>
                 <tr><td><code>--busy</code></td><td>Dynamic state hook — indeterminate activity line (see JS:api above).</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- theme-toggle -->
+      <section class="ds-section" id="theme-toggle">
+        <h2>theme-toggle <span class="badge badge--secondary">@1</span></h2>
+        <p class="ds-section__hint">
+          A manual light/dark switch — the one plugin that draws nothing. Core
+          follows the OS; this add-on lets the user override it. Every
+          color-carrying token is one <code>light-dark(light, dark)</code> pair,
+          and <code>light-dark()</code> resolves against the element's used
+          <code>color-scheme</code>, which inherits — so flipping the scheme on
+          <code>&lt;html&gt;</code> re-resolves the whole palette. The plugin
+          knows <em>no palette value at all</em> and works with a palette it has
+          never seen. shadcn counterpart: <code>next-themes</code>, minus the JS.
+        </p>
+
+        <div class="ds-stage">
+          <div class="ds-block">
+            <p class="ds-block__label">Live demo (its own document)</p>
+            <iframe
+              class="ds-frame"
+              src="../plugins/theme-toggle/example.html"
+              title="theme-toggle demo — the plugin's own example.html"
+              loading="lazy"
+            ></iframe>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              That frame is the plugin's shipped <code>example.html</code>,
+              loaded as its own page. Two reasons, and the second one is a
+              warning worth carrying home: the toggle acts on a
+              <em>document</em>, so it needs one of its own here — and this
+              showcase page is <strong>bundled</strong>, while
+              <strong>Bun's CSS pipeline downlevels <code>light-dark()</code></strong>
+              into a <code>prefers-color-scheme</code> polyfill that ignores
+              <code>color-scheme</code> entirely. In bundled CSS the attribute
+              flips and nothing retints. The frame links the unprocessed
+              <code>kostra.css</code>, so it behaves like a real install.
+              Check your own build for <code>light-dark(</code> before wiring a
+              toggle — see the plugin README.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">JS:api — the wiring contract</p>
+            <p class="ds-section__hint" style="margin-bottom: 0.6rem">
+              One attribute, <code>data-theme</code>, on
+              <code>&lt;html&gt;</code> or on any subtree root.
+              <strong>Three</strong> states — the third is not garnish: a toggle
+              with no way back to <em>system</em> is a downgrade from the
+              default behavior.
+            </p>
+            <table class="table">
+              <tbody>
+                <tr><td><code>data-theme="light"</code></td><td>Forced light, whatever the OS says.</td></tr>
+                <tr><td><code>data-theme="dark"</code></td><td>Forced dark, whatever the OS says.</td></tr>
+                <tr><td><em>absent</em></td><td>Follow the OS (<code>prefers-color-scheme</code>) — core's own default.</td></tr>
+              </tbody>
+            </table>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Setting and persisting the attribute is the consumer's job —
+              kostra ships no JS. The demo's button, its
+              <code>localStorage</code> line and the inline
+              <code>&lt;head&gt;</code> script that applies the stored value
+              before first paint (no flash of the wrong scheme) are
+              <em>one non-normative way</em>.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">Install — unlayered, unlike every other plugin</p>
+            <pre class="ds-code"><code>/* kostra-plugins.css — OUTSIDE the @layer block, at the end of the file */
+:root[data-theme="dark"]  { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }   /* subtree islands */
+[data-theme="light"] { color-scheme: light; }</code></pre>
+            <p class="ds-section__hint" style="margin-top: 0.6rem">
+              Core's token block is <strong>unlayered</strong>, and unlayered
+              declarations sort after <em>every</em> named layer — so these
+              rules inside <code>@layer kostra-plugins</code> would silently do
+              nothing. (That is also why no plugin can retint core tokens from
+              inside its layer, and why palettes are a substitution zone rather
+              than an override file.) The <code>:root[data-theme]</code> form
+              (0,2,0) beats core's <code>:root</code> (0,1,0) whichever
+              stylesheet the browser parses first, so a companion linked
+              <em>before</em> <code>kostra.css</code> still toggles.
+            </p>
+          </div>
+
+          <div class="ds-block">
+            <p class="ds-block__label">The one leak — <code>--select-chevron</code></p>
+            <p class="ds-section__hint">
+              A <code>&lt;select&gt;</code> chevron is a
+              <code>background-image</code> data URI, and a data URI cannot read
+              a custom property — the stroke color is baked into the string. It
+              is the single palette value <code>light-dark()</code> cannot
+              carry, so installing this plugin also means appending the active
+              palette's generated
+              <code>palettes/&lt;id&gt;/toggle-patch.css</code> (also unlayered),
+              and regenerating it on every re-skin. The plugin manifest records
+              which palette it came from:
+              <code>theme-toggle @1 (palette: default @1)</code>. Known gap,
+              documented rather than papered over: the patch is
+              <code>:root</code>-scoped, so a <code>&lt;select&gt;</code> inside
+              a <code>data-theme</code> island keeps the document's chevron
+              color while every other token follows the island.
+            </p>
           </div>
         </div>
       </section>
