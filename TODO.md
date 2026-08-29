@@ -38,7 +38,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 12. [x] [Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`](#task-12)
 13. [x] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
 14. [x] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
-15. [ ] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
+15. [x] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
 16. [ ] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
 17. [ ] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
 18. [ ] [Showcase `/palettes` a aktualizace token dokumentace](#task-18)
@@ -49,12 +49,11 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 4 z 9** — návrh
+**Část B: 5 z 9** — návrh
 [`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
-(úkoly 11–12), knihovna palet založena (úkol 13) a build pipeline stojí
-(úkol 14: render/splice/emit + catalog + TOKENS + toggle-patch).
-Doporučené pořadí je číselné: 15 postaví
-knihovnu a její pojistky, 16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
+(úkoly 11–12), knihovna palet založena (úkol 13), build pipeline stojí
+(úkol 14) a validace hlídá celý řetěz (úkol 15: 53 testů). Zbývá:
+16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
 
 ---
 
@@ -581,7 +580,7 @@ regenerace je deterministická (dvojí spuštění = žádný diff).
 ---
 
 <a id="task-15"></a>
-## 15. [ ] Validace: skeleton invarianty + kaskádová sonda
+## 15. [x] Validace: skeleton invarianty + kaskádová sonda
 
 **Odkaz na návrh:** [§9 Implementation notes](./docs/palette-system.md#9-implementation-notes--assumptions),
 [§8 The cascade reality check](./docs/palette-system.md#8-manual-lightdark--the-theme-toggle-add-on).
@@ -609,6 +608,18 @@ Kaskádový test (chování, headless):
 
 **Hotovo, když:** `bun test` pokrývá výše uvedené a prochází; `bun run
 test:cascade` prochází na stroji s prohlížečem (a v CI s `CASCADE_REQUIRED=1`).
+
+> **Hotovo v této dávce.** Skeleton 13 → 29 testů: exact token set per paleta,
+> frontmatter validita, sources author-values-only, `light-dark()` tvar zóny
+> == `renderPalette(default)` byte-exact, skill strom / catalog / TOKENS ==
+> regenerace, chevron URI pro každou paletu. Parser v `scripts/palettes.ts`
+> zpevněn (maskComments, top-level `:root`, chevronDecl) — tři dřívější tiché
+> mis-parsy prokázány na HEAD logice a nyní hlasitě throwují (fixture testy).
+> Kaskádová sonda 9 → 24: monochrome splice v reálném enginu, 2 pořadí linků
+> × 2 témata, data-theme ostrovy, kontrolní skupina vs default. Sabotážní
+> matice 11 případů kouše. Celkem 53 pass / 2321 asercí. Engine nález pro
+> úkol 17: runtime flip `color-scheme` nepřerenderuje `light-dark()` na
+> existujících uzlech (headless Chromium) — ověřit v reálném prohlížeči.
 
 ---
 

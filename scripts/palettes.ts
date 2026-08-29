@@ -152,27 +152,88 @@ export interface Palette {
   chevron: { light: string; dark: string | null };
 }
 
-/** Everything before the first top-level `:root {` in palette.css is
- *  source-only prose and is dropped on render. */
+/** Blank out every `/* … *\/` comment, replacing each non-newline character
+ *  with a space. The result is the same length, line for line and column for
+ *  column, as the input — so an offset found in the mask indexes the original
+ *  string, and a match found in the mask can be applied to it.
+ *
+ *  This is what keeps prose from being parsed as code. A palette.css comment
+ *  is allowed to *talk about* `:root {`, `--select-chevron-color:` or a token
+ *  name (the shipped ones do), and none of those mentions may be mistaken for
+ *  the declaration the build is looking for. */
+function maskComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+}
+
+/** Everything before the top-level `:root` rule in palette.css is source-only
+ *  prose and is dropped on render.
+ *
+ *  The rule is located in the comment mask and must start at column 0: a
+ *  palette is exactly one top-level `:root` block (docs/palette-system.md §2),
+ *  and both "no rule" and "more than one" are author errors the build must
+ *  name rather than render something surprising from. */
 function paletteBody(css: string, id: string): string {
-  const at = css.indexOf(":root {");
-  if (at < 0) throw new Error(`palette ${id}: palette.css has no ':root {' rule`);
-  return css.slice(at).replace(/\s*$/, "\n");
+  const rules = [...maskComments(css).matchAll(/^:root\s*\{/gm)];
+  if (rules.length === 0) {
+    throw new Error(
+      `palette ${id}: palette.css has no top-level \`:root {\` rule ` +
+        `(it must start at column 0; a mention inside a comment does not count)`,
+    );
+  }
+  if (rules.length > 1) {
+    throw new Error(
+      `palette ${id}: palette.css must hold exactly one top-level \`:root\` rule, ` +
+        `found ${rules.length} — a palette is one block of light-dark() pairs ` +
+        `(docs/palette-system.md §2); the renderer would drop everything before the first`,
+    );
+  }
+  return css.slice(rules[0].index).replace(/\s*$/, "\n");
 }
 
 /** Top-level custom properties declared in the body (two-space indent —
- *  continuation lines of multi-line values are indented deeper). */
+ *  continuation lines of multi-line values are indented deeper). Read off the
+ *  comment mask, so a commented-out declaration does not count as declared. */
 function declaredTokens(body: string): string[] {
-  return [...body.matchAll(/^ {2}(--[a-z0-9-]+):/gm)].map((m) => m[1]);
+  return [...maskComments(body).matchAll(/^ {2}(--[a-z0-9-]+):/gm)].map((m) => m[1]);
+}
+
+/** Locate the one `--select-chevron-color` declaration in a palette body:
+ *  where it starts, where it ends (just past the newline that terminates it)
+ *  and its value.
+ *
+ *  The renderer inserts the derived `--select-chevron` at `end`, so this is
+ *  also the assertion that the insertion point exists: the declaration must be
+ *  a single two-space-indented one whose `;` ends its line. Anything else —
+ *  an unusual indent, a trailing comment, two declarations, or only a mention
+ *  in prose — is reported here, by name, instead of silently rendering a zone
+ *  with no chevron in it. */
+function chevronDecl(body: string, id: string): { end: number; value: string } {
+  const masked = maskComments(body);
+  const hits = [...masked.matchAll(/^ {2}--select-chevron-color:([^;]*);[^\S\n]*\n/gm)];
+  if (hits.length === 0) {
+    throw new Error(
+      masked.includes("--select-chevron-color")
+        ? `palette ${id}: --select-chevron-color must be a single declaration indented two ` +
+          `spaces inside the :root rule, ended by \`;\` at the end of its own line — the ` +
+          `derived --select-chevron is inserted directly after it and cannot be placed otherwise`
+        : `palette ${id}: --select-chevron-color is not declared`,
+    );
+  }
+  if (hits.length > 1) {
+    throw new Error(
+      `palette ${id}: --select-chevron-color is declared ${hits.length} times — ` +
+        `the derived --select-chevron has no single insertion point`,
+    );
+  }
+  const hit = hits[0];
+  return { end: hit.index + hit[0].length, value: hit[1].trim() };
 }
 
 /** Read the declared chevron color. A `light-dark()` pair is mode-dependent
  *  (the common case); a bare hex is mode-invariant and gets no dark override
  *  and no toggle patch (§8). */
 function parseChevron(body: string, id: string): Palette["chevron"] {
-  const decl = body.match(/^ {2}--select-chevron-color:\s*([^;]+);/m);
-  if (!decl) throw new Error(`palette ${id}: --select-chevron-color is not declared`);
-  const value = decl[1].trim();
+  const value = chevronDecl(body, id).value;
   const pair = value.match(
     /^light-dark\(\s*(#[0-9a-fA-F]{3,8})\s*,\s*(#[0-9a-fA-F]{3,8})\s*\)$/,
   );
@@ -184,22 +245,27 @@ function parseChevron(body: string, id: string): Palette["chevron"] {
 }
 
 /** Read every palette under src/client/palettes/, sorted by id (deterministic),
- *  validating each against the required token set. */
-export async function collectPalettes(): Promise<Palette[]> {
-  let entries: Awaited<ReturnType<typeof readdir>>;
+ *  validating each against the required token set.
+ *
+ *  `from` exists so the skeleton test can run the real collector over throwaway
+ *  fixture palettes and prove the author errors above are actually raised;
+ *  the build always uses the default. */
+export async function collectPalettes(from = srcDir): Promise<Palette[]> {
+  type Entry = { name: string; isDirectory(): boolean };
+  let entries: Entry[];
   try {
-    entries = await readdir(srcDir, { withFileTypes: true } as never);
+    entries = (await readdir(from, { withFileTypes: true })) as unknown as Entry[];
   } catch {
     return [];
   }
-  const dirs = (entries as unknown as { name: string; isDirectory(): boolean }[])
+  const dirs = entries
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
     .sort();
 
   const palettes: Palette[] = [];
   for (const dirName of dirs) {
-    const dir = `${srcDir}/${dirName}`;
+    const dir = `${from}/${dirName}`;
     const readme = Bun.file(`${dir}/README.md`);
     const css = Bun.file(`${dir}/palette.css`);
     if (!(await readme.exists()) || !(await css.exists())) continue;
@@ -249,14 +315,14 @@ export function renderPalette(
   const { light, dark } = palette.chevron;
 
   // The derived URI sits directly after the color it comes from, inside the
-  // same :root rule — colour and derivation never separated.
-  const tokens = palette.body.replace(
-    /^( {2}--select-chevron-color:[^;]*;\n)/m,
-    (_m, decl: string) => `${decl}  --select-chevron: ${chevronUri(light)};\n`,
-  );
-  if (tokens === palette.body) {
-    throw new Error(`palette ${palette.id}: could not place the derived --select-chevron`);
-  }
+  // same :root rule — colour and derivation never separated. The insertion
+  // point is located in the comment mask and its absence is an error there
+  // (chevronDecl), so this can neither land inside prose nor quietly no-op.
+  const at = chevronDecl(palette.body, palette.id).end;
+  const tokens =
+    palette.body.slice(0, at) +
+    `  --select-chevron: ${chevronUri(light)};\n` +
+    palette.body.slice(at);
 
   const darkBlock =
     dark === null
