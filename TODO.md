@@ -1,17 +1,25 @@
-# TODO: Plugin systém pro kostru
+# TODO: kostra — plugin systém & palety
 
-*Stav k 2026-07-22. Rozpracováno z návrhu
-[`docs/plugin-system.md`](./docs/plugin-system.md) do konkrétních,
-samostatně commitovatelných úkolů. Každý úkol odkazuje zpět na příslušnou
-sekci návrhu pro širší kontext.*
+*Rozpracováno z návrhů [`docs/plugin-system.md`](./docs/plugin-system.md)
+(část A, stav k 2026-07-22) a [`docs/palette-system.md`](./docs/palette-system.md)
+(část B, stav k 2026-08-29) do konkrétních, samostatně commitovatelných úkolů.
+Každý úkol odkazuje zpět na příslušnou sekci návrhu pro širší kontext.*
 
-**Cíl celku:** beyond-core, čistě CSS stavební bloky (footer/status bar,
-toolbar, titlebar…) **jednou vytvořené, kurátorované a dohledatelné**, aby je
-skill `kostra-css` znovu použil místo znovuvymýšlení. Core zůstává malý a
-zamrzlý; pluginy jsou defaultní růstová cesta. Kostra dál neposílá žádný JS
+**Cíl části A (pluginy):** beyond-core, čistě CSS stavební bloky (footer/status
+bar, toolbar, titlebar…) **jednou vytvořené, kurátorované a dohledatelné**, aby
+je skill `kostra-css` znovu použil místo znovuvymýšlení. Core zůstává malý
+a zamrzlý; pluginy jsou defaultní růstová cesta. Kostra dál neposílá žádný JS
 a nikdy „nevolá domů".
 
+**Cíl části B (palety):** „která barevná identita" se stává **pojmenovanou,
+verzovanou volbou udělanou jednou — při vendorování**. Hodnoty palety přistanou
+přímo v token bloku vendorované `kostra.css` jako její defaulty. Žádné
+přepínání za běhu. Core je plně tokenizovaný, shadcn kontrakt (názvy tokenů)
+zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
+
 ## Obsah
+
+### Část A — plugin systém
 
 1. [x] [Vrstva `@layer kostra.plugins` a pořadí vrstev](#task-1)
 2. [x] [Zdrojové rozvržení pluginů `src/client/plugins/<id>/`](#task-2)
@@ -24,15 +32,31 @@ a nikdy „nevolá domů".
 9. [x] [Graduace pravidel do `AGENTS.md` a `MAPPING.md`](#task-9)
 10. [x] [Růst katalogu: další pluginy (toolbar, titlebar, …)](#task-10)
 
-**Přehled:** 10 z 10 hotovo — plugin systém je kompletní: 8 pluginů live
-end-to-end (zdroj → build → skill → test), `/plugins` showcase, přispěvatelský
-návod i trvalá pravidla v referenční dokumentaci. Navíc opraven kaskádový bug
-architektury vrstev (sibling `kostra-plugins` místo vnořené `kostra.plugins`,
-load-order nezávislost).
+### Část B — palette/skin systém
+
+11. [ ] [Tokenizační sweep: žádná barva mimo token blok](#task-11)
+12. [ ] [Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`](#task-12)
+13. [ ] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
+14. [ ] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
+15. [ ] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
+16. [ ] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
+17. [ ] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
+18. [ ] [Showcase `/palettes` a aktualizace token dokumentace](#task-18)
+19. [ ] [Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`](#task-19)
+
+**Přehled:** **10 z 10 hotovo v části A** — plugin systém je kompletní:
+8 pluginů live end-to-end (zdroj → build → skill → test), `/plugins` showcase,
+přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
+kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
+`kostra.plugins`, load-order nezávislost).
+**Část B: 0 z 9** — návrh
+[`docs/palette-system.md`](./docs/palette-system.md) hotový, implementace
+nezačala. Doporučené pořadí je číselné: 11 → 12 připraví core, 13 → 15 postaví
+knihovnu a její pojistky, 16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
 
 ---
 
-## Společné zásady (platí pro všechny úkoly)
+## Společné zásady části A (pluginy)
 
 Přebráno z [`docs/plugin-system.md`](./docs/plugin-system.md), sekce
 [§1 Motivation](./docs/plugin-system.md#1-motivation),
@@ -345,3 +369,342 @@ do skillu, řádkem v katalogu a (kde dává smysl) demo na `/plugins`.
 > (`kostra-plugins`), order statement se opakuje v každém `plugin.css`
 > kvůli load-order nezávislosti a původní čtveřice pluginů bumpla na v2.
 > Katalog: 8 pluginů, testy 9 pass / 82 assertions.
+
+---
+
+# Část B — palette/skin systém
+
+*Rozpracováno z návrhu [`docs/palette-system.md`](./docs/palette-system.md).*
+
+## Společné zásady části B (palety)
+
+Přebráno z [§1 Motivation](./docs/palette-system.md#1-motivation),
+[§6 Boundaries](./docs/palette-system.md#6-boundaries--what-a-palette-owns)
+a [§9 Implementation notes](./docs/palette-system.md#9-implementation-notes--assumptions).
+
+- **Paleta se aplikuje při vendorování, ne za běhu.** Hodnoty přistanou přímo
+  v token bloku vendorované `kostra.css` jako její defaulty. Žádný runtime
+  přepínač skinů — to už je signál pro shadcn exit.
+- **Substituce, ne override.** Zóna v `kostra.css` mezi markery se vyměňuje
+  *celá*. Companion soubor typu `kostra-palette.css` je zamítnutý (částečná
+  paleta = chiméra ze dvou zdrojů pravdy, rozbitý one-block shadcn paste).
+- **Pravidlo pro `kostra.css` se upravuje na:** nikdo needituje `kostra.css`
+  **mimo markery palety**. Vše mimo zónu zůstává byte-srovnatelné s upstreamem.
+- **Kompletní sada tokenů, vždy.** Chybějící token nerenderuje default, ale
+  nic. Kontrakt generuje build do `palettes/TOKENS.md`.
+- **Názvy tokenů jsou zamrzlé** (shadcn kontrakt = migrační únikový východ).
+  Paleta, která potřebuje nový název tokenu, není paleta, ale změna core —
+  argumentuje se zvlášť.
+- **Zóna zůstává nezalayerovaná.** Nezalayerované deklarace přebíjejí *každou*
+  vrstvu — proto žádný plugin nemůže přebarvit core tokeny zevnitř
+  `@layer kostra-plugins` a proto musí být i `theme-toggle` nezalayerovaný.
+- **Paleta vlastní jen barvy** (včetně stínů a barvy chevronu). Radiusy, typo
+  a motion zůstávají core; `--splitter-size` a spol. jsou vstupy konzumenta,
+  ne tokeny palety.
+- **Freshness:** kostra nevolá domů. Re-vendor = *transplantace* zóny + nudge
+  (diff názvů tokenů, zmínka o novější verzi), nikdy tiché přepsání barev.
+
+---
+
+<a id="task-11"></a>
+## 11. [ ] Tokenizační sweep: žádná barva mimo token blok
+
+**Odkaz na návrh:** [§9 Implementation notes](./docs/palette-system.md#9-implementation-notes--assumptions),
+[§2 Required token set](./docs/palette-system.md#2-what-a-palette-is).
+
+**Kde:** `src/client/styles.css` (blok `:root` + dark blok + pravidlo
+`.badge--success`), následně `bun run build:css`.
+
+**Co:** Odstranit poslední barevné literály mimo token bloky, aby výměna zóny
+opravdu vyměnila *celý* vzhled. Struktura bloků se v tomto úkolu ještě nemění
+(dva bloky zůstávají) — jde čistě o tokenizaci:
+
+- `.badge--success` má `background: rgba(22, 128, 60, 0.12)` **bez dark
+  override** (živý bug: v dark módu se badge tónuje zelenou ze světlé palety).
+  Nahradit odvozením `color-mix(in oklab, var(--success) 12%, transparent)`.
+  Světlý render beze změny, tmavý se **záměrně mění** — v commitu to explicitně
+  pojmenovat (disciplína zamrzlého core).
+- `--select-chevron`: zavést `--select-chevron-color` (`#626760` / `#8a93a0`)
+  jako deklarovaný zdroj a data-URI z něj odvodit; ruční psaní URI se od teď
+  zakazuje (generování řeší úkol 14, tady stačí token + komentář, že URI je
+  z něj odvozené).
+- Projít zbytek souboru na hex/`rgba()`/`hsl()` mimo token bloky — po opravě
+  `.badge--success` nesmí zůstat žádný výskyt.
+- `--overlay`, `--surface-translucent`, `--ring-destructive` zůstávají
+  **explicitními tokeny** (alfy se mezi módy liší: 0.45/0.80, 0.34/0.04,
+  0.20/0.25) — neodvozovat.
+
+**Hotovo, když:** `grep -nE '#[0-9a-f]{3,8}|rgba?\(' src/client/styles.css`
+vrací jen řádky uvnitř `:root` / dark bloku; sync kopie jsou přegenerované;
+`bun test` prochází; změna dark vzhledu `.badge--success` je popsaná v commitu.
+
+---
+
+<a id="task-12"></a>
+## 12. [ ] Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`
+
+**Odkaz na návrh:** [§2 palette.css — the format](./docs/palette-system.md#2-what-a-palette-is),
+[§4 Consumer delivery](./docs/palette-system.md#4-consumer-delivery--the-substitution-zone).
+
+**Kde:** `src/client/styles.css`, hlavičkový komentář + oba token bloky.
+
+**Co:** Sloučit `:root` a `@media (prefers-color-scheme: dark)` do jednoho
+bloku barevných tokenů s páry `light-dark(<světlá>, <tmavá>)` a oddělit
+strukturu od identity:
+
+- **Mimo zónu** zůstává `:root { color-scheme: light dark; --radius*; --font-*;
+  --transition-*; font-family }`.
+- **Uvnitř zóny** je druhý `:root` blok s kompletní sadou barevných tokenů
+  (19 shadcn + 11 kostra rozšíření dle §2 návrhu), plus minimální
+  `@media (prefers-color-scheme: dark)` **jen pro `--select-chevron`** (data-URI
+  neumí číst custom property — jediný token, který `light-dark()` neunese).
+- Zónu ohraničit markery a manifestem:
+  `/* kostra palette: default @1 · origin: bundled */`,
+  `/* kostra:palette-begin */` … `/* kostra:palette-end */`.
+- Zóna **zůstává nezalayerovaná** a řadí se *za* strukturní `:root`.
+- Aktualizovat hlavičkový komentář souboru (co je zóna, že mimo ni se needituje)
+  a poznámku o podpoře `light-dark()` (evergreen od poloviny 2024, bez fallbacku
+  — stejná úroveň jako `:has()`/`color-mix()`/`@starting-style`).
+
+**Hotovo, když:** `styles.css` má jeden barevný blok + markery; render `/html`,
+`/preact` a `/plugins` je ve světlém i tmavém módu vizuálně shodný s předchozím
+stavem (ověřit v prohlížeči, ne jen testem); `bun run build:css`; `bun test`
+prochází.
+
+---
+
+<a id="task-13"></a>
+## 13. [ ] Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta
+
+**Odkaz na návrh:** [§2 What a palette is](./docs/palette-system.md#2-what-a-palette-is),
+[§3 Build & distribution topology](./docs/palette-system.md#3-build--distribution-topology).
+
+**Kde:** nový strom `src/client/palettes/<id>/`.
+
+**Co:** Ustanovit konvenci jedné palety a zdroj pravdy:
+
+| Soubor | Role | Do skillu? |
+|---|---|---|
+| `palette.css` | Kompletní sada barevných tokenů, jeden `:root`, páry `light-dark()` | ano (jako *vyrenderovaná* zóna) |
+| `README.md` | Frontmatter (`id`, `summary`, integer `version`, `tags`) + záměr palety + kontrastní tabulka | ano |
+
+- **`default` je zdrojem pravdy pro core barvy** — hodnoty se z `styles.css`
+  přestěhují do `src/client/palettes/default/palette.css` a build je zpátky
+  *splicuje* do zóny (úkol 14). `default` není speciální případ: prochází
+  stejným rendererem, validací i splicem jako každá jiná paleta.
+- Přidat aspoň jednu druhou paletu, aby knihovna nebyla teoretická a katalog
+  měl dva řádky — kandidát `monochrome` (čistá šeď, jeden modrý focus ring),
+  přesně dle checklistu z [§5](./docs/palette-system.md#5-skill-runtime-procedure)
+  včetně vypočtených kontrastů v README.
+
+**Hotovo, když:** existují ≥ 2 palety dle konvence, `default` obsahuje přesně
+dnešní hodnoty a build (úkol 14) z nich čte frontmatter i tokeny.
+
+---
+
+<a id="task-14"></a>
+## 14. [ ] Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`
+
+**Odkaz na návrh:** [§3 Build & distribution topology](./docs/palette-system.md#3-build--distribution-topology),
+[§8 The one leak](./docs/palette-system.md#8-manual-lightdark--the-theme-toggle-add-on).
+
+**Kde:** `scripts/palettes.ts` (nový), `package.json` (skript `build:palettes`,
+zařazení do `build` **před** `build:css`).
+
+**Co:** Po vzoru `scripts/plugins.ts`:
+
+- `collectPalettes()` — načte zdroje + frontmatter.
+- `renderPalette(id)` — vyrobí **zónu k vložení**: manifest, markery, token
+  blok, a **vygenerované** `--select-chevron` data-URI z
+  `--select-chevron-color` (světlé v `:root`, tmavé v minimálním media bloku).
+  Ruční URI se nikde nepíše.
+- `splicePalette(css, zone)` — nahradí obsah mezi markery. **Tuhle funkci
+  používá build i skill** (v konzumentském projektu je to tentýž úkon), takže
+  se substituční mechanismus otestuje při každém buildu.
+- Emit do `.claude/skills/kostra-css/palettes/`: `<id>/palette.css` (rendered),
+  `<id>/README.md`, `<id>/toggle-patch.css` (jen když je barva chevronu
+  mode-závislá — viz úkol 17), generovaný lean index `catalog.md`
+  (id · summary · tags · v) a generovaný `TOKENS.md` (povinná sada tokenů +
+  checklist pro generované palety).
+- Splice `default` do `src/client/styles.css`.
+
+**Hotovo, když:** `bun run build:palettes` naplní skill strom, `catalog.md`,
+`TOKENS.md` a přepíše zónu ve `styles.css`; `build` ho volá před `build:css`;
+regenerace je deterministická (dvojí spuštění = žádný diff).
+
+---
+
+<a id="task-15"></a>
+## 15. [ ] Validace: skeleton invarianty + kaskádová sonda
+
+**Odkaz na návrh:** [§9 Implementation notes](./docs/palette-system.md#9-implementation-notes--assumptions),
+[§8 The cascade reality check](./docs/palette-system.md#8-manual-lightdark--the-theme-toggle-add-on).
+
+**Kde:** `tests/skeleton.test.ts`, `tests/cascade.test.ts`.
+
+**Co:** Skeleton test (text a struktura):
+
+- zóna ve `styles.css` == `renderPalette("default")`; ruční editace uvnitř
+  markerů shodí test (fix = `bun run build:palettes`);
+- každá paleta definuje **přesně** sadu z `TOKENS.md` — nic nechybí, nic navíc;
+- vygenerované `--select-chevron` URI obsahuje URL-enkódovaný hex shodný
+  s deklarovaným `--select-chevron-color` (světlá i tmavá varianta);
+- `catalog.md` a `TOKENS.md` == to, co vyprodukuje regenerace; id palet unikátní;
+- ve `styles.css` existují oba markery a manifest řádek v definovaném tvaru;
+- **zóna je nezalayerovaná** (nevnořená do `@layer kostra`).
+
+Kaskádový test (chování, headless):
+
+- tokeny s `light-dark()` se defaultně rozpouštějí na světlé hodnoty;
+- s nainstalovaným `theme-toggle` (úkol 17) `[data-theme="dark"]` na `<html>`
+  přepne skutečné computed barvy, a to i v **adversariálním pořadí** stylů
+  (companion načtený první);
+- nezalayerovaná deklarace tokenu konzumenta pořád vyhrává nad zónou.
+
+**Hotovo, když:** `bun test` pokrývá výše uvedené a prochází; `bun run
+test:cascade` prochází na stroji s prohlížečem (a v CI s `CASCADE_REQUIRED=1`).
+
+---
+
+<a id="task-16"></a>
+## 16. [ ] Runtime procedura ve `SKILL.md`
+
+**Odkaz na návrh:** [§5 Skill runtime procedure](./docs/palette-system.md#5-skill-runtime-procedure),
+[§4](./docs/palette-system.md#4-consumer-delivery--the-substitution-zone),
+[§7 Freshness & re-vendoring](./docs/palette-system.md#7-freshness--re-vendoring).
+
+**Kde:** `.claude/skills/kostra-css/SKILL.md` (sekce „Install", nová sekce
+„Palettes", token tabulka v sekci „Tokens", úprava anti-patternu „Don't edit
+kostra.css in place" a odrážky „dynamic theming per user" v „When kostra is the
+wrong tool").
+
+**Co:** Zabudovat do skillu:
+
+- **Two-tier katalog** — číst `palettes/catalog.md`; na zásah **jen** složku
+  té palety.
+- **Instalační procedura:** uživatel o vzhled neřekl nic → hotovo, soubor nese
+  `default @1` (nenabízet menu palet, default je plnohodnotná odpověď); řekl →
+  katalog → zásah = splice zóny; bez zásahu = **generovaná paleta** dle
+  checklistu (kompletní sada, oba módy, kontrastní cíle v obou, sémantika
+  kontraktu, `origin: generated`, nabídnout uložení do repa konzumenta jako
+  `origin: local`).
+- **Manifest a markery** — tvar, tři originy, idempotence (výměna zóny, ne
+  append).
+- **Re-vendor = transplantace + nudge:** chybí markery → **stop a zeptat se**;
+  `default`/`bundled` → vzít nový soubor celý; jinak splicovat zachovanou zónu
+  do nového souboru, udělat diff **názvů** tokenů a chybějící nahlásit;
+  novější bundled verzi jen *zmínit*, nikdy tiše nepřepsat.
+- **Upravit anti-pattern**: editace `kostra.css` je zakázaná **mimo markery**;
+  přepis tokenů ve vlastním stylesheetu zůstává legitimní cesta pro drobnou
+  odchylku, paleta je pro celou identitu.
+- **Přepsat zastaralou větu o dark módu** na konci sekce „Tokens" (dnes:
+  „Dark mode is automatic via `@media (prefers-color-scheme: dark)` — every
+  token re-resolves, you do not write dark variants yourself."). Po úkolu 12
+  už dark hodnoty nejsou v media bloku, ale ve druhém argumentu `light-dark()`;
+  věta musí popsat nový tvar (a zmínit, že ruční přepínač je add-on
+  `theme-toggle`, ne core).
+
+**Hotovo, když:** `SKILL.md` má sekci „Palettes" s procedurou, checklistem pro
+generovanou paletu a re-vendor postupem; odkazuje na `palettes/catalog.md`
+a `palettes/TOKENS.md`; token tabulka ve skillu odpovídá nové struktuře
+(`light-dark()`, `--select-chevron-color`) a v souboru nezůstala žádná zmínka
+o dvou blocích.
+
+---
+
+<a id="task-17"></a>
+## 17. [ ] Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)
+
+**Odkaz na návrh:** [§8 Manual light/dark](./docs/palette-system.md#8-manual-lightdark--the-theme-toggle-add-on),
+[§10 rozhodnutí 16–19](./docs/palette-system.md#10-decision-log).
+
+**Kde:** `src/client/plugins/theme-toggle/`, `scripts/palettes.ts`
+(emit patche), `SKILL.md` (krok instalace).
+
+**Co:** Ruční přepínač světla/tmy jako **add-on**, ne core:
+
+- `plugin.css`: `:root[data-theme="dark"] { color-scheme: dark }` a světlý
+  protějšek + holé `[data-theme="…"]` varianty pro podstromové ostrůvky.
+  **Deklarace musí být nezalayerované** — nezalayerovaný core token blok
+  přebíjí každou vrstvu, takže tokenový override zevnitř `@layer
+  kostra-plugins` by nikdy nefungoval. Tvar `:root[data-theme]` (0,2,0) drží
+  i při obráceném pořadí `<link>`ů.
+- Díky `light-dark()` plugin **nezná žádnou hodnotu palety** — funguje i pro
+  paletu, kterou nikdy neviděl. Jediná výjimka je `--select-chevron`: build
+  emituje per paletu `palettes/<id>/toggle-patch.css` se stejnými
+  vygenerovanými URI pod `[data-theme]`; instalace pluginu připojí patch aktivní
+  palety, přeskinování ho **znovu vygeneruje** a manifest nese, ze které palety
+  patch pochází (`theme-toggle @1 (palette: monochrome @1)`).
+- `README.md`: wiring contract (`data-theme` na `<html>` nebo podstromu),
+  tři stavy — `light`, `dark`, **nepřítomný = podle OS**.
+- `example.html`: jedna **nenormativní** vanilla-JS cesta — tlačítko
+  `.btn--ghost.btn--icon`, `localStorage`, malý inline head skript proti
+  bliknutí (FOUC), cyklus přes všechny tři stavy.
+
+**Hotovo, když:** plugin je kompletní jako data, projde buildem, katalogem
+i skeleton testem; kaskádová sonda z úkolu 15 potvrdí, že přepínač skutečně
+mění computed barvy v obou pořadích načtení; `example.html` neobsahuje žádnou
+hardcoded barvu palety.
+
+---
+
+<a id="task-18"></a>
+## 18. [ ] Showcase `/palettes` a aktualizace token dokumentace
+
+**Odkaz na návrh:** [§3](./docs/palette-system.md#3-build--distribution-topology),
+[§6 Boundaries](./docs/palette-system.md#6-boundaries--what-a-palette-owns).
+
+**Kde:** nová stránka `src/client/pages/palettes/` + route v `src/server.ts`
+a entrypoint v `scripts/build.ts` (po vzoru `/plugins`); dále `/html`
+a `/preact` (token sekce) a `README.md`.
+
+**Co:** Statická galerie palet generovaná ze zdrojů: per paletu swatch řada
+(oba módy vedle sebe), frontmatter a kontrastní poznámky, plus vysvětlení, že
+volba je **vendor-time** a stránka je náhled, ne přepínač skinů v produktu.
+Demo `theme-toggle` patří na `/plugins` (jako ostatní pluginy). V `/html`
+a `/preact` aktualizovat popis tokenů (jeden blok, `light-dark()`,
+`--select-chevron-color`) — obě showcase musí zůstat v souladu.
+
+**Hotovo, když:** route `/palettes` běží v dev i ve statickém `dist/`; ukazuje
+všechny palety z katalogu; `/html` i `/preact` popisují token strukturu shodně
+a beze změny vzhledu komponent.
+
+---
+
+<a id="task-19"></a>
+## 19. [ ] Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`
+
+**Odkaz na návrh:** [§4](./docs/palette-system.md#4-consumer-delivery--the-substitution-zone),
+[§6](./docs/palette-system.md#6-boundaries--what-a-palette-owns),
+[§9](./docs/palette-system.md#9-implementation-notes--assumptions),
+[§10 Decision log](./docs/palette-system.md#10-decision-log).
+
+**Kde:** `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`, `README.md`.
+
+**Co:** Přesunout trvalá pravidla z designového artefaktu do referenční
+dokumentace:
+
+- `AGENTS.md` — **nejdřív opravit zastaralou odrážku v „CSS-first contract"**
+  (dnes: „`color-scheme: light dark` is set on `:root`; light values and dark
+  overrides (`prefers-color-scheme: dark`) live in the same file.") — po úkolu 12
+  jsou světlé i tmavé hodnoty v jednom bloku jako páry `light-dark()`; ve stejné
+  sekci sedí i formulace o nezalayerovaných „`:root`/dark blocích". Pak nová
+  sekce „Palettes": vendor-time substituce, markery + manifest,
+  upravené pravidlo „needituj `kostra.css` **mimo markery**", topologie
+  (`src/client/palettes/<id>/` → splice do `styles.css` + buildnutá podmnožina
+  ve skillu), pořadí buildu (`build:palettes` před `build:css`), rozdělení
+  „paleta vlastní barvy / core vlastní strukturu", **kaskádová poznámka**
+  (nezalayerované tokeny přebíjejí každou vrstvu → žádný plugin nepřebarví core
+  tokeny, `theme-toggle` je nezalayerovaný) a nové skeleton invarianty.
+- `MAPPING.md` — token tabulka po `light-dark()` restrukturalizaci, nový
+  `--select-chevron-color`, a **jednořádková poznámka k shadcn pastu**
+  (`light-dark()` blok jde vložit rovnou, ale shadcn `.dark` třída nic neudělá,
+  dokud se nepřidá `.dark { color-scheme: dark }`); názvy tokenů se nemění.
+- `CONTRIBUTING.md` — čtvrtý „bucket" / postup, jak přispět paletou: složka,
+  kompletní sada dle `TOKENS.md`, frontmatter, kontrastní tabulka v README,
+  `bun run build:palettes`, acceptance gates.
+- `README.md` — zmínka o paletách a routě `/palettes`.
+
+**Hotovo, když:** referenční dokumentace popisuje paletový kontrakt bez nutnosti
+číst návrh; `docs/palette-system.md` lze označit jako „Implemented"
+(obsah zůstává jako historický artefakt).
