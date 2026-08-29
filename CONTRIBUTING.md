@@ -1,17 +1,20 @@
 # Contributing to kostra
 
 kostra is a **single-file, pure-CSS design system** where the class name is
-the entire API. Two kinds of contribution keep it growing without bloating:
+the entire API. Three kinds of contribution keep it growing without bloating:
 
 - **Plugins** — the default growth path. Beyond-core, situational, pure-CSS
   building blocks (a status bar, a toolbar, a titlebar). New work almost always
   belongs here.
+- **Palettes** — a named color identity: the complete token set, both schemes,
+  applied at vendor time. New *colors* go here; new token *names* do not exist.
 - **Core** — the small, frozen set of primitives in `kostra.css`. Additions are
   possible but must be **explicitly argued**, never slipped in.
 
-Read [AGENTS.md](./AGENTS.md) for the architecture and
+Read [AGENTS.md](./AGENTS.md) for the architecture,
 [docs/plugin-system.md](./docs/plugin-system.md) for the plugin system's design
-and rationale.
+and rationale, and [docs/palette-system.md](./docs/palette-system.md) for the
+palette system's.
 
 ## Which bucket is my idea?
 
@@ -20,8 +23,9 @@ Decide this **before** writing code — it determines where the work goes:
 | Bucket | Test | Where it lives |
 |---|---|---|
 | **Core** | Pure CSS **and** a near-universal primitive (button, input, table…). | `src/client/styles.css`. Frozen by default — see below. |
-| **Plugin** | Pure CSS but *situational* — win32-flavored app chrome (status bar, toolbar, titlebar, menubar, breadcrumb, groupbox, tree via nested `<details>`, static splitter via CSS `resize`). | `src/client/plugins/<id>/`. |
-| **Out of scope → shadcn** | Needs shipped JavaScript (tab switching, tooltip, combobox, drag-to-resize, sortable columns, charts, rich editors). | Not kostra. Reach for [shadcn/ui](https://ui.shadcn.com). |
+| **Plugin** | Pure CSS but *situational* — win32-flavored app chrome (status bar, toolbar, titlebar, menubar, breadcrumb, groupbox, tree via nested `<details>`, static splitter via CSS `resize`), or an opt-in add-on like `theme-toggle`. | `src/client/plugins/<id>/`. |
+| **Palette** | A different **look**, not a different component: new values for the existing color tokens, in both schemes. | `src/client/palettes/<id>/`. |
+| **Out of scope → shadcn** | Needs shipped JavaScript (tab switching, tooltip, combobox, drag-to-resize, sortable columns, charts, rich editors), or runtime skin switching / per-user themes. | Not kostra. Reach for [shadcn/ui](https://ui.shadcn.com). |
 
 Native interactive HTML (`<details>`, `<dialog>`, native form controls) is fair
 game. **kostra-shipped JS is not** — that boundary is what keeps the clean
@@ -33,11 +37,17 @@ Requires [Bun](https://bun.sh).
 
 ```bash
 bun install
-bun run dev            # http://127.0.0.1:3032 — /, /html, /preact, /plugins
+bun run dev            # http://127.0.0.1:3032 — /, /html, /preact, /plugins,
+                       #   /palettes
 bun test               # skeleton invariants (must pass)
-bun run build          # build:css + build:plugins + static build into dist/
+bun run build          # build:palettes + build:css + build:plugins + static
+                       #   build into dist/
 ```
 
+- `bun run build:palettes` — renders `src/client/palettes/*` into the skill,
+  regenerates `palettes/catalog.md` + `palettes/TOKENS.md`, and splices the
+  `default` palette into the zone of `src/client/styles.css`. **It runs first**,
+  because `build:css` fans that file out.
 - `bun run build:css` — syncs `src/client/styles.css` → `public/kostra.css` +
   the skill copy (they must stay byte-identical; a test guards it).
 - `bun run build:plugins` — builds `src/client/plugins/*` into the skill and
@@ -52,7 +62,11 @@ that a plugin rule beats the core rule it targets, that a consumer's unlayered
 CSS beats both layers, and that neither depends on which stylesheet loads first
 (it runs both orders, including plugin-before-core). Expected colors are
 resolved from the live custom properties, so retuning a token cannot break it.
-Run it alone with `bun run test:cascade`.
+It does the same for palettes: `light-dark()` tokens resolve to the light half
+by default, a `monochrome`-spliced stylesheet really renders monochrome, and
+`theme-toggle` flips the computed colors under `[data-theme]` — in both
+stylesheet orders, on `<html>` and on a subtree island. Run it alone with
+`bun run test:cascade`.
 
 It needs `Bun.WebView` — Bun ≥ 1.4, plus an installed Chrome/Chromium/Edge/Brave
 on Linux and Windows (macOS uses system WebKit). Where that is missing the whole
@@ -174,6 +188,108 @@ because your frontmatter did.
 
 ---
 
+## Contributing a palette
+
+A palette is the project's **color identity**: the complete color token set,
+both schemes, applied **once at vendor time** by replacing the substitution zone
+of the consumer's `kostra.css`. It is data, like a plugin — source of truth is
+one folder, `src/client/palettes/<id>/`, and the build renders it.
+
+Colors only. Radii, type and motion are core-owned structure and live *outside*
+the zone. And the token **names are frozen** — they are the shadcn contract. If
+your look needs a name core does not have, that is a core change, argued
+separately; it is not a palette.
+
+### 1. Scaffold the folder
+
+```
+src/client/palettes/<id>/
+  palette.css     # the complete token set — one :root, light-dark() pairs
+  README.md       # frontmatter + the palette's intent + a computed contrast table
+```
+
+Read [`default`](./src/client/palettes/default/) for the reference shape (its
+README has a "What the renderer adds" section) and
+[`monochrome`](./src/client/palettes/monochrome/) for a palette that argues its
+own deviations.
+
+### 2. `palette.css` — author values only
+
+- **One top-level `:root` rule.** Prose above it is source-only and dropped on
+  render.
+- **Every token in [`palettes/TOKENS.md`](./.claude/skills/kostra-css/palettes/TOKENS.md),
+  and nothing else.** No partial palettes: a missing token does not fall back to
+  a default, the rule using it renders with *nothing*. Aliases count as
+  definitions (`--card-foreground: var(--foreground)` says "same color").
+- **Both modes, deliberately.** Every value is a `light-dark(<light>, <dark>)`
+  pair unless it is genuinely mode-invariant — and a dark mode that is the light
+  mode on a dark background is not a dark mode. Both halves get chosen.
+- **Contract semantics survive.** `--muted` is a *surface* and
+  `--muted-foreground` is *text*; `--accent` is a subtle hover surface that
+  `--accent-foreground` must read on; `--ring` must be visible against `--card`
+  and `--background`.
+- **Declare `--select-chevron-color`, never a data URI.** The build generates
+  `--select-chevron` (and the per-palette `toggle-patch.css`) from it; a test
+  asserts the URL-encoded hex matches.
+- **No zone machinery in the source** — no markers, no manifest line, no
+  generated chevron URI, no `@media (prefers-color-scheme: dark)` block. The
+  renderer adds exactly those; a test rejects them in the source.
+- `--overlay`, `--surface-translucent` and `--ring-destructive` are real
+  choices, not leftovers: their alphas differ per mode, and an overlay must
+  actually dim the page in **both**.
+
+### 3. `README.md` — frontmatter + a *computed* contrast table
+
+```markdown
+---
+id: monochrome
+summary: One-line description shown in the catalog.
+version: 1
+tags: [monochrome, neutral, high-contrast, greyscale]
+---
+```
+
+Same keys and rules as a plugin (`version` is a **monotonic integer**, bumped on
+any change). The body says what the palette is *for*, argues any deliberate
+deviation, and carries the contrast table — **computed, not asserted**. Never
+claim conformance you did not calculate. Targets, checked in **both** modes:
+
+| Pair | Target |
+|---|---|
+| `--foreground` on `--background` / `--card` / `--popover` / `--muted` | ≥ 7:1, never below 4.5:1 |
+| `--muted-foreground` on `--background` and `--card` | ≥ 4.5:1 (it carries real text) |
+| `--primary-foreground` on `--primary`, `--destructive-foreground` on `--destructive`, `--accent-foreground` on `--accent` | ≥ 4.5:1 |
+| `--border` on `--background` and `--card` | ≥ 1.5:1 (hairlines must be visible); `--border-soft` may go lower, it is a whisper by design |
+| `--success` / `--warning` / `--destructive` as text on `--background` | ≥ 4.5:1, and separated from each other by **lightness**, not hue alone |
+
+A number that misses its target is not automatically a rejection — but it must
+be *named* in the README as a known deviation, the way `default` names its two.
+
+### 4. Add it to the `/palettes` gallery
+
+The dev server and the static build generate the two-scheme preview for every
+palette they find (`/palettes/<id>/preview.html`, one palette-agnostic document
+over a `kostra.css` spliced with *your* zone) — but the page itself is
+hand-written. Add your palette's section to
+[`src/client/pages/palettes/index.html`](./src/client/pages/palettes/index.html):
+a catalog row mirroring `catalog.md`, the preview `<iframe>`, and the contrast
+table from your README.
+
+### 5. Build & verify
+
+```bash
+bun run build:palettes  # renders the skill subset, catalog.md, TOKENS.md
+bun run build:css       # only if the zone in styles.css changed (default only)
+bun test                # exact token set, frontmatter, chevron URIs, regen match
+```
+
+**Never hand-edit `palettes/catalog.md`, `palettes/TOKENS.md`, the rendered
+`palettes/<id>/palette.css`, `toggle-patch.css`, or the zone inside
+`src/client/styles.css`** — all five are generated. If they change, it is
+because your source did.
+
+---
+
 ## Contributing to core
 
 Core is **frozen by default** — the current primitive set is treated as done. A
@@ -198,6 +314,11 @@ When accepted, a core change touches several files together:
   helps).
 - `bun run build:css`, then `bun test`.
 
+A core change that adds a **color** token is the expensive kind: the token set
+is frozen precisely because *every* palette then has to define it (and
+`TOKENS.md`, being generated from the required set, changes under all of them).
+Use an existing token, or argue the addition on its own.
+
 ---
 
 ## Acceptance gates
@@ -213,6 +334,23 @@ A plugin PR is merge-ready when it:
 - [ ] documents a **JS:api / wiring contract** in `README.md` when it has
       dynamic state;
 - [ ] has a unique `id` / base class and a regenerated `catalog.md`.
+
+A palette PR is merge-ready when it:
+
+- [ ] **passes `bun test`**;
+- [ ] defines **exactly** the token set of `TOKENS.md` — nothing missing,
+      nothing extra;
+- [ ] chooses **both modes** deliberately — every value a `light-dark()` pair
+      unless it is genuinely mode-invariant;
+- [ ] keeps the **contract semantics** (surface vs text, no renamed or
+      repurposed token);
+- [ ] declares `--select-chevron-color` and **no hand-written data URI**;
+- [ ] carries **no zone machinery** in the source (no markers, no manifest, no
+      generated chevron block);
+- [ ] documents **computed** contrast numbers in `README.md` for both modes,
+      with any miss named as a known deviation;
+- [ ] has a unique `id`, well-formed frontmatter and a regenerated
+      `catalog.md` / `TOKENS.md` / skill subset.
 
 The maintainer merges, which is what keeps the catalog curated (and name
 uniqueness real). A stale install may reinvent a component that exists upstream

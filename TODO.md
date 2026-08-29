@@ -42,20 +42,19 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 16. [x] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
 17. [x] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
 18. [x] [Showcase `/palettes` a aktualizace token dokumentace](#task-18)
-19. [ ] [Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`](#task-19)
+19. [x] [Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`](#task-19)
 
 **Přehled:** **10 z 10 hotovo v části A** — plugin systém je kompletní:
 8 pluginů live end-to-end (zdroj → build → skill → test), `/plugins` showcase,
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 8 z 9** — návrh
-[`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
-(úkoly 11–12), knihovna palet založena (úkol 13), build pipeline stojí
-(úkol 14), validace hlídá celý řetěz (úkol 15), skill nese runtime
-proceduru (úkol 16), theme-toggle add-on je devátým pluginem (úkol 17)
-a `/palettes` showcase běží (úkol 18). Zbývá poslední: graduace
-dokumentace (úkol 19).
+**Část B: 9 z 9 hotovo** — palette systém je kompletní: plně tokenizovaný
+core s `light-dark()` substituční zónou, knihovna palet (`default`,
+`monochrome`) s buildem, validací a kaskádovou sondou, runtime procedura
+ve skillu, theme-toggle add-on jako devátý plugin, `/palettes` showcase
+a trvalá pravidla v referenční dokumentaci
+([`docs/palette-system.md`](./docs/palette-system.md) je Implemented).
 
 ---
 
@@ -768,7 +767,7 @@ a beze změny vzhledu komponent.
 ---
 
 <a id="task-19"></a>
-## 19. [ ] Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`
+## 19. [x] Graduace pravidel do `AGENTS.md`, `MAPPING.md`, `CONTRIBUTING.md`
 
 **Odkaz na návrh:** [§4](./docs/palette-system.md#4-consumer-delivery--the-substitution-zone),
 [§6](./docs/palette-system.md#6-boundaries--what-a-palette-owns),
@@ -804,3 +803,17 @@ dokumentace:
 **Hotovo, když:** referenční dokumentace popisuje paletový kontrakt bez nutnosti
 číst návrh; `docs/palette-system.md` lze označit jako „Implemented"
 (obsah zůstává jako historický artefakt).
+
+> **Hotovo v této dávce.** AGENTS.md: sekce „Palettes" v hustotě sekce
+> Plugins (zóna, topologie, sdílený splicePalette, build pořadí, re-vendor),
+> opravené CSS-first-contract věty na light-dark() realitu, commands blok,
+> theme-toggle výjimka, invarianty obou test suit. MAPPING.md: zóna jako
+> shadcn theme s `.dark { color-scheme: dark }` caveatem, chevron řádky,
+> palety bez řádků. CONTRIBUTING.md: paletový bucket se scaffoldem,
+> kontrastními cíli a acceptance gates; opravený build řádek. README:
+> strom, dev komentář, výčty. docs/palette-system.md označen Implemented
+> (2026-08-29), bez errata — nic nebylo překonáno. Routes test rozšířen na
+> všech pět stránek a přejmenován (sabotážně ověřen). Testy 59 pass / 2381
+> asercí. Zbývá mimo rozsah: navigační mezera na `/` (nelinkuje /plugins
+> ani /palettes) — samostatný drobný commit.
+

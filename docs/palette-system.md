@@ -1,7 +1,9 @@
 # Design: kostra palette/skin system
 
-**Status:** Design (not yet implemented) — tasks 11–19 in
-[`TODO.md`](../TODO.md).
+**Status:** Implemented (2026-08-29) — the durable rules have graduated to
+[`AGENTS.md`](../AGENTS.md), [`MAPPING.md`](../MAPPING.md) and
+[`CONTRIBUTING.md`](../CONTRIBUTING.md); this document is kept as the historical
+design artifact.
 **Date:** 2026-08-29
 
 This document captures the agreed design for kostra's palette (skin) system. It

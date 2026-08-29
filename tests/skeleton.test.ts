@@ -216,11 +216,16 @@ describe("kostra project", () => {
     }
   });
 
-  test("server.ts wires the three showcase routes", async () => {
+  test("server.ts wires every showcase route", async () => {
+    // One row per page the repo ships. The list has gone stale twice (once
+    // when /plugins landed, once for /palettes), each time silently — a
+    // showcase can only be *added* here, never quietly dropped.
     const code = await Bun.file("src/server.ts").text();
     expect(code).toContain('"/": index');
     expect(code).toContain('"/html": htmlShowcase');
     expect(code).toContain('"/preact": preactShowcase');
+    expect(code).toContain('"/plugins": pluginsShowcase');
+    expect(code).toContain('"/palettes": palettesShowcase');
   });
 
   test("distributed copies of kostra.css are in sync with the source", async () => {

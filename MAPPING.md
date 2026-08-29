@@ -7,6 +7,15 @@ even be written as a codemod).
 
 ## 1. Tokens
 
+Every color-carrying token is declared **once**, in the palette substitution
+zone of `kostra.css` (between `/* kostra:palette-begin */` and
+`/* kostra:palette-end */`), as a `light-dark(<light>, <dark>)` pair — both
+schemes side by side, no separate dark block. This file is
+**palette-independent**: swapping the zone for another palette re-colors the
+project but never adds, renames or repurposes a token, because the names *are*
+the shadcn contract. So the tables below hold whichever identity the project
+carries.
+
 ### Tokens of the shadcn contract — identity
 
 These tokens **are** the shadcn theme contract, name and semantics 1:1. No
@@ -42,7 +51,8 @@ them along itself (common shadcn themes add them anyway):
 | `--surface-translucent` | translucent surface for ghost/trigger states |
 | `--ring-destructive` | ring of destructive actions; shadcn handles it in the component (`focus-visible:ring-destructive/20`) |
 | `--overlay` | backdrop of a modal dialog's `::backdrop`; shadcn handles it in the component (`DialogOverlay`, `bg-black/50`) |
-| `--select-chevron` | SVG data-URI chevron for `.select`; shadcn handles it with an icon in the component (`ChevronDownIcon`) |
+| `--select-chevron-color` | stroke color of the `.select` chevron; the palette declares this one |
+| `--select-chevron` | SVG data-URI chevron for `.select`, **generated** from `--select-chevron-color` (never hand-written); shadcn handles it with an icon in the component (`ChevronDownIcon`) |
 | `--radius-pill` | equivalent of `rounded-full` |
 | `--font-sans`, `--font-mono` | map to `--font-sans`/`--font-mono` in `@theme` |
 | `--shadow-sm/-md/-lg` | map to the Tailwind shadow scale, or keep |
@@ -187,17 +197,26 @@ describes — and most of the win32 app chrome that plugins cover (status bar,
 toolbar, titlebar) has no shadcn counterpart at all, so on migration it is
 either kept as-is or replaced ad hoc.
 
-## 3. Kostra `:root` as a shadcn theme
+**Palettes** add no rows either, for the opposite reason: a palette only
+re-colors the tokens listed above, never renames one (§1).
 
-The `:root` + dark block from `kostra.css` **is** a finished shadcn theme —
-the project's visual identity survives the migration unchanged. In the target
-Tailwind v4 + shadcn project:
+## 3. The kostra palette zone as a shadcn theme
+
+The **palette zone** of `kostra.css` — everything between
+`/* kostra:palette-begin */` and `/* kostra:palette-end */`, i.e. one `:root`
+block of `light-dark()` pairs plus the small generated chevron override — **is**
+a finished shadcn theme. Whatever palette the project carries (the manifest on
+the zone's first line names it), that identity survives the migration
+unchanged, in one copy-paste. In the target Tailwind v4 + shadcn project:
 
 ```css
 /* globals.css of the target shadcn project */
 @import "tailwindcss";
 
-/* the :root + dark block from kostra.css goes here unchanged */
+/* the palette zone from kostra.css goes here unchanged */
+
+/* …plus this one line, or shadcn's `.dark` class does nothing: */
+.dark { color-scheme: dark; }
 
 @theme inline {
   --color-background: var(--background);
@@ -210,7 +229,15 @@ Tailwind v4 + shadcn project:
 }
 ```
 
+**The one caveat:** a `light-dark()` block themes correctly but follows the
+**OS**. shadcn drives dark mode with a `.dark` **class**, which changes nothing
+by itself here — hence the `.dark { color-scheme: dark }` line above, which
+makes every pair re-resolve under the class. (It is the same trick kostra's own
+`theme-toggle` plugin uses with `[data-theme]`.) Token *names* — the actual
+frozen contract — are untouched either way.
+
 During the transition, `kostra.css` and Tailwind can run side by side: kostra's
 component rules live in `@layer kostra`, so the consumer's unlayered Tailwind
-utilities deterministically override them. The token `:root`/dark blocks are
-unlayered — both sides see them.
+utilities deterministically override them. The palette zone is **unlayered** —
+both sides see it, and a token override in your own stylesheet still wins on
+source order.
