@@ -1,0 +1,85 @@
+/* kostra:palette-begin */
+/* kostra palette: monochrome @1 · origin: bundled */
+:root {
+  /* === Colors — shadcn theme contract ============================== */
+  --background: light-dark(#f4f4f4, #0d0d0d);
+  --foreground: light-dark(#171717, #e8e8e8);
+  --card: light-dark(#fcfcfc, #161616);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: light-dark(#1f1f1f, #ededed);
+  --primary-foreground: light-dark(#ffffff, #0d0d0d);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#ebebeb, #1d1d1d);
+  --muted-foreground: light-dark(#5c5c5c, #9a9a9a);
+  --accent: light-dark(#e3e3e3, #272727);
+  --accent-foreground: var(--primary);
+  --destructive: light-dark(#6f1d16, #d97b6e);
+  --destructive-foreground: light-dark(#ffffff, #0d0d0d);
+  --border: light-dark(#c2c2c2, #383838);
+  --input: var(--border);
+  --ring: light-dark(#b4cdf0, #24406b);
+
+  /* === kostra extensions (beyond the shadcn contract) ============== */
+  /* The state trio is the one place hue survives, because the alternative is
+   * losing the signal: a greyscale --destructive collapses into --primary and
+   * "Delete" stops looking different from "Save". The hues are washed back
+   * towards ink, and — per the generated-palette checklist — the three are
+   * also separated by LIGHTNESS, so the status dots still read for someone
+   * who sees no hue at all. */
+  --success: light-dark(#2f6042, #79b490);
+  --warning: light-dark(#8a6209, #e0c274);
+  --border-soft: light-dark(#dcdcdc, #242424);
+  --border-strong: light-dark(#8a8a8a, #4f4f4f);
+
+  /* Muted translucent surface (trigger buttons, ghost states). The alphas
+   * differ per scheme, so this is an explicit pair, not a derivation. */
+  --surface-translucent: light-dark(
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.05)
+  );
+
+  /* Focus ring color for destructive actions (counterpart of --ring). Tinted
+   * from --destructive, so the danger halo stays distinguishable from the
+   * neutral blue one. */
+  --ring-destructive: light-dark(rgba(111, 29, 22, 0.2), rgba(217, 123, 110, 0.25));
+
+  /* The ::backdrop surface under a modal dialog — dims the page. The light
+   * scheme darkens via --foreground, the dark one via --background, and the
+   * alphas differ too, so each half of the pair is its own expression. */
+  --overlay: light-dark(
+    color-mix(in oklab, var(--foreground) 45%, transparent),
+    color-mix(in oklab, var(--background) 80%, transparent)
+  );
+
+  /* Select chevron. A data-URI can't read a custom property, so the stroke
+   * color is baked into the string — the one palette value `light-dark()`
+   * cannot carry. --select-chevron-color is the declared source (same value
+   * as --muted-foreground today, but a palette may part them);
+   * --select-chevron is *derived* from it, with the hex URL-encoded as
+   * %23xxxxxx, which is why it needs the one remaining @media block below.
+   * Never hand-write the URI: change the color token and re-derive. */
+  --select-chevron-color: light-dark(#5c5c5c, #9a9a9a);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5c5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Shadows travel whole: the geometry is shared, only the ink changes. The
+   * default palette's shadows carry a faint blue cast; here they are neutral
+   * black, so nothing in the file has a hue it did not earn. */
+  --shadow-sm: 0 1px 2px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.25));
+  --shadow-md: 0 1px 2px light-dark(rgba(0, 0, 0, 0.13), rgba(0, 0, 0, 0.4));
+  --shadow-lg: 0 4px 14px light-dark(rgba(0, 0, 0, 0.09), rgba(0, 0, 0, 0.5)),
+    0 2px 4px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.35));
+}
+
+/* The single remaining scheme override in the file, and the only one there
+ * will ever be: the dark half of the derived chevron URI (see above). It lives
+ * inside the zone because it is palette data, and it disappears the day the
+ * chevron is drawn from tokens instead of a data-URI. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9a9a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+/* kostra:palette-end */

@@ -12,7 +12,8 @@
     "start": "bun src/server.ts",
     "build:css": "cp src/client/styles.css public/kostra.css && cp src/client/styles.css .claude/skills/kostra-css/kostra.css",
     "build:plugins": "bun scripts/plugins.ts",
-    "build": "bun run build:css && bun run build:plugins && bun scripts/build.ts",
+    "build:palettes": "bun scripts/palettes.ts",
+    "build": "bun run build:palettes && bun run build:css && bun run build:plugins && bun scripts/build.ts",
     "test": "bun test",
     "test:cascade": "bun test tests/cascade.test.ts"
   },

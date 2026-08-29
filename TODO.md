@@ -37,7 +37,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 11. [x] [Tokenizační sweep: žádná barva mimo token blok](#task-11)
 12. [x] [Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`](#task-12)
 13. [x] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
-14. [ ] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
+14. [x] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
 15. [ ] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
 16. [ ] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
 17. [ ] [Plugin `theme-toggle` (+ per-paletový `toggle-patch.css`)](#task-17)
@@ -49,10 +49,11 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 3 z 9** — návrh
+**Část B: 4 z 9** — návrh
 [`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
-(úkoly 11–12), knihovna palet založena (úkol 13: `default` + `monochrome`).
-Doporučené pořadí je číselné: 14 → 15 postaví
+(úkoly 11–12), knihovna palet založena (úkol 13) a build pipeline stojí
+(úkol 14: render/splice/emit + catalog + TOKENS + toggle-patch).
+Doporučené pořadí je číselné: 15 postaví
 knihovnu a její pojistky, 16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
 
 ---
@@ -537,7 +538,7 @@ dnešní hodnoty a build (úkol 14) z nich čte frontmatter i tokeny.
 ---
 
 <a id="task-14"></a>
-## 14. [ ] Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`
+## 14. [x] Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`
 
 **Odkaz na návrh:** [§3 Build & distribution topology](./docs/palette-system.md#3-build--distribution-topology),
 [§8 The one leak](./docs/palette-system.md#8-manual-lightdark--the-theme-toggle-add-on).
@@ -565,6 +566,17 @@ zařazení do `build` **před** `build:css`).
 **Hotovo, když:** `bun run build:palettes` naplní skill strom, `catalog.md`,
 `TOKENS.md` a přepíše zónu ve `styles.css`; `build` ho volá před `build:css`;
 regenerace je deterministická (dvojí spuštění = žádný diff).
+
+> **Hotovo v této dávce.** `scripts/palettes.ts` exportuje `collectPalettes()`,
+> čistý synchronní `renderPalette()`, `splicePalette()` (string transform,
+> throw na chybějící/přeházené markery), `renderTogglePatch()`,
+> `renderCatalog()`/`renderTokens()` a `emitPalettes()`. Prokázáno:
+> `render(default)` == zóna byte-identicky, round-trip
+> monochrome→default vrací původní bajty, dvojí běh = nulový drift.
+> `collectPalettes()` shodí build na neúplné sadě tokenů; `TOKENS.md`
+> se generuje ze stejného pole. Toggle-patch ověřen v prohlížeči v obou
+> pořadích linků (`:root[data-theme]` 0,2,0 přebíjí zónu oběma směry).
+> Známé subtree-island omezení patche zapsáno v jeho hlavičce → úkol 17.
 
 ---
 

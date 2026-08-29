@@ -26,7 +26,7 @@ export interface Plugin {
 
 /** Minimal frontmatter reader: the `key: value` block between the first two
  *  `---` fences. `tags: [a, b]` becomes an array; everything else is a string. */
-function parseFrontmatter(md: string): Record<string, string | string[]> {
+export function parseFrontmatter(md: string): Record<string, string | string[]> {
   const match = md.match(/^---\n([\s\S]*?)\n---/);
   if (!match) return {};
   const out: Record<string, string | string[]> = {};
