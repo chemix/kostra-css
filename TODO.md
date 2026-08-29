@@ -36,7 +36,7 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 
 11. [x] [Tokenizační sweep: žádná barva mimo token blok](#task-11)
 12. [x] [Jeden blok přes `light-dark()` + substituční zóna ve `styles.css`](#task-12)
-13. [ ] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
+13. [x] [Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta](#task-13)
 14. [ ] [Build `build:palettes`: render, splice, emit do skillu, `catalog.md` + `TOKENS.md`](#task-14)
 15. [ ] [Validace: skeleton invarianty + kaskádová sonda](#task-15)
 16. [ ] [Runtime procedura ve `SKILL.md` (vendor-time aplikace, generovaná paleta, re-vendor)](#task-16)
@@ -49,9 +49,10 @@ zůstává zamrzlý, vlastní paleta **přežije re-vendor** novější kostry.
 přispěvatelský návod i trvalá pravidla v referenční dokumentaci. Navíc opraven
 kaskádový bug architektury vrstev (sibling `kostra-plugins` místo vnořené
 `kostra.plugins`, load-order nezávislost).
-**Část B: 2 z 9** — návrh
+**Část B: 3 z 9** — návrh
 [`docs/palette-system.md`](./docs/palette-system.md) hotový, core připraven
-(úkoly 11–12: tokenizace + `light-dark()` zóna). Doporučené pořadí je číselné: 13 → 15 postaví
+(úkoly 11–12), knihovna palet založena (úkol 13: `default` + `monochrome`).
+Doporučené pořadí je číselné: 14 → 15 postaví
 knihovnu a její pojistky, 16 → 17 dodá runtime a add-on, 18 → 19 dokumentaci.
 
 ---
@@ -497,7 +498,7 @@ prochází.
 ---
 
 <a id="task-13"></a>
-## 13. [ ] Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta
+## 13. [x] Knihovna palet `src/client/palettes/<id>/` + `default` jako první paleta
 
 **Odkaz na návrh:** [§2 What a palette is](./docs/palette-system.md#2-what-a-palette-is),
 [§3 Build & distribution topology](./docs/palette-system.md#3-build--distribution-topology).
@@ -522,6 +523,16 @@ prochází.
 
 **Hotovo, když:** existují ≥ 2 palety dle konvence, `default` obsahuje přesně
 dnešní hodnoty a build (úkol 14) z nich čte frontmatter i tokeny.
+
+> **Hotovo v této dávce.** `default` extrahován verbatim ze zóny (30/30 tokenů
+> byte-shodných, prototyp rendereru reprodukuje zónu byte-identicky — kontrakt
+> pro úkol 14 zapsán v `default/README.md` § „What the renderer adds").
+> `monochrome` navržen s kompletní sadou a kontrasty nad cíli §5.4 (fg/bg
+> 16.3/15.9, min L* gap stavové trojice 6.9); stavové barvy si dle §5.3
+> ponechávají vymytý odstín (oxblood/moss/ochre), argumentováno v README.
+> Zdokumentovány dvě poctivé odchylky `default` palety (dark --border 1.41
+> pod cílem ≥1.5; success/warning odděleny jen odstínem) — kandidáti na
+> `default @2`, rozhodnutí maintainera.
 
 ---
 
