@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra — table</title>
+    <link rel="stylesheet" href="../kostra.css" />
+    <style>
+      body { padding: 2rem; max-width: 46rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Table</h1>
+    <p>
+      <code>.table</code> on a native <code>&lt;table&gt;</code> — a reading
+      table without an outer frame or zebra striping; rows are separated only
+      by bottom rules. Kostra does not handle overflow: wrap a wide table in
+      your own container with <code>overflow-x: auto</code>.
+    </p>
+
+    <table class="table">
+      <caption>Service overview — as of 2026-07-12.</caption>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Version</th>
+          <th>Environment</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>kostra</td>
+          <td><code>2.3.0</code></td>
+          <td>production</td>
+          <td><span class="status"><span class="dot dot--connected" aria-hidden></span> running</span></td>
+        </tr>
+        <tr>
+          <td>warpwrap</td>
+          <td><code>1.8.4</code></td>
+          <td>production</td>
+          <td><span class="status"><span class="dot dot--connecting" aria-hidden></span> deploying</span></td>
+        </tr>
+        <tr>
+          <td>billing-api</td>
+          <td><code>0.12.1</code></td>
+          <td>staging</td>
+          <td><span class="status"><span class="dot dot--error" aria-hidden></span> error</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Datagrid (.table--grid)</h2>
+    <p>
+      Kostra extension — a dense application grid: mono cells
+      with <code>tabular-nums</code>, vertical column rules, sticky header.
+      Sticky works inside <em>your</em> scroll container — give the wrapper
+      <code>max-height</code> + <code>overflow: auto</code>.
+    </p>
+
+    <div style="max-height: 13rem; overflow: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-sm)">
+      <table class="table table--grid">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Status</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>09:41:02</td><td>GET</td><td>/healthz</td><td>200</td><td>2 ms</td></tr>
+          <tr><td>09:41:07</td><td>GET</td><td>/api/sessions</td><td>200</td><td>38 ms</td></tr>
+          <tr><td>09:41:11</td><td>POST</td><td>/api/sessions</td><td>201</td><td>54 ms</td></tr>
+          <tr><td>09:41:19</td><td>GET</td><td>/api/sessions/8f31</td><td>200</td><td>21 ms</td></tr>
+          <tr><td>09:41:23</td><td>PATCH</td><td>/api/sessions/8f31</td><td>200</td><td>47 ms</td></tr>
+          <tr><td>09:41:30</td><td>GET</td><td>/api/metrics?range=1h</td><td>200</td><td>112 ms</td></tr>
+          <tr><td>09:41:34</td><td>DELETE</td><td>/api/sessions/2c77</td><td>204</td><td>33 ms</td></tr>
+          <tr><td>09:41:41</td><td>GET</td><td>/api/logs?tail=50</td><td>200</td><td>89 ms</td></tr>
+          <tr><td>09:41:48</td><td>POST</td><td>/api/deploy</td><td>202</td><td>641 ms</td></tr>
+          <tr><td>09:41:52</td><td>GET</td><td>/api/deploy/status</td><td>200</td><td>18 ms</td></tr>
+          <tr><td>09:41:57</td><td>GET</td><td>/api/deploy/status</td><td>200</td><td>17 ms</td></tr>
+          <tr><td>09:42:03</td><td>GET</td><td>/healthz</td><td>200</td><td>2 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

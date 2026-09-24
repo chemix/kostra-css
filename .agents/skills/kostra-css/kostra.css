@@ -1,0 +1,917 @@
+/*
+ * kostra — a minimalist CSS design system on top of native HTML elements.
+ *
+ * Drop this single file into a project (static HTML, Preact, React, Vue,
+ * anything) and use the classes. No JS hooks, no build steps.
+ *
+ * Tokens directly implement the shadcn theme contract (--background,
+ * --foreground, --primary, --ring, --radius, ...). Every color-carrying token
+ * lives in ONE :root block — the palette substitution zone below — where the
+ * value is a `light-dark(<light>, <dark>)` pair, so both schemes sit side by
+ * side instead of in a hand-synced `@media (prefers-color-scheme: dark)`
+ * override. That block is a finished shadcn theme, pasteable as one unit (one
+ * caveat: it follows the OS, so shadcn's own `.dark` class does nothing until
+ * you add `.dark { color-scheme: dark }`). Plus a few kostra extensions
+ * (--success, --warning, --border-soft, ...), clearly separated in the code.
+ *
+ * Structure vs identity. The first :root block below carries the
+ * mode-invariant structure — `color-scheme`, the radius scale, type, motion —
+ * and is core-owned; a palette never touches it. The zone that follows carries
+ * the identity. The rule for this file is: nobody edits kostra.css *outside*
+ * the palette markers.
+ *
+ * Support floor: `light-dark()` requires an evergreen engine (Chrome 123,
+ * Safari 17.5, Firefox 120 — all mid-2024). There is no fallback and none is
+ * offered; it is the same floor kostra already assumes for `:has()`,
+ * `color-mix()` and `@starting-style`.
+ *
+ * Component rules live in @layer kostra — the consumer's unlayered utilities
+ * (e.g. Tailwind) deterministically override them. Migration cheat sheet:
+ * MAPPING.md.
+ */
+
+/* Layer order, declared up front so it is independent of file load order:
+ * component rules live in `kostra`; plugins (the companion
+ * kostra-plugins.css) live in `kostra-plugins`, a *sibling* layer that sorts
+ * after core — so a plugin rule beats the core rule it targets on ordinary
+ * cascade terms. (The two must stay siblings: a nested `kostra.plugins`
+ * would lose to every rule written directly in `kostra`, whatever its
+ * specificity.) A consumer's unlayered utilities (e.g. Tailwind) still win
+ * over both. */
+@layer kostra, kostra-plugins;
+
+/* Structure — core-owned and mode-invariant, deliberately *outside* the
+ * palette zone. `color-scheme: light dark` is what makes every `light-dark()`
+ * pair below follow the OS preference; the rest is geometry, type and motion,
+ * which are not identity and which no palette may touch. */
+:root {
+  color-scheme: light dark;
+
+  /* === Radii — one number tunes the whole scale ==================== */
+  --radius: 0.5rem; /* 8px — panels, dropdowns */
+  --radius-sm: calc(var(--radius) - 2px); /* 6px — buttons, inputs */
+  --radius-xs: calc(var(--radius) - 4px); /* 4px — kbd, code */
+  --radius-lg: calc(var(--radius) + 6px); /* 14px — large floating panels */
+  --radius-pill: 999px;
+
+  /* === Type ======================================================== */
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* === Motion ====================================================== */
+  --transition-base: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease;
+  --transition-with-shadow: var(--transition-base), box-shadow 150ms ease;
+
+  font-family: var(--font-sans);
+}
+
+/* The palette substitution zone.
+ *
+ * Everything between the two markers below is ONE replaceable unit — the
+ * project's color identity, and the only region of this file that is expected
+ * to differ from upstream. The kostra-css skill swaps it wholesale at vendor
+ * time (replace between the markers; never append an override), and the
+ * manifest line inside records which identity landed here, so a re-vendor can
+ * transplant it into a newer kostra.css. Outside the markers this file is
+ * upstream kostra: keep it pristine.
+ *
+ * The zone stays UNLAYERED, like the token block it replaces. That is
+ * load-bearing, not cosmetic: unlayered declarations sort after every named
+ * layer, so no plugin could ever retint these tokens from inside
+ * @layer kostra-plugins — while a consumer's own unlayered
+ * `:root { --primary: … }` still wins on source order, exactly as documented.
+ */
+/* kostra:palette-begin */
+/* kostra palette: default @1 · origin: bundled */
+:root {
+  /* === Colors — shadcn theme contract ============================== */
+  --background: light-dark(#f4f4f2, #0e1014);
+  --foreground: light-dark(#171a1f, #e6e8eb);
+  --card: light-dark(#fbfbfa, #15181d);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: light-dark(#2458a6, #6aa3ff);
+  --primary-foreground: light-dark(#ffffff, #0e1014);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#f0f0ed, #1c2026);
+  --muted-foreground: light-dark(#626760, #8a93a0);
+  --accent: light-dark(#e7eefb, #1a2c47);
+  --accent-foreground: var(--primary);
+  --destructive: light-dark(#b42318, #ef5350);
+  --destructive-foreground: light-dark(#ffffff, #0e1014);
+  --border: light-dark(#c8c8c2, #2a2f37);
+  --input: var(--border);
+  --ring: light-dark(#e7eefb, #1a2c47);
+
+  /* === kostra extensions (beyond the shadcn contract) ============== */
+  --success: light-dark(#16803c, #4ade80);
+  --warning: light-dark(#a15c00, #fbbf24);
+  --border-soft: light-dark(#deded9, #232830);
+  --border-strong: light-dark(#8f928a, #3f4651);
+
+  /* Muted translucent surface (trigger buttons, ghost states). The alphas
+   * differ per scheme, so this is an explicit pair, not a derivation. */
+  --surface-translucent: light-dark(
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.04)
+  );
+
+  /* Focus ring color for destructive actions (counterpart of --ring). */
+  --ring-destructive: light-dark(rgba(180, 35, 24, 0.2), rgba(239, 83, 80, 0.25));
+
+  /* The ::backdrop surface under a modal dialog — dims the page. The light
+   * scheme darkens via --foreground, the dark one via --background, and the
+   * alphas differ too, so each half of the pair is its own expression. */
+  --overlay: light-dark(
+    color-mix(in oklab, var(--foreground) 45%, transparent),
+    color-mix(in oklab, var(--background) 80%, transparent)
+  );
+
+  /* Select chevron. A data-URI can't read a custom property, so the stroke
+   * color is baked into the string — the one palette value `light-dark()`
+   * cannot carry. --select-chevron-color is the declared source (same value
+   * as --muted-foreground today, but a palette may part them);
+   * --select-chevron is *derived* from it, with the hex URL-encoded as
+   * %23xxxxxx, which is why it needs the one remaining @media block below.
+   * Never hand-write the URI: change the color token and re-derive. */
+  --select-chevron-color: light-dark(#626760, #8a93a0);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23626760' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Shadows travel whole: the geometry is shared, only the ink changes. */
+  --shadow-sm: 0 1px 2px light-dark(rgba(16, 24, 40, 0.05), rgba(0, 0, 0, 0.25));
+  --shadow-md: 0 1px 2px light-dark(rgba(16, 24, 40, 0.12), rgba(0, 0, 0, 0.4));
+  --shadow-lg: 0 4px 14px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.5)),
+    0 2px 4px light-dark(rgba(15, 23, 42, 0.04), rgba(0, 0, 0, 0.35));
+}
+
+/* The single remaining scheme override in the file, and the only one there
+ * will ever be: the dark half of the derived chevron URI (see above). It lives
+ * inside the zone because it is palette data, and it disappears the day the
+ * chevron is drawn from tokens instead of a data-URI. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+/* kostra:palette-end */
+
+/*
+ * All rules below live in the `kostra` layer. The consumer's unlayered styles
+ * (e.g. Tailwind utilities) deterministically override them; the token :root
+ * blocks above (structure and palette zone alike) stay unlayered so both sides
+ * can see them.
+ */
+@layer kostra {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+
+  a {
+    color: var(--primary);
+  }
+
+  code {
+    background: var(--muted);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.1rem 0.35rem;
+  }
+
+  /* === Button (.btn) — shadcn-inspired ============================== */
+  .btn {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--foreground);
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 500;
+    gap: 0.4rem;
+    height: 2.1rem;
+    justify-content: center;
+    line-height: 1;
+    padding: 0 0.85rem;
+    text-decoration: none;
+    transition: var(--transition-with-shadow);
+    white-space: nowrap;
+  }
+
+  .btn:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .btn > svg {
+    flex: 0 0 auto;
+    height: 1rem;
+    width: 1rem;
+  }
+
+  .btn--default {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+    color: var(--primary-foreground);
+  }
+  .btn--default:hover {
+    background: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+    border-color: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+  }
+
+  .btn--secondary {
+    background: var(--secondary);
+    border-color: var(--border-soft);
+    color: var(--secondary-foreground);
+  }
+  .btn--secondary:hover {
+    background: var(--border-soft);
+  }
+
+  .btn--destructive {
+    background: var(--destructive);
+    border-color: var(--destructive);
+    box-shadow: var(--shadow-md);
+    color: var(--destructive-foreground);
+  }
+  .btn--destructive:hover {
+    background: color-mix(in oklab, var(--destructive) 88%, var(--foreground));
+    border-color: color-mix(in oklab, var(--destructive) 88%, var(--foreground));
+  }
+  .btn--destructive:focus-visible {
+    box-shadow: 0 0 0 3px var(--ring-destructive);
+  }
+
+  .btn--outline {
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn--outline:hover {
+    background: var(--muted);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn--ghost {
+    background: transparent;
+  }
+  .btn--ghost:hover {
+    background: var(--muted);
+    color: var(--primary);
+  }
+
+  .btn--link {
+    background: transparent;
+    color: var(--primary);
+    height: auto;
+    padding: 0;
+  }
+  .btn--link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .btn--link:focus-visible {
+    border-color: transparent;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Sizes */
+  .btn--sm {
+    font-size: 0.8rem;
+    gap: 0.32rem;
+    height: 1.8rem;
+    padding: 0 0.65rem;
+  }
+  .btn--lg {
+    font-size: 0.92rem;
+    height: 2.5rem;
+    padding: 0 1.25rem;
+  }
+  .btn--icon {
+    padding: 0;
+    width: 2.1rem;
+  }
+  .btn--icon.btn--sm {
+    width: 1.8rem;
+  }
+  .btn--icon.btn--lg {
+    width: 2.5rem;
+  }
+
+  /* === Button group ================================================= */
+  .btn-group {
+    align-items: center;
+    display: inline-flex;
+  }
+  .btn-group--vertical {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .btn-group > .btn {
+    border-radius: 0;
+    position: relative;
+  }
+  .btn-group > .btn:hover,
+  .btn-group > .btn:focus-visible {
+    z-index: 1;
+  }
+  .btn-group:not(.btn-group--vertical) > .btn + .btn {
+    margin-left: -1px;
+  }
+  .btn-group:not(.btn-group--vertical) > .btn:first-child {
+    border-bottom-left-radius: var(--radius-sm);
+    border-top-left-radius: var(--radius-sm);
+  }
+  .btn-group:not(.btn-group--vertical) > .btn:last-child {
+    border-bottom-right-radius: var(--radius-sm);
+    border-top-right-radius: var(--radius-sm);
+  }
+  .btn-group--vertical > .btn + .btn {
+    margin-top: -1px;
+  }
+  .btn-group--vertical > .btn:first-child {
+    border-top-left-radius: var(--radius-sm);
+    border-top-right-radius: var(--radius-sm);
+  }
+  .btn-group--vertical > .btn:last-child {
+    border-bottom-left-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-sm);
+  }
+  .btn-group__separator {
+    align-self: stretch;
+    background: var(--border);
+    flex: 0 0 auto;
+    width: 1px;
+  }
+  .btn-group--vertical > .btn-group__separator {
+    height: 1px;
+    width: auto;
+  }
+
+  /* === Input (.input) =============================================== */
+  .input {
+    background: var(--card);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-sm);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.9rem;
+    height: 2.1rem;
+    padding: 0 0.75rem;
+    transition: var(--transition-with-shadow);
+    width: 100%;
+  }
+  .input:hover {
+    border-color: var(--border-strong);
+  }
+  .input:focus-visible,
+  .input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+  .input:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* kostra extensions (shadcn Input has a single size) */
+  .input--sm {
+    font-size: 0.84rem;
+    height: 1.8rem;
+    padding: 0 0.6rem;
+  }
+  .input--lg {
+    font-size: 0.98rem;
+    height: 2.5rem;
+    padding: 0 0.9rem;
+    border-radius: var(--radius);
+  }
+
+  /* === Select (.select) ============================================= */
+  /* Visual twin of .input on top of a native <select>; the native arrow
+   * is replaced by the chevron from the --select-chevron token. */
+  .select {
+    appearance: none;
+    background: var(--card);
+    background-image: var(--select-chevron);
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-sm);
+    color: var(--foreground);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    height: 2.1rem;
+    padding: 0 2.1rem 0 0.75rem;
+    transition: var(--transition-with-shadow);
+    width: 100%;
+  }
+  .select:hover {
+    border-color: var(--border-strong);
+  }
+  .select:focus-visible,
+  .select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+  .select:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* kostra extensions (shadcn Select has a single size) */
+  .select--sm {
+    background-position: right 0.6rem center;
+    font-size: 0.84rem;
+    height: 1.8rem;
+    padding: 0 1.9rem 0 0.6rem;
+  }
+  .select--lg {
+    background-position: right 0.9rem center;
+    font-size: 0.98rem;
+    height: 2.5rem;
+    padding: 0 2.4rem 0 0.9rem;
+    border-radius: var(--radius);
+  }
+
+  /* === Textarea (.textarea) ========================================= */
+  /* Visual twin of .input for multi-line text. No size variants
+   * (matching shadcn Textarea) — height is driven by rows/min-height. */
+  .textarea {
+    background: var(--card);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-sm);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 0.9rem;
+    min-height: 6.5rem; /* ~4 rows */
+    padding: 0.45rem 0.75rem;
+    resize: vertical; /* horizontal resize breaks the layout */
+    transition: var(--transition-with-shadow);
+    width: 100%;
+  }
+  .textarea:hover {
+    border-color: var(--border-strong);
+  }
+  .textarea:focus-visible,
+  .textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+  .textarea:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Progressive enhancement: the textarea grows with content; max-height
+   * only here so it doesn't limit manual resize in other browsers. */
+  @supports (field-sizing: content) {
+    .textarea {
+      field-sizing: content;
+      max-height: 16rem;
+    }
+  }
+
+  /* === Card (.card) ================================================= */
+  /* A bare .card with direct children is a full-fledged card — the
+   * rhythm below takes care of vertical spacing. The .card__* anatomy
+   * (shadcn vocabulary: CardHeader/CardTitle/CardDescription/CardAction/
+   * CardFooter) is an optional add-on. Kostra deliberately has no
+   * CardContent equivalent — a direct child of the card plays its role. */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--card-foreground);
+    padding: 1.25rem 1.4rem;
+  }
+  .card > * + * {
+    margin-top: 0.6rem;
+  }
+  /* Heading reset for a bare card. Structured markup uses
+   * .card__title; the selector stays for backward compatibility. */
+  .card > h1,
+  .card > h2,
+  .card > h3 {
+    margin-top: 0;
+  }
+
+  /* Header: a single-column grid; with .card__action, :has() switches
+   * to 1fr auto and the action sits on the right across both rows
+   * (title + description), like shadcn CardHeader with CardAction. The
+   * column and gap appear only with an action — without one, the
+   * zero-width auto track would still keep the column-gap. */
+  .card__header {
+    display: grid;
+    row-gap: 0.25rem;
+  }
+  .card__header:has(.card__action) {
+    column-gap: 0.75rem;
+    grid-template-columns: 1fr auto;
+  }
+  .card__header > :not(.card__action) {
+    grid-column: 1;
+  }
+  .card__action {
+    align-self: start;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+  }
+
+  .card__title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0;
+  }
+
+  .card__description {
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  /* Action footer — alignment and gap match .dialog__footer. Full-bleed:
+   * negative margins pull the top rule out to the card edges (the look
+   * of shadcn CardFooter with border-t) and the footer takes over the
+   * card's bottom padding; the margin shorthand also overrides the
+   * .card > * + * rhythm. */
+  .card__footer {
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin: 1rem -1.4rem -1.25rem;
+    padding: 1rem 1.4rem 1.25rem;
+  }
+
+  /* === Table (.table) =============================================== */
+  /* A reading table on top of a native <table> — shadcn Table
+   * semantics. No outer frame or zebra striping; rows are separated
+   * only by a --border-soft bottom rule. Responsiveness is the
+   * consumer's job: wrap an overflowing table in a container with
+   * overflow-x: auto (kostra doesn't force scrolling). */
+  .table {
+    border-collapse: collapse;
+    caption-side: bottom;
+    font-size: 0.9rem;
+    width: 100%;
+  }
+
+  /* The rule is carried by the cell, not the <tr>: a collapsed border
+   * on a row is owned by the table, and under a sticky header
+   * (.table--grid) it would slide away with the content on scroll. */
+  .table th,
+  .table td {
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .table thead th {
+    color: var(--muted-foreground);
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+
+  /* Last row without a rule (shadcn [&_tr:last-child]:border-0). */
+  .table tbody tr:last-child th,
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* shadcn hover:bg-muted/50 — half strength via color-mix. */
+  .table tbody tr:hover {
+    background: color-mix(in oklab, var(--muted) 50%, transparent);
+  }
+
+  .table caption {
+    color: var(--muted-foreground);
+    font-size: 0.84rem;
+    margin-top: 0.75rem;
+    text-align: left;
+  }
+
+  /* kostra extension (shadcn has no counterpart — its DataTable is a
+   * TanStack component, not a style). A dense application grid for
+   * logs, records, and metrics: compact cells, mono data with
+   * tabular-nums, vertical column rules, sticky header. No zebra here
+   * either — hover and rules are enough, keeping the quiet technical
+   * look. */
+  .table--grid {
+    /* Separate instead of collapse: the sticky header must carry its
+     * rules along; collapsed borders would stay with the table and
+     * scroll away. */
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .table--grid th,
+  .table--grid td {
+    padding: 0.375rem 0.5rem;
+  }
+
+  /* Vertical column rules — between all adjacent cells, including
+   * the row header (<th scope="row">) → td transition. */
+  .table--grid :is(th, td) + :is(th, td) {
+    border-left: 1px solid var(--border-soft);
+  }
+
+  /* Data in mono with tabular-nums — digits line up in columns.
+   * The header stays sans: labels aren't data, and the sans/mono
+   * contrast separates the two layers even at small sizes. */
+  .table--grid td {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Row header (<th scope="row">) in tbody: size matches td, but it
+   * deliberately stays sans with weight 500 — it's a label cell, not
+   * a data cell, so it carries the same sans/mono contrast as thead. */
+  .table--grid tbody th {
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* Sticky holds inside the consumer's scroll container (max-height +
+   * overflow: auto); --background covers the rows passing underneath. */
+  .table--grid thead th {
+    background: var(--background);
+    font-size: 0.76rem;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  /* === Dropdown menu (details/summary) ============================== */
+  .menu {
+    position: relative;
+  }
+
+  .menu summary {
+    align-items: center;
+    background: var(--surface-translucent);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--font-mono);
+    height: 1.8rem;
+    justify-content: center;
+    list-style: none;
+    padding: 0 0.6rem;
+    transition: var(--transition-base);
+  }
+
+  .menu[open] summary,
+  .menu summary:hover,
+  .menu summary:focus-visible {
+    background: var(--card);
+    border-color: var(--border-soft);
+    color: var(--primary);
+    outline: none;
+  }
+
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu__popup {
+    background: var(--popover);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    color: var(--popover-foreground);
+    min-width: 9rem;
+    padding: 0.3rem;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    z-index: 40;
+  }
+
+  /* A .btn inside .menu__popup behaves as a menu item. */
+  .menu__popup .btn {
+    border-radius: var(--radius-xs);
+    font-size: 0.84rem;
+    font-weight: 400;
+    gap: 0.5rem;
+    height: 1.8rem;
+    justify-content: flex-start;
+    padding: 0 0.6rem;
+    width: 100%;
+  }
+
+  .menu__popup .btn:hover,
+  .menu__popup .btn:focus-visible {
+    background: var(--accent);
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--accent-foreground);
+  }
+
+  .menu__popup .btn:disabled {
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+
+  /* === Dialog (.dialog) ============================================= */
+  /* Native <dialog> — the second floating surface next to .menu__popup.
+   * Opening/closing is purely native: dialog.showModal() and
+   * <form method="dialog">; kostra ships no JS. */
+  .dialog {
+    background: var(--popover);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    color: var(--popover-foreground);
+    max-width: 32rem;
+    padding: 1.25rem 1.4rem;
+    transition: opacity 150ms ease, translate 150ms ease;
+    width: calc(100% - 2rem);
+  }
+
+  /* Vertical rhythm and heading reset match .card. */
+  .dialog > * + * {
+    margin-top: 0.6rem;
+  }
+  .dialog > h1,
+  .dialog > h2,
+  .dialog > h3 {
+    margin-top: 0;
+  }
+
+  /* Dims the page under the modal. */
+  .dialog::backdrop {
+    background: var(--overlay);
+  }
+
+  /* Subtle open animation: @starting-style supplies the first-render
+   * state after showModal(). Deliberately open-only — a close animation
+   * would need a transition on display/overlay with allow-discrete
+   * (fragile across browsers), and close should be instant. */
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      translate: 0 0.4rem;
+    }
+  }
+
+  /* Action row aligned right; maps to shadcn DialogFooter. */
+  .dialog__footer {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+
+  /* === Status dot =================================================== */
+  /* kostra extension (shadcn has no counterpart) */
+  .status {
+    align-items: center;
+    color: var(--muted-foreground);
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    gap: 0.5rem;
+  }
+
+  .dot {
+    background: var(--muted-foreground);
+    border-radius: var(--radius-pill);
+    display: inline-block;
+    height: 0.6rem;
+    width: 0.6rem;
+  }
+
+  .dot--connecting {
+    background: var(--warning);
+    animation: kostra-pulse 1s infinite;
+  }
+  .dot--connected,
+  .dot--ok {
+    background: var(--success);
+  }
+  .dot--idle,
+  .dot--disconnected {
+    background: var(--muted-foreground);
+  }
+  .dot--error,
+  .dot--danger {
+    background: var(--destructive);
+  }
+
+  @keyframes kostra-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* === Key cap (.kbd) =============================================== */
+  .kbd {
+    background: var(--muted);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xs);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0.22rem 0.34rem;
+  }
+
+  /* === Badge (.badge) =============================================== */
+  .badge {
+    background: var(--muted);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-pill);
+    color: var(--muted-foreground);
+    display: inline-flex;
+    font-size: 0.7rem;
+    font-weight: 650;
+    line-height: 1;
+    padding: 0.22rem 0.42rem;
+    white-space: nowrap;
+  }
+
+  .badge--default {
+    background: var(--primary);
+    border-color: transparent;
+    color: var(--primary-foreground);
+  }
+
+  /*
+   * Border --border-soft (shadcn has transparent): --secondary aliases
+   * --muted, which in kostra nearly blends into --background/--card —
+   * without a border the badge would disappear. Same reason as for the
+   * bare .badge.
+   */
+  .badge--secondary {
+    background: var(--secondary);
+    border-color: var(--border-soft);
+    color: var(--secondary-foreground);
+  }
+
+  .badge--outline {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+
+  .badge--destructive {
+    background: var(--destructive);
+    border-color: transparent;
+    color: var(--destructive-foreground);
+  }
+
+  /* kostra extension (shadcn Badge has no success variant). The tint is
+   * derived from --success rather than written as a literal, so it follows
+   * the token in both schemes — a hardcoded light-mode green used to bleed
+   * into dark mode, which had no override for it. */
+  .badge--success {
+    background: color-mix(in oklab, var(--success) 12%, transparent);
+    border-color: transparent;
+    color: var(--success);
+  }
+}

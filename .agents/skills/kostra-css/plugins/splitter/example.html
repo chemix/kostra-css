@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kostra plugin — splitter</title>
+    <!-- Core kostra + the plugin companion. In a real project the plugin CSS
+         lives in kostra-plugins.css; here we link the plugin file directly.
+         Paths resolve from the shipped skill layout (plugins/splitter/):
+         ../../kostra.css is the skill's core copy. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <style>
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      main {
+        padding: 2rem;
+        max-width: 52rem;
+      }
+      /* Page-local: the frame around the split. The plugin paints nothing —
+         it divides a surface the consumer already drew — so the demo draws
+         one. */
+      .demo-frame {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      /* Page-local: the height. The plugin ships none on purpose. */
+      .demo-split {
+        height: 17rem;
+      }
+      /* Page-local: padding lives on the pane CONTENT, not on the plugin, so
+         a flush list can sit in one pane and a padded form in the other. */
+      .demo-body {
+        padding: 0.9rem 1rem;
+      }
+      .demo-list {
+        margin: 0;
+        padding: 0.4rem;
+        list-style: none;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--muted-foreground);
+      }
+      .demo-list li {
+        padding: 0.18rem 0.45rem;
+        border-radius: var(--radius-xs);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .demo-list li:hover {
+        background: var(--muted);
+        color: var(--foreground);
+      }
+      .demo-log {
+        margin: 0;
+        padding: 0.7rem 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        line-height: 1.7;
+        color: var(--muted-foreground);
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>splitter</h1>
+      <p>
+        A two-pane split where the <strong>first pane is user-resizable</strong>
+        — drag the small grip in its bottom-right corner. The drag is native
+        CSS <code>resize</code>: the browser draws the grip, tracks the pointer
+        and writes the new size. There is <strong>no wiring contract</strong>,
+        no <code>JS:api</code> and no <code>&lt;script&gt;</code> on this page.
+      </p>
+      <p>
+        The grip is a platform widget, so it looks slightly different in every
+        browser, and there is <strong>no keyboard path</strong> to it. Sizing
+        must stay a convenience here; if it is essential to your app, that is
+        JS territory (shadcn's <code>Resizable</code>).
+      </p>
+
+      <h2>Side by side</h2>
+      <!-- The frame and the height are the consumer's; `--splitter-*` sets
+           the starting width and the clamp the user drags between. -->
+      <div class="demo-frame">
+        <div
+          class="splitter demo-split"
+          style="--splitter-size: 14rem; --splitter-min: 7rem; --splitter-max: 26rem"
+        >
+          <aside class="splitter__pane splitter__pane--resizable">
+            <ul class="demo-list">
+              <li>index.html</li>
+              <li>styles.css</li>
+              <li>a-deliberately-long-file-name-that-clips.tsx</li>
+              <li>server.ts</li>
+              <li>package.json</li>
+              <li>tsconfig.json</li>
+              <li>README.md</li>
+              <li>LICENSE</li>
+              <li>bun.lockb</li>
+              <li>.gitignore</li>
+              <li>vite.config.ts</li>
+              <li>Dockerfile</li>
+            </ul>
+          </aside>
+
+          <section class="splitter__pane">
+            <div class="demo-body">
+              <h3 style="margin-top: 0">Detail</h3>
+              <p>
+                The remainder pane takes whatever the sized pane leaves. Both
+                panes are <code>overflow: auto</code>, so long content
+                <em>scrolls inside the pane</em> instead of pushing the divider
+                off-screen — try shrinking the left pane until the file names
+                clip.
+              </p>
+              <p>
+                Drag past <code>7rem</code> or <code>26rem</code> and the clamp
+                holds: <code>--splitter-min</code> and
+                <code>--splitter-max</code> bound the inline size the browser
+                writes.
+              </p>
+              <p>
+                The panes themselves are pure layout — transparent, no padding,
+                no border. The frame around this split and the padding on this
+                text are page-local CSS.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <h2>Stacked</h2>
+      <!-- Same component, one modifier: `resize: vertical` on the top pane
+           and the divider moves to its bottom edge. -->
+      <div class="demo-frame">
+        <div
+          class="splitter splitter--vertical demo-split"
+          style="--splitter-size: 8rem; --splitter-min: 3rem; --splitter-max: 13rem"
+        >
+          <div class="splitter__pane splitter__pane--resizable">
+            <div class="demo-body">
+              <h3 style="margin-top: 0">Editor</h3>
+              <p>
+                <code>.splitter--vertical</code> stacks the panes and switches
+                the sized one to <code>resize: vertical</code> — the same three
+                custom properties now mean height.
+              </p>
+            </div>
+          </div>
+
+          <div class="splitter__pane">
+            <pre class="demo-log">
+$ bun run build
+  build:css     synced 2 copies
+  build:plugins built 8 plugin(s)
+  bundling      pages/html
+  bundling      pages/preact
+  bundling      pages/plugins
+  done          dist/ in 214ms
+$ bun test
+  9 pass, 0 fail
+$ _</pre>
+          </div>
+        </div>
+      </div>
+
+      <h2>Markup</h2>
+      <p>
+        Two rules to remember: put <code>--resizable</code> on the
+        <strong>first</strong> pane (native <code>resize</code> only grows a box
+        toward its own corner), and give <code>.splitter</code> a height — the
+        plugin ships none.
+      </p>
+    </main>
+  </body>
+</html>

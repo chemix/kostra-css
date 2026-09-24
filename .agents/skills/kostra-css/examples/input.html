@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra — inputs</title>
+    <link rel="stylesheet" href="../kostra.css" />
+    <style>
+      body { padding: 2rem; max-width: 32rem; }
+      .field { display: grid; gap: 0.35rem; margin-bottom: 1rem; }
+      .field label { color: var(--muted-foreground); font-size: 0.84rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Inputs</h1>
+
+    <div class="field">
+      <label for="small">Small</label>
+      <input id="small" class="input input--sm" placeholder="Small input" />
+    </div>
+
+    <div class="field">
+      <label for="default">Default</label>
+      <input id="default" class="input" placeholder="Default input" />
+    </div>
+
+    <div class="field">
+      <label for="large">Large</label>
+      <input id="large" class="input input--lg" placeholder="Large input" />
+    </div>
+
+    <div class="field">
+      <label for="disabled">Disabled</label>
+      <input id="disabled" class="input" placeholder="Disabled" disabled />
+    </div>
+
+    <div class="field">
+      <label for="token">With submit</label>
+      <input id="token" class="input input--lg" type="password" placeholder="TOKEN" />
+      <button class="btn btn--default" style="margin-top: 0.4rem">Connect</button>
+    </div>
+
+    <h1>Select</h1>
+
+    <div class="field">
+      <label for="env">Default</label>
+      <select id="env" class="select">
+        <option>Production</option>
+        <option>Staging</option>
+        <option>Development</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="env-sm">Small / Large (kostra extension)</label>
+      <select id="env-sm" class="select select--sm">
+        <option>Small select</option>
+      </select>
+      <select id="env-lg" class="select select--lg">
+        <option>Large select</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="env-disabled">Disabled</label>
+      <select id="env-disabled" class="select" disabled>
+        <option>Production</option>
+      </select>
+    </div>
+
+    <h1>Textarea</h1>
+
+    <div class="field">
+      <label for="note">Default</label>
+      <textarea id="note" class="textarea" placeholder="Deployment note…"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="note-disabled">Disabled</label>
+      <textarea id="note-disabled" class="textarea" placeholder="Disabled" disabled></textarea>
+    </div>
+  </body>
+</html>

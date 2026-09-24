@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra — dialog</title>
+    <link rel="stylesheet" href="../kostra.css" />
+    <style>
+      body { padding: 2rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Dialog</h1>
+    <p>
+      Built on native <code>&lt;dialog&gt;</code> — opened via
+      <code>showModal()</code>, closed via
+      <code>&lt;form method="dialog"&gt;</code>. Kostra ships only the CSS;
+      the only JS is the one-line open handler on the trigger button.
+    </p>
+
+    <button
+      class="btn btn--outline"
+      type="button"
+      onclick="document.getElementById('demo-dialog').showModal()"
+    >
+      Open dialog
+    </button>
+
+    <dialog class="dialog" id="demo-dialog">
+      <h3 style="margin: 0">Restart server?</h3>
+      <p style="margin: 0; color: var(--muted-foreground)">
+        Active sessions will be disconnected. The server comes back up
+        within a few seconds.
+      </p>
+      <form method="dialog" class="dialog__footer">
+        <button class="btn btn--outline" value="cancel">Cancel</button>
+        <button class="btn btn--default" value="restart">Restart</button>
+      </form>
+    </dialog>
+  </body>
+</html>

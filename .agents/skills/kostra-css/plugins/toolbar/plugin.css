@@ -1,0 +1,173 @@
+/*
+ * kostra plugin: toolbar (v2)
+ *
+ * A win32-flavored application toolbar — a horizontal strip of flat
+ * icon/text buttons that sits under a titlebar or menubar and above the
+ * content. Groups are separated by hairlines, a spacer pushes trailing
+ * items to the far end. Pure CSS; the class name is the whole API.
+ *
+ * Layer: kostra-plugins (a sibling of `kostra`, declared after it in
+ * kostra.css, so it sorts after core regardless of load order — a rule here
+ * beats the core rule it targets, while a consumer's unlayered utilities
+ * still win over both). Uses core kostra tokens only — no dependency on
+ * any other plugin, so append-order is irrelevant.
+ *
+ * Dynamic aspect (wiring contract, see README.md): the pressed/toggled
+ * state is read from `aria-pressed="true"` (or the `.toolbar__button--active`
+ * class); the disabled state from `:disabled` / `[aria-disabled="true"]`.
+ * The consumer flips those however their stack likes. kostra ships no JS —
+ * example.html shows one non-normative way.
+ */
+
+/* Layer order, repeated here so it holds whichever file the browser parses
+ * first: layer order is fixed at first registration, and this file may load
+ * before kostra.css. Repeating the statement is a no-op. */
+@layer kostra, kostra-plugins;
+
+@layer kostra-plugins {
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem 0.4rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    /* A strip stays a strip: it scrolls rather than reflows. Opt into
+     * wrapping with .toolbar--wrap. */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  /* Let the strip reflow onto more rows on narrow viewports instead of
+   * scrolling sideways. */
+  .toolbar--wrap {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  /* --- Buttons ------------------------------------------------------
+   * Flat by default (no border, no fill) — chrome, not page content. The
+   * frame only appears on hover/focus/pressed, the classic toolbar feel. */
+  .toolbar__button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: 1.85rem;
+    padding: 0 0.6rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--foreground);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: var(--transition-base);
+  }
+
+  .toolbar__button > svg {
+    flex: 0 0 auto;
+    height: 1rem;
+    width: 1rem;
+  }
+
+  .toolbar__button:hover {
+    background: var(--muted);
+    border-color: var(--border-soft);
+  }
+
+  .toolbar__button:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  /* Held down — sunken, the win32 tell. */
+  .toolbar__button:active {
+    background: var(--accent);
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+    box-shadow: inset 0 1px 2px
+      color-mix(in oklab, var(--foreground) 14%, transparent);
+  }
+
+  /* Square variant for a bare icon. */
+  .toolbar__button--icon {
+    padding: 0;
+    width: 1.85rem;
+  }
+
+  /* --- Toggled state (wiring contract) ------------------------------
+   * `aria-pressed="true"` is the contract (it is what a screen reader reads
+   * too); `--active` is the class alias for markup that can't carry the
+   * attribute. Both render the same latched, sunken button. */
+  .toolbar__button[aria-pressed="true"],
+  .toolbar__button--active {
+    background: var(--accent);
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+    color: var(--accent-foreground);
+    box-shadow: inset 0 1px 2px
+      color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+
+  .toolbar__button[aria-pressed="true"]:hover,
+  .toolbar__button--active:hover {
+    background: color-mix(in oklab, var(--accent) 80%, var(--foreground));
+  }
+
+  /* A latched (or held-down) button must still show the keyboard focus ring.
+   * The pressed/active rules tie with the plain `:focus-visible` rule on
+   * specificity and win on source order, which would drop the ring entirely —
+   * so compose the two shadows here instead of letting one replace the
+   * other. */
+  .toolbar__button:active:focus-visible,
+  .toolbar__button[aria-pressed="true"]:focus-visible,
+  .toolbar__button--active:focus-visible {
+    border-color: var(--primary);
+    box-shadow:
+      inset 0 1px 2px color-mix(in oklab, var(--foreground) 10%, transparent),
+      0 0 0 3px var(--ring);
+    outline: none;
+  }
+
+  .toolbar__button:disabled,
+  .toolbar__button[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* --- Structure ----------------------------------------------------- */
+
+  /* Vertical hairline between groups. Works on an empty element or on
+   * <hr> / a role="separator" span. */
+  .toolbar__separator {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 1px;
+    margin: 0.2rem 0.35rem;
+    padding: 0;
+    border: 0;
+    background: var(--border-soft);
+  }
+
+  /* A cluster of related items that must stay together when the strip
+   * wraps. Optional — a plain sequence of buttons is fine. */
+  .toolbar__group {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  /* Flexible gap: everything after it is pushed to the far end. */
+  .toolbar__spacer {
+    flex: 1 1 auto;
+    min-width: 0.5rem;
+  }
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kostra plugin — menubar</title>
+    <!-- Core kostra + the plugin companion. In a real project the plugin CSS
+         lives in kostra-plugins.css; here we link the plugin file directly.
+         Paths resolve from the shipped skill layout (plugins/menubar/):
+         ../../kostra.css is the skill's core copy. -->
+    <link rel="stylesheet" href="../../kostra.css" />
+    <link rel="stylesheet" href="./plugin.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background: var(--background);
+      }
+      main {
+        max-width: 40rem;
+      }
+      /* The window frame is the consumer's job — the plugin only draws the
+         bar. A border + radius + overflow:hidden is all it takes… except that
+         `overflow: hidden` would clip an open dropdown, so the frame clips
+         only its corners via the bar's own radius. */
+      .window {
+        max-width: 34rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-lg);
+      }
+      .window__body {
+        padding: 1rem;
+        background: var(--card);
+        border-bottom-left-radius: var(--radius);
+        border-bottom-right-radius: var(--radius);
+        color: var(--muted-foreground);
+        font-size: 0.85rem;
+      }
+      .menubar {
+        border-top-left-radius: var(--radius);
+        border-top-right-radius: var(--radius);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <nav class="menubar" id="bar" aria-label="Application menu">
+        <details class="menubar__menu">
+          <summary>File</summary>
+          <div class="menubar__list">
+            <button class="menubar__item" type="button">
+              New <span class="menubar__shortcut">Ctrl+N</span>
+            </button>
+            <button class="menubar__item" type="button">
+              Open… <span class="menubar__shortcut">Ctrl+O</span>
+            </button>
+            <hr class="menubar__separator" />
+            <button class="menubar__item" type="button" disabled>
+              Save <span class="menubar__shortcut">Ctrl+S</span>
+            </button>
+            <button class="menubar__item" type="button">
+              Save as… <span class="menubar__shortcut">Ctrl+Shift+S</span>
+            </button>
+            <hr class="menubar__separator" />
+            <button class="menubar__item" type="button">Exit</button>
+          </div>
+        </details>
+
+        <details class="menubar__menu">
+          <summary>Edit</summary>
+          <div class="menubar__list">
+            <button class="menubar__item" type="button">
+              Undo <span class="menubar__shortcut">Ctrl+Z</span>
+            </button>
+            <button class="menubar__item" type="button" disabled>
+              Redo <span class="menubar__shortcut">Ctrl+Y</span>
+            </button>
+            <hr class="menubar__separator" />
+            <button class="menubar__item" type="button">
+              Find… <span class="menubar__shortcut">Ctrl+F</span>
+            </button>
+          </div>
+        </details>
+
+        <details class="menubar__menu">
+          <summary>View</summary>
+          <div class="menubar__list">
+            <button class="menubar__item" type="button">Rows</button>
+            <button class="menubar__item" type="button">Cards</button>
+            <hr class="menubar__separator" />
+            <button class="menubar__item" type="button">
+              Reload <span class="menubar__shortcut">F5</span>
+            </button>
+          </div>
+        </details>
+
+        <details class="menubar__menu menubar__menu--end">
+          <summary>Help</summary>
+          <div class="menubar__list">
+            <button class="menubar__item" type="button">Documentation</button>
+            <hr class="menubar__separator" />
+            <button class="menubar__item" type="button">About</button>
+          </div>
+        </details>
+      </nav>
+      <div class="window__body">
+        Window content. Open a menu, then open another — the script below is
+        what closes the first one.
+      </div>
+    </div>
+
+    <main>
+      <h1>menubar</h1>
+      <p>
+        A win32-style application menu bar on native
+        <code>&lt;details&gt;</code> / <code>&lt;summary&gt;</code>. Opening and
+        closing one menu is <strong>native</strong> — no JS involved. Tab
+        through the bar and press <kbd class="kbd">Enter</kbd> on a label: it
+        opens, and the focus ring survives the latched look.
+      </p>
+      <p>
+        What native <code>&lt;details&gt;</code> does <em>not</em> give you is
+        menubar etiquette: two menus can be open at once, and clicking outside
+        closes nothing. That is the consumer's wiring — one non-normative way
+        is below.
+      </p>
+    </main>
+
+    <!-- NON-NORMATIVE reference wiring: close-others + close-on-outside-click
+         + Esc. Roughly ten lines, and the whole of what native <details>
+         leaves out. Drive it however your stack prefers; kostra ships no JS. -->
+    <script>
+      const bar = document.getElementById("bar");
+      const menus = () => bar.querySelectorAll(".menubar__menu");
+      const closeAll = (except) => {
+        for (const menu of menus()) if (menu !== except) menu.open = false;
+      };
+
+      // One open at a time: `toggle` fires on the <details> that just changed.
+      for (const menu of menus()) {
+        menu.addEventListener("toggle", () => {
+          if (menu.open) closeAll(menu);
+        });
+      }
+
+      // Outside click closes the bar. `pointerdown` fires before the browser
+      // acts on the summary, so it never fights the native toggle.
+      document.addEventListener("pointerdown", (event) => {
+        if (!bar.contains(event.target)) closeAll();
+      });
+
+      // Esc closes, and returns focus to the label you came from.
+      bar.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const open = bar.querySelector(".menubar__menu[open]");
+        if (!open) return;
+        open.open = false;
+        open.querySelector("summary").focus();
+      });
+    </script>
+  </body>
+</html>
