@@ -53,7 +53,7 @@ pulzující tečka respektuje preferenci omezení pohybu.
 - [ ] [TASK-002: Odstranění prázdných JS chunků z buildu](#task-002-odstraneni-prazdnych-js-chunku-z-buildu)
 - [ ] [TASK-003: Předzpracování entry HTML před Bun.build](#task-003-predzpracovani-entry-html-pred-bun-build)
 - [ ] [TASK-004: Sdílený kostra.css na všech buildnutých stránkách](#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach)
-- [ ] [TASK-005: Oddělení komponenty Showcase od render volání](#task-005-oddeleni-komponenty-showcase-od-render-volani)
+- [x] [TASK-005: Oddělení komponenty Showcase od render volání](#task-005-oddeleni-komponenty-showcase-od-render-volani)
 - [ ] [TASK-006: Předrenderování /preact při buildu](#task-006-predrenderovani-preact-pri-buildu)
 - [ ] [TASK-007: Finální měření dist/ a aktualizace dokumentace](#task-007-finalni-mereni-dist-a-aktualizace-dokumentace)
 
@@ -389,7 +389,7 @@ ho sdílejí. Page chunky obsahují jen CSS specifické pro stránku.
 
 <a id="task-005-oddeleni-komponenty-showcase-od-render-volani"></a>
 
-## [ ] TASK-005: Oddělení komponenty Showcase od render volání
+## [x] TASK-005: Oddělení komponenty Showcase od render volání
 
 Připraví `Showcase` tak, aby šel importovat v build skriptu bez vedlejšího
 efektu `render()` do DOM. Je to předpoklad pro `preact-render-to-string`.
@@ -410,11 +410,11 @@ současný kód ho vyžaduje.
 
 **Implementace:**
 
-- [ ] Přesunout `Showcase` a pomocné komponenty do samostatného modulu
+- [x] Přesunout `Showcase` a pomocné komponenty do samostatného modulu
       (např. `src/client/pages/preact/showcase.tsx`) s `export function Showcase`.
-- [ ] `main.tsx` zredukovat na import `Showcase` a `render()` do `#root`.
+- [x] `main.tsx` zredukovat na import `Showcase` a `render()` do `#root`.
       Dev server tak funguje beze změny.
-- [ ] Tlačítku dialogu přidat stabilní selektor (např. `id` nebo
+- [x] Tlačítku dialogu přidat stabilní selektor (např. `id` nebo
       `data-*` atribut), aby ho mohl po předrenderu najít inline skript z
       [TASK-006](#task-006-predrenderovani-preact-pri-buildu). `onClick`
       v komponentě zůstane kvůli dev režimu.
@@ -439,11 +439,11 @@ současný kód ho vyžaduje.
 
 **Ověření dokončení:**
 
-- [ ] `bun run dev`: `/preact` vypadá a chová se stejně jako předtím,
+- [x] `bun run dev`: `/preact` vypadá a chová se stejně jako předtím,
       dialog se otevírá.
-- [ ] `bun -e 'import("./src/client/pages/preact/showcase.tsx")'` (nebo
+- [x] `bun -e 'import("./src/client/pages/preact/showcase.tsx")'` (nebo
       ekvivalent) projde bez DOM chyby.
-- [ ] `bun run build` a `bun test` procházejí.
+- [x] `bun run build` a `bun test` procházejí.
 
 **Výsledek:**
 `Showcase` je čistě importovatelná komponenta bez vedlejších efektů a
