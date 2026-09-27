@@ -50,8 +50,8 @@ pulzující tečka respektuje preferenci omezení pohybu.
 ## Obsah
 
 - [x] [TASK-001: prefers-reduced-motion pro kostra-pulse](#task-001-prefers-reduced-motion-pro-kostra-pulse)
-- [ ] [TASK-002: Odstranění prázdných JS chunků z buildu](#task-002-odstraneni-prazdnych-js-chunku-z-buildu)
-- [ ] [TASK-003: Předzpracování entry HTML před Bun.build](#task-003-predzpracovani-entry-html-pred-bun-build)
+- [x] [TASK-002: Odstranění prázdných JS chunků z buildu](#task-002-odstraneni-prazdnych-js-chunku-z-buildu)
+- [x] [TASK-003: Předzpracování entry HTML před Bun.build](#task-003-predzpracovani-entry-html-pred-bun-build)
 - [ ] [TASK-004: Sdílený kostra.css na všech buildnutých stránkách](#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach)
 - [x] [TASK-005: Oddělení komponenty Showcase od render volání](#task-005-oddeleni-komponenty-showcase-od-render-volani)
 - [ ] [TASK-006: Předrenderování /preact při buildu](#task-006-predrenderovani-preact-pri-buildu)
@@ -147,7 +147,7 @@ tři kopie `kostra.css` jsou shodné.
 
 <a id="task-002-odstraneni-prazdnych-js-chunku-z-buildu"></a>
 
-## [ ] TASK-002: Odstranění prázdných JS chunků z buildu
+## [x] TASK-002: Odstranění prázdných JS chunků z buildu
 
 Build přestane nasazovat 0bajtové JS chunky a stránky přestanou posílat
 requesty naprázdno.
@@ -170,16 +170,16 @@ requesty naprázdno.
 
 **Implementace:**
 
-- [ ] V `scripts/build.ts` po přesunech a přepisu cest projít `result.outputs`
+- [x] V `scripts/build.ts` po přesunech a přepisu cest projít `result.outputs`
       (nebo `dist/chunk-*.js`) a najít soubory s nulovou velikostí.
-- [ ] Z **všech pěti** HTML v `dist/` (včetně `dist/index.html`) vystřihnout
+- [x] Z **všech pěti** HTML v `dist/` (včetně `dist/index.html`) vystřihnout
       `<script …>` tag, jehož `src` končí názvem prázdného chunku (regex nad
       minifikovaným HTML).
-- [ ] Prázdné chunk soubory smazat.
-- [ ] Řešení postavit obecně (podle velikosti, ne podle konkrétních stránek),
+- [x] Prázdné chunk soubory smazat.
+- [x] Řešení postavit obecně (podle velikosti, ne podle konkrétních stránek),
       aby po [TASK-006](#task-006-predrenderovani-preact-pri-buildu) pokrylo
       i `/preact`.
-- [ ] Upravit komentář v hlavičce `scripts/build.ts`, pokud se změní popis
+- [x] Upravit komentář v hlavičce `scripts/build.ts`, pokud se změní popis
       výstupu.
 
 **Dotčené části codebase:**
@@ -203,11 +203,11 @@ requesty naprázdno.
 
 **Ověření dokončení:**
 
-- [ ] Po `bun run build` neexistuje v `dist/` žádný 0bajtový `.js` soubor.
-- [ ] `grep -o 'chunk-[a-z0-9]*\.js' dist/index.html dist/*/index.html`
+- [x] Po `bun run build` neexistuje v `dist/` žádný 0bajtový `.js` soubor.
+- [x] `grep -o 'chunk-[a-z0-9]*\.js' dist/index.html dist/*/index.html`
       vrací jen neprázdné chunky (dnes jen `/preact`, po TASK-006 nic).
-- [ ] Inline `<script>` na `/plugins` zůstal zachovaný a demo funguje.
-- [ ] Všech pět stránek se v prohlížeči (`bunx serve dist` nebo jiný
+- [x] Inline `<script>` na `/plugins` zůstal zachovaný a demo funguje.
+- [x] Všech pět stránek se v prohlížeči (`bunx serve dist` nebo jiný
       statický server) načte bez 404 v konzoli.
 
 **Výsledek:**
@@ -217,7 +217,7 @@ requesty naprázdno.
 
 <a id="task-003-predzpracovani-entry-html-pred-bun-build"></a>
 
-## [ ] TASK-003: Předzpracování entry HTML před Bun.build
+## [x] TASK-003: Předzpracování entry HTML před Bun.build
 
 Zavede do buildu krok, který připraví upravené kopie entry HTML a předá je
 `Bun.build`, zatímco zdrojové soubory (a tedy dev server) zůstanou beze
@@ -244,18 +244,18 @@ změny“). Plán mechanismus nespecifikuje.
 
 **Implementace:**
 
-- [ ] Rozhodnout mechanismus (viz Blokující prvky). Doporučeno: staging
+- [x] Rozhodnout mechanismus (viz Blokující prvky). Doporučeno: staging
       adresář, tedy zkopírovat `src/client` do dočasného adresáře (např.
       `dist/.stage` nebo `os.tmpdir()`), v kopii upravit entry HTML a
       spustit `Bun.build` s `root` a `entrypoints` ukazujícími do stagingu.
-- [ ] Vytvořit v `scripts/build.ts` funkci/hook pro transformaci
+- [x] Vytvořit v `scripts/build.ts` funkci/hook pro transformaci
       obsahu entry HTML podle stránky (zatím identita, konkrétní transformace
       doplní TASK-004 a TASK-006).
-- [ ] Zajistit, že výstupní cesty v `dist/` zůstanou stejné (`root` stagingu =
+- [x] Zajistit, že výstupní cesty v `dist/` zůstanou stejné (`root` stagingu =
       kopie `src/client`) a že post-processing přesunů a přepisu chunků dál
       funguje.
-- [ ] Staging po buildu uklidit (i při chybě `Bun.build`).
-- [ ] Ověřit, že se `import` z `main.tsx` na `preact` správně resolvuje i ze
+- [x] Staging po buildu uklidit (i při chybě `Bun.build`).
+- [x] Ověřit, že se `import` z `main.tsx` na `preact` správně resolvuje i ze
       stagingu. Pokud staging leží mimo repo, `node_modules` se nenajde.
       V tom případě dát staging dovnitř repa, např. do gitignorovaného `dist/`.
 
@@ -284,11 +284,11 @@ změny“). Plán mechanismus nespecifikuje.
 
 **Ověření dokončení:**
 
-- [ ] S identickou transformací je `dist/` po `bun run build` funkčně
+- [x] S identickou transformací je `dist/` po `bun run build` funkčně
       shodný s výstupem před změnou (stejná sada souborů, stránky fungují).
-- [ ] Zdrojové soubory v `src/client` zůstaly nezměněné (`git status`).
-- [ ] `bun run dev` servíruje všechny stránky jako dřív.
-- [ ] Po buildu nezůstal v `dist/` ani jinde staging adresář.
+- [x] Zdrojové soubory v `src/client` zůstaly nezměněné (`git status`).
+- [x] `bun run dev` servíruje všechny stránky jako dřív.
+- [x] Po buildu nezůstal v `dist/` ani jinde staging adresář.
 
 **Výsledek:**
 `scripts/build.ts` buildí z upravitelných kopií entry HTML. Transformace se
