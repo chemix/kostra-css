@@ -473,7 +473,8 @@ function Showcase() {
         hint={
           <>
             Status dot. <code>connecting</code> additionally pulses via{" "}
-            <code>@keyframes kostra-pulse</code>. <code>dot--ok</code> and{" "}
+            <code>@keyframes kostra-pulse</code> (off under{" "}
+            <code>prefers-reduced-motion: reduce</code>). <code>dot--ok</code> and{" "}
             <code>dot--danger</code> are aliases for <code>connected</code> and{" "}
             <code>error</code>.
           </>

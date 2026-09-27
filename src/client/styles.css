@@ -824,6 +824,13 @@
     background: var(--warning);
     animation: kostra-pulse 1s infinite;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot--connecting {
+      animation: none;
+    }
+  }
+
   .dot--connected,
   .dot--ok {
     background: var(--success);
