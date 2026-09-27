@@ -7,9 +7,18 @@ showcase, pravidla v `AGENTS.md` / `MAPPING.md` / `CONTRIBUTING.md`) jsou
 hotové a ověřené: `bun test` = 59 pass / 2381 asercí lokálně i v CI
 (GitHub Pages workflow, `CASCADE_REQUIRED=1`, běh ze 2026-08-31 zelený).
 
-**Současný stav a plánovaný výsledek:** zbývá jediné otevřené rozhodnutí
-maintainera — zda paletu `default` vydat ve verzi 2 s opravou dvou
-zdokumentovaných kontrastních odchylek, nebo odchylky vědomě ponechat.
+Frontend-perf plán [`UPDATE_FRONT.md`](./UPDATE_FRONT.md) (rozpis v
+[`TODO.md`](./TODO.md)) je dokončený k 2026-09-28: `/preact` je předrenderovaný
+bez JS (dříve 36,8 KB JS chunk), všechny stránky sdílejí jeden `kostra.css`,
+`dist/` neobsahuje žádný `.js` (dříve 4 prázdné chunk requesty) a
+`kostra-pulse` respektuje `prefers-reduced-motion`. Navigace `/` → `/html` →
+`/preact` → `/plugins` → `/palettes` stáhne 54,6 KB gzip / 8 requestů místo
+60,3 KB / 13 (−9,4 %); první návštěva samotné `/` je dražší (viz TASK-004).
+
+**Současný stav a plánovaný výsledek:** zbývá otevřené rozhodnutí
+maintainera, zda paletu `default` vydat ve verzi 2 s opravou dvou
+zdokumentovaných kontrastních odchylek, nebo odchylky vědomě ponechat. Vedle
+toho tři drobné follow-upy po frontend-perf práci (TASK-002 až TASK-004).
 
 **Předpoklady a omezení:**
 
@@ -29,6 +38,9 @@ zdokumentovaných kontrastních odchylek, nebo odchylky vědomě ponechat.
 ## Obsah
 
 - [ ] [TASK-001: Rozhodnutí a případné vydání palety default @2](#task-001-rozhodnuti-a-pripadne-vydani-palety-default-2)
+- [ ] [TASK-002: Prototyp zjednodušení iframe workaroundu theme-toggle na /plugins](#task-002-prototyp-zjednoduseni-iframe-workaroundu-theme-toggle-na-plugins)
+- [ ] [TASK-003: Favicon v dist/](#task-003-favicon-v-dist)
+- [ ] [TASK-004: Minifikovaný design systém pro buildnuté stránky](#task-004-minifikovany-design-system-pro-buildnute-stranky)
 
 ---
 
@@ -148,3 +160,167 @@ Buď je vydaná `default @2` bez kontrastních odchylek (s popsanou vizuální
 změnou), nebo je v README palety `default` zapsané konečné rozhodnutí
 odchylky ponechat — v obou případech už neexistuje otevřená otázka
 „kandidát na `default @2`“.
+
+---
+
+<a id="task-002-prototyp-zjednoduseni-iframe-workaroundu-theme-toggle-na-plugins"></a>
+
+## [ ] TASK-002: Prototyp zjednodušení iframe workaroundu theme-toggle na /plugins
+
+Demo `theme-toggle` na `/plugins` běží v `<iframe>` nad nebundlovanými
+soubory, protože Bun v bundlovaných chuncích downleveluje `light-dark()` na
+polyfill `--buncss-*`, který ignoruje `color-scheme`. Od TASK-004 z
+`TODO.md` dostávají buildnuté stránky design systém nebundlovaný
+(`/kostra.css`) a inline `<style>` Bun nepřepisuje, takže `light-dark()` je
+na stránkách nativní. Iframe možná už není potřeba.
+
+**Kontext z plánu:**
+[`TODO.md` → TASK-004, Blokující prvky](./TODO.md#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach)
+(„zda po přechodu na nativní `light-dark()` zjednodušit iframe workaround“).
+
+**Současný stav:**
+
+- `scripts/build.ts` (krok 6) kopíruje `theme-toggle/example.html`,
+  `plugin.css` a `palettes/default/toggle-patch.css` raw do `dist/`;
+  `/plugins` je vkládá přes `<iframe>`.
+- `plugin.css` pluginů se na `/plugins` bundluje do page chunku. Kdyby se
+  `theme-toggle/plugin.css` přidal mezi ně, prošel by Bun CSS pipeline.
+  Samotný plugin `light-dark()` nepoužívá (jen `color-scheme` pod
+  `[data-theme]`), přepíná ale tokeny z nebundlovaného `kostra.css`.
+
+**Implementace:**
+
+- [ ] Prototyp: demo inline na stránce (plugin CSS jako inline `<style>`
+      nebo přes bundlovaný chunk) a ověřit, že přepnutí `data-theme`
+      mění vypočtené barvy v obou `prefers-color-scheme`.
+- [ ] Vyřešit rozsah: `example.html` je „document switch“ (`data-theme`
+      na `<html>`), inline by přepnul celou stránku. Plugin má i subtree
+      variantu `[data-theme]` (ostrov), demo by se muselo přestavět na ni.
+- [ ] Podle výsledku buď iframe odstranit (a upravit krok 6 `build.ts`,
+      routes v `src/server.ts` a `AGENTS.md`), nebo důvod zapsat do komentáře
+      a úkol uzavřít.
+
+**Dotčené části codebase:**
+
+- `src/client/pages/plugins/index.html`, `scripts/build.ts`, `src/server.ts`,
+  `AGENTS.md`
+
+**Závislosti:**
+
+- Žádné.
+
+**Blokující prvky:**
+
+- **Dev server stále bundluje `styles.css`** (Bun HTML loader), takže v
+  `bun run dev` je `light-dark()` pořád polyfill. Bez iframe by demo
+  fungovalo jen v `dist/`, ne v dev. Dopad: dev a prod by se lišily.
+  Odblokování: ověřit v prototypu, případně demo v dev nechat v iframe.
+- Komentář u vynechaného linku v `src/client/pages/plugins/index.html`
+  (ř. ~21–26) popisuje dev/původní build a je potřeba ho upravit spolu s
+  rozhodnutím.
+
+**Ověření dokončení:**
+
+- [ ] `/plugins` demo přepíná schéma ve světlém i tmavém systémovém režimu
+      na `bun run dev` i na statickém serveru nad `dist/`.
+- [ ] `CASCADE_REQUIRED=1 bun test` a `bun run build` procházejí.
+
+**Výsledek:**
+
+Buď demo bez iframe, nebo zdokumentovaný důvod, proč iframe zůstává.
+
+---
+
+<a id="task-003-favicon-v-dist"></a>
+
+## [ ] TASK-003: Favicon v dist/
+
+Každá stránka v `dist/` (i v dev) vrací na `/favicon.ico` 404. Je to
+předexistující stav, jediný neúspěšný request při průchodu showcase.
+
+**Současný stav:**
+
+- Žádná stránka nemá `<link rel="icon">` a `dist/` ani `public/` favicon
+  neobsahuje. Prohlížeč proto zkouší `/favicon.ico` od kořene domény (na
+  GitHub Pages mimo podcestu `/kostra-css/`).
+
+**Implementace:**
+
+- [ ] Přidat malou SVG ikonu jako inline data URI `<link rel="icon">` do
+      entry HTML všech pěti stránek (bez dalšího souboru a requestu), nebo
+      soubor v `public/` kopírovaný do `dist/` s relativním odkazem.
+
+**Dotčené části codebase:**
+
+- `src/client/index.html`, `src/client/pages/*/index.html`, případně
+  `scripts/build.ts`
+
+**Závislosti:**
+
+- Žádné.
+
+**Blokující prvky:**
+
+- Žádné (volba vizuálu ikony je na maintainerovi).
+
+**Ověření dokončení:**
+
+- [ ] Průchod všemi stránkami nad `dist/` nemá žádný 404.
+
+**Výsledek:**
+
+Showcase nemá žádný neúspěšný request.
+
+---
+
+<a id="task-004-minifikovany-design-system-pro-buildnute-stranky"></a>
+
+## [ ] TASK-004: Minifikovaný design systém pro buildnuté stránky
+
+Sdílený `dist/kostra.css` je čitelný distributable s komentáři: 28,2 KB raw /
+8,1 KB gzip. Dřív se design systém bundloval minifikovaně (≈ 3,2–3,7 KB gzip
+v každém page chunku). Cache mezi stránkami proto v součtu CSS za navigaci
+ušetří málo (12,3 KB vs. 12,9 KB gzip) a první návštěva jedné stránky je
+dražší: `/` 10,3 KB gzip místo 5,5 KB.
+
+**Kontext z plánu:**
+[`TODO.md` → TASK-007, Naměřeno](./TODO.md#task-007-finalni-mereni-dist-a-aktualizace-dokumentace).
+Plán v `UPDATE_FRONT.md` počítal s tím, že stránky budou linkovat právě
+distributable `kostra.css`, a velikost neřešil.
+
+**Současný stav:**
+
+- Hrubé odstranění komentářů a whitespace z `kostra.css` dává ≈ 13,3 KB raw /
+  3,2 KB gzip. Minifikace přes `Bun.build` nepřipadá v úvahu, protože by
+  downlevelovala `light-dark()`.
+
+**Implementace:**
+
+- [ ] Rozhodnout: (a) ponechat (čitelný soubor, který si návštěvník může
+      stáhnout, je součástí pitche), nebo (b) linkovat ze stránek
+      minifikovanou kopii (např. `dist/kostra.min.css`) a `kostra.css`
+      nechat jako ke stažení.
+- [ ] Při (b): minifikátor, který nesahá na `light-dark()` (např. vlastní
+      strip komentářů/whitespace v `scripts/build.ts`), a ověřit, že
+      vypočtené styly jsou shodné (kaskádová sonda, vizuální průchod).
+
+**Dotčené části codebase:**
+
+- `scripts/build.ts`, `AGENTS.md`
+
+**Závislosti:**
+
+- Rozhodnutí maintainera.
+
+**Blokující prvky:**
+
+- Žádné technické.
+
+**Ověření dokončení:**
+
+- [ ] Při (b): první návštěva `/` ≤ ~6 KB gzip, `light-dark()` v
+      linkovaném souboru nativní, `bun test` a `bun run build` procházejí.
+
+**Výsledek:**
+
+Vědomé rozhodnutí o velikosti sdíleného design-system souboru na stránkách.

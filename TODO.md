@@ -6,23 +6,31 @@ výstupu ze `scripts/build.ts` a z `src/client/styles.css` jen jedné animace.
 
 ## Summary
 
-**Současný stav (ověřeno `bun run build` k 2026-09-27, Bun 1.4.0):**
+**Stav po implementaci (ověřeno `bun run build` k 2026-09-28, Bun 1.4.0,
+TASK-001 až TASK-006 hotové):**
 
-- `Bun.build()` má pět HTML entrypointů: `/`, `/html`, `/preact`, `/plugins`,
-  `/palettes`. Stránka `/palettes` přibyla až po sepsání plánu, takže čísla
-  v `UPDATE_FRONT.md` jsou zastaralá.
-- Design systém se bundluje do tří CSS chunků (velikosti se liší podle page
-  chrome): `/` 14,1 KB, `/html` + `/preact` + `/palettes` 16,3 KB,
-  `/plugins` 34,7 KB. Vedle nich je nehashovaný `dist/kostra.css` (28 KB).
-- Čtyři JS chunky mají 0 B (`/`, `/html`, `/plugins`, `/palettes`), a přesto
-  je stránky načítají přes `<script type="module" crossorigin>`.
-- `/preact` má prázdný `#root` a vykreslí se až po spuštění JS chunku
-  (36,8 KB raw). `main.tsx` volá `render()` přímo při importu modulu.
-- `.dot--connecting` animuje `kostra-pulse` bez ohledu na
-  `prefers-reduced-motion`.
-- Z plánu zatím není implementováno nic.
+- Všech pět stránek linkuje sdílený nehashovaný `kostra.css` (28,2 KB raw /
+  8,1 KB gzip) před svým page chunkem. `Bun.build` bundluje jen page chrome:
+  `/html` + `/preact` + `/palettes` sdílejí 2,2 KB chunk, `/plugins` má
+  20,5 KB chunk, `/` žádný chunk nemá (jen inline `<style>`).
+- `dist/` neobsahuje žádný `.js` soubor ani `<script src>`. Jediné skripty
+  jsou inline (`/plugins` demo, handler dialogu na `/preact`).
+- `/preact` je předrenderovaný do `#root` (23,5 KB HTML) a vykreslí se bez JS.
+- `.dot--connecting` pulzuje jen bez `prefers-reduced-motion: reduce`.
+- Nikde v `dist/` není polyfill `--buncss-*`. `light-dark()` je na stránkách
+  nativní.
+- Navigace `/` → `/html` → `/preact` → `/plugins` → `/palettes` (s cache):
+  237,4 KB raw / 54,6 KB gzip, 8 requestů. Podrobně v
+  [TASK-007](#task-007-finalni-mereni-dist-a-aktualizace-dokumentace).
 
-**Plánovaný výsledek:** `/preact` se vykreslí bez JS, všechny stránky sdílejí
+**Výchozí stav pro srovnání (2026-09-27, commit `036324c`):** design systém
+bundlovaný do tří CSS chunků (`/` 14,1 KB, `/html` + `/preact` + `/palettes`
+16,3 KB, `/plugins` 34,7 KB), vedle toho nevyužívaný `dist/kostra.css`.
+Čtyři 0bajtové JS chunky načítané přes `<script type="module">`. `/preact`
+s prázdným `#root` a 36,8 KB JS chunkem. `kostra-pulse` bez ohledu na
+`prefers-reduced-motion`. Navigace: 265,5 KB raw / 60,3 KB gzip, 13 requestů.
+
+**Plánovaný výsledek (splněn):** `/preact` se vykreslí bez JS, všechny stránky sdílejí
 jeden cacheovatelný `kostra.css`, žádná stránka nenačítá prázdný skript a
 pulzující tečka respektuje preferenci omezení pohybu.
 
@@ -55,7 +63,7 @@ pulzující tečka respektuje preferenci omezení pohybu.
 - [x] [TASK-004: Sdílený kostra.css na všech buildnutých stránkách](#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach)
 - [x] [TASK-005: Oddělení komponenty Showcase od render volání](#task-005-oddeleni-komponenty-showcase-od-render-volani)
 - [x] [TASK-006: Předrenderování /preact při buildu](#task-006-predrenderovani-preact-pri-buildu)
-- [ ] [TASK-007: Finální měření dist/ a aktualizace dokumentace](#task-007-finalni-mereni-dist-a-aktualizace-dokumentace)
+- [x] [TASK-007: Finální měření dist/ a aktualizace dokumentace](#task-007-finalni-mereni-dist-a-aktualizace-dokumentace)
 
 **Implementační pořadí:** TASK-001 a TASK-002 jsou nezávislé a rychlé.
 TASK-003 je společný základ pro TASK-004 a TASK-006. TASK-005 připravuje
@@ -544,7 +552,7 @@ buildu, bez runtime JS kromě inline handleru dialogu.
 
 <a id="task-007-finalni-mereni-dist-a-aktualizace-dokumentace"></a>
 
-## [ ] TASK-007: Finální měření dist/ a aktualizace dokumentace
+## [x] TASK-007: Finální měření dist/ a aktualizace dokumentace
 
 Ověří „čistý efekt“ slíbený v plánu na reálném `dist/` a srovná dokumentaci
 s novou build pipeline.
@@ -562,17 +570,17 @@ s novou build pipeline.
 
 **Implementace:**
 
-- [ ] `bun run build` a sepsání velikostí `dist/*.css`, `dist/*.js` a
+- [x] `bun run build` a sepsání velikostí `dist/*.css`, `dist/*.js` a
       `dist/**/index.html` (raw i gzip) pro srovnání se stavem ze Summary.
-- [ ] Projít všech pět stránek + `/plugins/theme-toggle/example.html` a
+- [x] Projít všech pět stránek + `/plugins/theme-toggle/example.html` a
       `/palettes/<id>/preview.html` na statickém serveru nad `dist/`
       (bez 404, bez chyb v konzoli, světlé i tmavé schéma).
-- [ ] Aktualizovat `AGENTS.md` (build pipeline, sdílený `kostra.css`,
+- [x] Aktualizovat `AGENTS.md` (build pipeline, sdílený `kostra.css`,
       předrender `/preact`), pokud to TASK-004/TASK-006 neudělaly.
-- [ ] Zapsat případné follow-upy (iframe workaround pro theme-toggle, viz
+- [x] Zapsat případné follow-upy (iframe workaround pro theme-toggle, viz
       [TASK-004](#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach))
       do `NEXT.md`.
-- [ ] Rozhodnout, co s `UPDATE_FRONT.md` a `TODO.md` po dokončení (smazat,
+- [x] Rozhodnout, co s `UPDATE_FRONT.md` a `TODO.md` po dokončení (smazat,
       nebo sloučit do `NEXT.md` podle zavedené praxe).
 
 **Dotčené části codebase:**
@@ -592,11 +600,77 @@ s novou build pipeline.
 
 **Ověření dokončení:**
 
-- [ ] `dist/` obsahuje jediný design-system stylesheet (`kostra.css`),
+- [x] `dist/` obsahuje jediný design-system stylesheet (`kostra.css`),
       žádný prázdný `.js` a žádný `.js` pro `/preact`.
-- [ ] CI workflow (`bun test` s `CASCADE_REQUIRED=1`, `bun run build`) by
+- [x] CI workflow (`bun test` s `CASCADE_REQUIRED=1`, `bun run build`) by
       prošel. Lokálně ověřeno stejnými příkazy.
-- [ ] Dokumentace odpovídá skutečné build pipeline.
+- [x] Dokumentace odpovídá skutečné build pipeline.
+
+**Naměřeno (2026-09-28, `bun run build`, Bun 1.4.0):**
+
+Gzip je `gzip -9 -c f | wc -c` (včetně ~20 B hlavičky se jménem souboru).
+Výchozí stav je build commitu `036324c` (před TASK-001) ve stejném prostředí.
+
+| soubor | raw (B) | gzip (B) | výchozí raw / gzip (B) |
+|---|---:|---:|---|
+| `kostra.css` | 28 162 | 8 110 | 28 060 / 8 085 (stránky ho nelinkovaly) |
+| `chunk-6zvq5w5w.css` (`/html`, `/preact`, `/palettes`) | 2 184 | 794 | 16 311 / 3 739 |
+| `chunk-9cz8gtw4.css` (`/plugins`) | 20 544 | 3 408 | 34 671 / 5 946 |
+| CSS chunk `/` | — | — | 14 128 / 3 246 |
+| `*.js` | žádný | — | 36 838 / 9 849 (`/preact`) + 4 × 0 B |
+| `index.html` | 6 118 | 2 200 | 6 135 / 2 229 |
+| `html/index.html` | 32 015 | 5 518 | 31 980 / 5 518 |
+| `preact/index.html` | 23 487 | 5 164 | 405 / 282 |
+| `plugins/index.html` | 92 982 | 20 775 | 93 013 / 20 805 |
+| `palettes/index.html` | 31 948 | 8 643 | 31 979 / 8 672 |
+
+Bajty do prvního vykreslení (HTML + linkované CSS, u výchozího `/preact` i
+JS, bez kterého je stránka prázdná), studená cache:
+
+| stránka | raw (B) | gzip (B) | výchozí raw / gzip (B) |
+|---|---:|---:|---|
+| `/` | 34 280 | 10 310 | 20 263 / 5 475 |
+| `/html` | 62 361 | 14 422 | 48 291 / 9 257 |
+| `/preact` | 53 833 | 14 068 (0 JS) | 53 554 / 13 870 (z toho 36 838 / 9 849 JS) |
+| `/plugins` | 141 688 | 32 293 | 127 684 / 26 751 |
+| `/palettes` | 62 294 | 17 547 | 48 290 / 12 411 |
+
+Navigace `/` → `/html` → `/preact` → `/plugins` → `/palettes`, sdílené
+soubory (`kostra.css`, resp. dříve i nyní sdílený chunk `/html`-`/preact`-
+`/palettes`) se stahují jednou: **237 440 B raw / 54 612 B gzip, 8 requestů**
+proti výchozím 265 460 B / 60 286 B, 13 requestů (z toho 4 prázdné JS).
+Rozdíl −28,0 KB raw (−10,6 %), −5,7 KB gzip (−9,4 %), −5 requestů.
+
+Srovnání s „čistým efektem“ z `UPDATE_FRONT.md`:
+
+- **`/preact` bez JS-gated vykreslení: platí.** Stránka má celý markup v HTML
+  a 0 B JS. Bajtově je první vykreslení prakticky stejné (14,1 vs. 13,9 KB
+  gzip). Zisk je v tom, že odpadlo stažení, parse a spuštění 36,8 KB JS před
+  FCP, ne v přenesených bajtech.
+- **Navigace trefuje cache: platí strukturálně** (`kostra.css` se stáhne
+  jednou, ověřeno v prohlížeči jako 304/cache hit). Bajtově je úspora na CSS
+  malá: součet CSS za navigaci 12,3 KB gzip proti 12,9 KB. Plán čekal
+  ~3–4 KB gzip úspory na každé další stránce. Nevyšlo to proto, že sdílený
+  `kostra.css` je neminifikovaný distributable (8,1 KB gzip), zatímco dříve se
+  design systém bundloval minifikovaně (~3,2 KB gzip). Proto je dražší i
+  první návštěva jedné stránky (`/` 10,3 vs. 5,5 KB gzip, `/plugins` 32,3 vs.
+  26,8 KB). Follow-up je v `NEXT.md` (TASK-004).
+- **Každá stránka ztratí jeden mrtvý request: platí.** Plán počítal se třemi,
+  ve výchozím stavu byly čtyři (`/palettes` přibyla). Build odstranil 5
+  prázdných chunků (včetně toho, který vznikl pro `/preact` po předrenderu).
+- Celková úspora navigace (−9,4 % gzip) pochází hlavně z vypuštěného Preact
+  runtime (9,8 KB gzip), nikoli ze sdílení CSS.
+
+Statický server (`bunx serve dist`) a agent-browser, světlé i tmavé
+`prefers-color-scheme`: `/`, `/html/`, `/preact/`, `/plugins/`, `/palettes/`,
+`/plugins/theme-toggle/example.html`, `/palettes/{default,monochrome}/preview.html`
+bez chyb v konzoli a bez neúspěšných requestů kromě předexistujícího
+`/favicon.ico` 404. Pozadí stránek odpovídá schématu. Dialog na `/preact`
+se otevírá. `CASCADE_REQUIRED=1 bun test`: 59 pass, 0 fail (kaskádová sonda
+běžela, 30 testů, neskipnula). `bun run build`: exit 0.
+
+**Osud `TODO.md` a `UPDATE_FRONT.md`:** ponecháno, smazání je rozhodnutí
+maintainera po review. Shrnutí výsledku je zapsané v `NEXT.md`.
 
 **Výsledek:**
 Efekt z plánu je změřený a potvrzený a dokumentace a `NEXT.md` odpovídají
