@@ -2,7 +2,8 @@
 // can be hosted from any base path (GitHub Pages project subpath, a domain
 // root, file server, …). URL structure mirrors the dev server: /, /html,
 // /preact, /plugins, /palettes, plus /kostra.css as the downloadable
-// distributable.
+// distributable. /preact is prerendered from its Preact components
+// (scripts/prerender.tsx) and ships no Preact runtime; only dev mounts it live.
 //
 // Steps:
 //   1. Stage: copy src/client into dist/.stage/ and run each page's entry HTML
@@ -10,7 +11,9 @@
 //      imports them directly) stay untouched. The stage lives inside the repo
 //      so bare imports like `preact` still resolve from node_modules.
 //      The transform drops each page's styles.css <link>: the design system is
-//      not bundled into the pages at all.
+//      not bundled into the pages at all. For /preact it also prerenders the
+//      Showcase into #root and replaces the main.tsx module script with an
+//      inline dialog handler.
 //   2. Bundle the five staged entry HTML files with Bun.build (root = stage,
 //      so output paths are the same as bundling src/client directly). The
 //      stage is removed afterwards, also when the bundle fails. The page CSS
@@ -29,6 +32,7 @@
 import { cp, readdir, rename, rm } from "node:fs/promises";
 
 import { collectPalettes, renderPalette, splicePalette } from "./palettes.ts";
+import { renderShowcase } from "./prerender.tsx";
 
 const root = new URL("..", import.meta.url).pathname;
 const dist = `${root}dist`;
@@ -50,15 +54,33 @@ type Page = keyof typeof pages;
 //     not showcase.css, not plugin CSS); step 5 links the shared kostra.css
 //     in its place. Throws when a page has none, so an edited entry cannot
 //     silently lose the design system.
-// Planned:
-//   - TASK-006: inject the prerendered /preact markup into #root and drop
-//     its module <script>.
+//   - /preact: prerender `Showcase` into the empty #root and swap the module
+//     <script> (main.tsx, i.e. the Preact runtime) for a tiny inline classic
+//     script that wires the dialog trigger. No Preact ships to production;
+//     the dev server still mounts main.tsx live. Throws when either
+//     placeholder is missing.
 const stylesLink = /[ \t]*<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="(?:[^"]*\/)?styles\.css"[^>]*>[ \t]*\n?/g;
 
+const preactRoot = '<div id="root"></div>';
+const preactEntry = '<script type="module" src="./main.tsx"></script>';
+// Stands in for the onClick the live Preact page attaches to the trigger.
+const dialogScript = `<script>
+      for (const el of document.querySelectorAll("[data-dialog-open]")) {
+        el.addEventListener("click", () => document.getElementById(el.dataset.dialogOpen)?.showModal());
+      }
+    </script>`;
+
 function transformEntry(page: Page, html: string): string | Promise<string> {
-  const out = html.replace(stylesLink, "");
+  let out = html.replace(stylesLink, "");
   if (out === html) {
     throw new Error(`${pages[page]}: no <link rel="stylesheet" href="…styles.css"> to replace`);
+  }
+  if (page === "preact") {
+    if (!out.includes(preactRoot)) throw new Error(`${pages[page]}: no empty ${preactRoot} to prerender into`);
+    if (!out.includes(preactEntry)) throw new Error(`${pages[page]}: no ${preactEntry} to drop`);
+    out = out
+      .replace(preactRoot, () => `<div id="root">${renderShowcase()}</div>`)
+      .replace(preactEntry, () => dialogScript);
   }
   return out;
 }
@@ -107,8 +129,8 @@ for (const page of htmlFiles.slice(1)) {
 }
 
 // 4. Empty JS chunks. Size-based, not page-based: a page whose only scripts
-// are inline (the /plugins demo script) still gets an empty chunk, and so will
-// /preact once it is prerendered. Only the external <script> whose src ends in
+// are inline (the /plugins demo script, the prerendered /preact dialog
+// handler) still gets an empty chunk. Only the external <script> whose src ends in
 // that exact chunk filename is removed; inline scripts are never matched.
 const emptyChunks: string[] = [];
 for (const name of await readdir(dist)) {

@@ -54,7 +54,7 @@ pulzující tečka respektuje preferenci omezení pohybu.
 - [x] [TASK-003: Předzpracování entry HTML před Bun.build](#task-003-predzpracovani-entry-html-pred-bun-build)
 - [x] [TASK-004: Sdílený kostra.css na všech buildnutých stránkách](#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach)
 - [x] [TASK-005: Oddělení komponenty Showcase od render volání](#task-005-oddeleni-komponenty-showcase-od-render-volani)
-- [ ] [TASK-006: Předrenderování /preact při buildu](#task-006-predrenderovani-preact-pri-buildu)
+- [x] [TASK-006: Předrenderování /preact při buildu](#task-006-predrenderovani-preact-pri-buildu)
 - [ ] [TASK-007: Finální měření dist/ a aktualizace dokumentace](#task-007-finalni-mereni-dist-a-aktualizace-dokumentace)
 
 **Implementační pořadí:** TASK-001 a TASK-002 jsou nezávislé a rychlé.
@@ -454,7 +454,7 @@ současný kód ho vyžaduje.
 
 <a id="task-006-predrenderovani-preact-pri-buildu"></a>
 
-## [ ] TASK-006: Předrenderování /preact při buildu
+## [x] TASK-006: Předrenderování /preact při buildu
 
 `dist/preact/index.html` bude obsahovat předrenderované HTML komponenty
 `Showcase` a neponese Preact runtime. První vykreslení tak nebude čekat na JS.
@@ -474,21 +474,21 @@ současný kód ho vyžaduje.
 
 **Implementace:**
 
-- [ ] Přidat `preact-render-to-string` (`bun add -d …`, viz rozhodnutí o
+- [x] Přidat `preact-render-to-string` (`bun add -d …`, viz rozhodnutí o
       typu závislosti) a aktualizovat `bun.lock`.
-- [ ] V `scripts/build.ts` importovat `Showcase` z modulu z
+- [x] V `scripts/build.ts` importovat `Showcase` z modulu z
       [TASK-005](#task-005-oddeleni-komponenty-showcase-od-render-volani) a
       vyrenderovat ho přes `renderToString(<Showcase />)`. Build skript je
       `.ts`, takže render udělat v `.tsx` helperu nebo přes `h()`.
-- [ ] V transformaci z [TASK-003](#task-003-predzpracovani-entry-html-pred-bun-build)
+- [x] V transformaci z [TASK-003](#task-003-predzpracovani-entry-html-pred-bun-build)
       pro stránku `/preact`: vložit výstup do `<div id="root">`, odebrat
       `<script type="module" src="./main.tsx">` a přidat inline `<script>`,
       který na tlačítko dialogu (selektor z TASK-005) naváže `showModal()`.
-- [ ] Ověřit, že prázdný JS chunk, který pro `/preact` nyní vznikne, odklidí
+- [x] Ověřit, že prázdný JS chunk, který pro `/preact` nyní vznikne, odklidí
       [TASK-002](#task-002-odstraneni-prazdnych-js-chunku-z-buildu).
-- [ ] Dev server nechat beze změny: `bun run dev` dál renderuje živě přes
+- [x] Dev server nechat beze změny: `bun run dev` dál renderuje živě přes
       `main.tsx`.
-- [ ] Upravit texty, které tvrdí, že `/preact` běží jako živá Preact aplikace
+- [x] Upravit texty, které tvrdí, že `/preact` běží jako živá Preact aplikace
       (hlavička `main.tsx`, intro na `/` a sekce Routes v `AGENTS.md`), pokud
       přestanou odpovídat. V produkci jde o build-time render.
 
@@ -527,14 +527,14 @@ současný kód ho vyžaduje.
 
 **Ověření dokončení:**
 
-- [ ] `dist/preact/index.html` obsahuje v `#root` kompletní markup showcase a
+- [x] `dist/preact/index.html` obsahuje v `#root` kompletní markup showcase a
       neodkazuje na žádný `.js` chunk.
-- [ ] S vypnutým JavaScriptem se `/preact` v prohlížeči vykreslí celý.
-- [ ] Se zapnutým JS se dialog otevře tlačítkem a zavře přes
+- [x] S vypnutým JavaScriptem se `/preact` v prohlížeči vykreslí celý.
+- [x] Se zapnutým JS se dialog otevře tlačítkem a zavře přes
       `<form method="dialog">`.
-- [ ] `/preact` a `/html` jsou vizuálně shodné (stejné třídy a sekce).
-- [ ] `bun run dev` → `/preact` dál funguje jako živá Preact aplikace.
-- [ ] `bun test` a `bun run build` procházejí.
+- [x] `/preact` a `/html` jsou vizuálně shodné (stejné třídy a sekce).
+- [x] `bun run dev` → `/preact` dál funguje jako živá Preact aplikace.
+- [x] `bun test` a `bun run build` procházejí.
 
 **Výsledek:**
 Produkční `/preact` je statické HTML vyrenderované z Preact komponent při

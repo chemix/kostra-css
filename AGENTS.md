@@ -33,13 +33,16 @@ development.
 
 **Production is static.** The public showcase is the `dist/` build deployed
 to GitHub Pages by CI (`.github/workflows/pages.yml`); there is no runtime
-process. `scripts/build.ts` pre-bundles the pages (including the Preact TSX)
-with `Bun.build()` and keeps the same URL structure (`/`, `/html`, `/preact`,
-`/plugins`, `/palettes`, plus `/kostra.css` as downloadable distributable and
-the unbundled per-palette previews under `/palettes/<id>/`), using relative
-asset and nav URLs so the output works from any base path (GitHub Pages
-serves it under a `/kostra-css/` subpath). Run `bun run build` to reproduce
-the build locally in `dist/` (gitignored).
+process. `scripts/build.ts` pre-bundles the pages with `Bun.build()` —
+`/preact` is prerendered from its Preact components at build time
+(`scripts/prerender.tsx`, `preact-render-to-string`) into static HTML that
+ships no Preact runtime, only an inline dialog handler — and keeps the same
+URL structure (`/`, `/html`, `/preact`, `/plugins`, `/palettes`, plus
+`/kostra.css` as downloadable distributable and the unbundled per-palette
+previews under `/palettes/<id>/`), using relative asset and nav URLs so the
+output works from any base path (GitHub Pages serves it under a
+`/kostra-css/` subpath). Run `bun run build` to reproduce the build locally
+in `dist/` (gitignored).
 
 ### What ships vs. what doesn't
 
@@ -77,7 +80,8 @@ Bun's route map with directly-imported HTML modules:
 
 - `/` → `src/client/index.html` — intro / docs
 - `/html` → `src/client/pages/html/index.html` — plain-HTML showcase
-- `/preact` → `src/client/pages/preact/index.html` → `main.tsx` — Preact showcase
+- `/preact` → `src/client/pages/preact/index.html` → `main.tsx` — Preact
+  showcase, mounted live in dev (the static build prerenders it instead)
 - `/plugins` → `src/client/pages/plugins/index.html` — plugin catalog + demos
 - `/palettes` → `src/client/pages/palettes/index.html` — palette gallery
 - `/kostra.css` → `public/kostra.css` — the downloadable distributable
