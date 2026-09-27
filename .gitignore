@@ -13,3 +13,9 @@ bun.lockb
 .claude/commands/log-session.md
 .claude/skills/git-activity/
 
+.claude/commands/do-todo.md
+.agents/skills/git-activity/
+.agents/skills/source-command-log-session/
+
+# Codex local config
+.codex/
