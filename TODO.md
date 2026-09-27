@@ -52,7 +52,7 @@ pulzující tečka respektuje preferenci omezení pohybu.
 - [x] [TASK-001: prefers-reduced-motion pro kostra-pulse](#task-001-prefers-reduced-motion-pro-kostra-pulse)
 - [x] [TASK-002: Odstranění prázdných JS chunků z buildu](#task-002-odstraneni-prazdnych-js-chunku-z-buildu)
 - [x] [TASK-003: Předzpracování entry HTML před Bun.build](#task-003-predzpracovani-entry-html-pred-bun-build)
-- [ ] [TASK-004: Sdílený kostra.css na všech buildnutých stránkách](#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach)
+- [x] [TASK-004: Sdílený kostra.css na všech buildnutých stránkách](#task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach)
 - [x] [TASK-005: Oddělení komponenty Showcase od render volání](#task-005-oddeleni-komponenty-showcase-od-render-volani)
 - [ ] [TASK-006: Předrenderování /preact při buildu](#task-006-predrenderovani-preact-pri-buildu)
 - [ ] [TASK-007: Finální měření dist/ a aktualizace dokumentace](#task-007-finalni-mereni-dist-a-aktualizace-dokumentace)
@@ -298,7 +298,7 @@ definují na jednom místě a neovlivní dev server.
 
 <a id="task-004-sdileny-kostra-css-na-vsech-buildnutych-strankach"></a>
 
-## [ ] TASK-004: Sdílený kostra.css na všech buildnutých stránkách
+## [x] TASK-004: Sdílený kostra.css na všech buildnutých stránkách
 
 Buildnuté stránky budou linkovat jeden sdílený nehashovaný `kostra.css`.
 `Bun.build` bude bundlovat jen CSS specifické pro danou stránku, takže
@@ -323,22 +323,22 @@ navigace mezi stránkami trefí cache.
 
 **Implementace:**
 
-- [ ] V transformaci z [TASK-003](#task-003-predzpracovani-entry-html-pred-bun-build)
+- [x] V transformaci z [TASK-003](#task-003-predzpracovani-entry-html-pred-bun-build)
       odebrat ze staged entry HTML `<link rel="stylesheet" href="…styles.css">`.
-- [ ] Po buildu (a po přesunu stránek) vložit do každé stránky
+- [x] Po buildu (a po přesunu stránek) vložit do každé stránky
       `<link rel="stylesheet" href="./kostra.css">` pro `dist/index.html`,
       resp. `href="../kostra.css"` pro `dist/{html,preact,plugins,palettes}/index.html`.
       Link musí být **před** linkem na page chunk, aby se zachovalo pořadí
       z původního zdroje.
-- [ ] Ověřit, že `dist/kostra.css` se kopíruje dřív nebo nezávisle na
+- [x] Ověřit, že `dist/kostra.css` se kopíruje dřív nebo nezávisle na
       injekci linku (pořadí v `build.ts`) a že je to stále plná verze
       (`public/kostra.css`) s výchozí paletou.
-- [ ] Zkontrolovat, že chunky stránek už neobsahují pravidla design systému
+- [x] Zkontrolovat, že chunky stránek už neobsahují pravidla design systému
       (např. hledat `.dot--connecting` nebo `@layer kostra{` v `dist/chunk-*.css`).
-- [ ] Vizuálně projít všech pět stránek ve světlém i tmavém schématu
+- [x] Vizuálně projít všech pět stránek ve světlém i tmavém schématu
       (`prefers-color-scheme`), protože se mění cesta `light-dark()` z
       polyfillu na nativní.
-- [ ] Aktualizovat komentáře v `scripts/build.ts` (hlavička, pasáž o
+- [x] Aktualizovat komentáře v `scripts/build.ts` (hlavička, pasáž o
       theme-toggle demu), pokud přestanou být přesné.
 
 **Dotčené části codebase:**
@@ -358,9 +358,10 @@ navigace mezi stránkami trefí cache.
 
 - **Změna chování `light-dark()` na stránkách.** Dopad: barvy tokenů se začnou
   řídit `color-scheme` místo polyfillu. Mělo by to být korektnější (stejně
-  jako u konzumentů), ale musí se to vizuálně ověřit. Inline `<style>` na
-  `/plugins` a `/palettes` zůstanou bundlované, takže jejich případné
-  `light-dark()` dál půjde přes polyfill.
+  jako u konzumentů), ale musí se to vizuálně ověřit. *Ověřeno při
+  implementaci:* Bun inline `<style>` nepřepisuje, takže po změně není v
+  `dist/` žádný `--buncss-*` polyfill (grep prázdný) a `light-dark()` je
+  nativní na všech stránkách.
 - **Otevřené rozhodnutí (mimo rozsah plánu):** zda po přechodu na nativní
   `light-dark()` zjednodušit iframe workaround pro theme-toggle demo na
   `/plugins`. Plán to nepožaduje, doporučuji to zapsat do `NEXT.md` jako
@@ -370,16 +371,16 @@ navigace mezi stránkami trefí cache.
 
 **Ověření dokončení:**
 
-- [ ] Každý `dist/**/index.html` (mimo palette previews) obsahuje link na
+- [x] Každý `dist/**/index.html` (mimo palette previews) obsahuje link na
       sdílený `kostra.css` se správnou relativní cestou.
-- [ ] V `dist/chunk-*.css` nejsou pravidla design systému, jen page chrome,
+- [x] V `dist/chunk-*.css` nejsou pravidla design systému, jen page chrome,
       plugin CSS a inline styly.
-- [ ] Návštěva `/` → `/html` → `/preact` → `/plugins` → `/palettes`
+- [x] Návštěva `/` → `/html` → `/preact` → `/plugins` → `/palettes`
       stáhne `kostra.css` jen jednou (DevTools Network, cache hit).
-- [ ] Stránky vypadají ve světlém i tmavém schématu stejně jako před
+- [x] Stránky vypadají ve světlém i tmavém schématu stejně jako před
       změnou. Cascade plugin > core > nevrstvený consumer na `/plugins`
       platí.
-- [ ] `bun test` prochází.
+- [x] `bun test` prochází.
 
 **Výsledek:**
 Design systém se v `dist/` nasazuje jednou jako `kostra.css` a všechny stránky

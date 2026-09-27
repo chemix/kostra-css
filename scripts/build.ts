@@ -9,14 +9,23 @@
 //      through `transformEntry()`. The sources (and so the dev server, which
 //      imports them directly) stay untouched. The stage lives inside the repo
 //      so bare imports like `preact` still resolve from node_modules.
+//      The transform drops each page's styles.css <link>: the design system is
+//      not bundled into the pages at all.
 //   2. Bundle the five staged entry HTML files with Bun.build (root = stage,
 //      so output paths are the same as bundling src/client directly). The
-//      stage is removed afterwards, also when the bundle fails.
+//      stage is removed afterwards, also when the bundle fails. The page CSS
+//      chunks now hold only page-specific CSS (showcase.css chrome, plugin
+//      CSS); inline <style> blocks stay in the HTML, untouched by Bun.
 //   3. Move dist/pages/* up to dist/* and fix the relative chunk paths.
 //   4. Drop empty JS chunks: Bun emits a 0-byte chunk-*.js (plus a <script>
 //      tag for it) for every page without a module script. Both go.
-//   5. Copy the unbundled extras: kostra.css, the theme-toggle demo, and the
-//      per-palette previews.
+//   5. Copy kostra.css (the distributable, == src/client/styles.css by the
+//      sync invariant) and link it from every page ahead of the page chunk,
+//      so all pages share one unhashed, cacheable design-system file with
+//      native (not downlevelled) light-dark(). Assert no chunk still carries
+//      the design system.
+//   6. Copy the unbundled extras: the theme-toggle demo and the per-palette
+//      previews.
 import { cp, readdir, rename, rm } from "node:fs/promises";
 
 import { collectPalettes, renderPalette, splicePalette } from "./palettes.ts";
@@ -36,12 +45,22 @@ const pages = {
 type Page = keyof typeof pages;
 
 // The one place for build-only rewrites of a page's entry HTML before it is
-// bundled. Currently the identity. Planned hooks:
-//   - TASK-004: drop the styles.css <link> (pages share the dist/kostra.css).
+// bundled. Hooks:
+//   - Every page: drop the design-system <link> (href ending in styles.css —
+//     not showcase.css, not plugin CSS); step 5 links the shared kostra.css
+//     in its place. Throws when a page has none, so an edited entry cannot
+//     silently lose the design system.
+// Planned:
 //   - TASK-006: inject the prerendered /preact markup into #root and drop
 //     its module <script>.
-function transformEntry(_page: Page, html: string): string | Promise<string> {
-  return html;
+const stylesLink = /[ \t]*<link\b(?=[^>]*\brel="stylesheet")[^>]*\bhref="(?:[^"]*\/)?styles\.css"[^>]*>[ \t]*\n?/g;
+
+function transformEntry(page: Page, html: string): string | Promise<string> {
+  const out = html.replace(stylesLink, "");
+  if (out === html) {
+    throw new Error(`${pages[page]}: no <link rel="stylesheet" href="…styles.css"> to replace`);
+  }
+  return out;
 }
 
 await rm(dist, { recursive: true, force: true });
@@ -112,15 +131,47 @@ if (emptyChunks.length > 0) {
   for (const name of emptyChunks) await rm(`${dist}/${name}`);
 }
 
-// 5. Distributable, downloadable from the site.
+// 5. The shared design system: the distributable, downloadable from the site
+// and linked by every page. Inserted right before the first stylesheet in
+// <head> — an inline <style> or the page's chunk <link> — so kostra core comes
+// first, as in the source. (Bun appends the chunk <link> at the end of <head>,
+// after any inline <style>; only unlayered showcase.css vs inline <style> is
+// order-sensitive there, and that was already so before kostra.css moved out.)
 await cp(`${root}public/kostra.css`, `${dist}/kostra.css`);
 
-// The theme-toggle demo, copied in RAW — deliberately not an entrypoint.
+for (const page of htmlFiles) {
+  const href = page === `${dist}/index.html` ? "./kostra.css" : "../kostra.css";
+  const tag = `<link rel="stylesheet" href="${href}">`;
+  const html = await Bun.file(page).text();
+  const headEnd = html.indexOf("</head>");
+  if (headEnd === -1) throw new Error(`${page}: no </head> to insert kostra.css into`);
+  // First <style> or stylesheet <link> in <head>, else </head> itself.
+  const anchor = html.slice(0, headEnd).search(/<style\b|<link\b[^>]*\brel="stylesheet"/);
+  const at = anchor !== -1 ? anchor : headEnd;
+  await Bun.write(page, html.slice(0, at) + tag + html.slice(at));
+}
+
+// The design system must be gone from every page chunk. Plugin CSS still
+// declares `@layer kostra,kostra-plugins;` and lives in @layer kostra-plugins,
+// so match the core block (`@layer kostra{`) and a core-only selector.
+for (const name of await readdir(dist)) {
+  if (!/^chunk-[\w-]+\.css$/.test(name)) continue;
+  const css = await Bun.file(`${dist}/${name}`).text();
+  if (css.includes("@layer kostra{") || css.includes(".dot--connecting")) {
+    throw new Error(`dist/${name} still bundles the design system`);
+  }
+}
+
+// 6. The theme-toggle demo, copied in RAW — deliberately not an entrypoint.
 // Bun's CSS pipeline downlevels `light-dark()` into a `prefers-color-scheme`
-// polyfill (--buncss-* switch variables) that ignores `color-scheme`, so the
-// bundled page chunks cannot retint on a `data-theme` flip however the toggle
-// is wired. The /plugins page therefore embeds the plugin's own example.html
-// in an <iframe>, which links these unprocessed files plus dist/kostra.css.
+// polyfill (--buncss-* switch variables) that ignores `color-scheme`. The
+// pages no longer hit that: their design system is the unbundled kostra.css,
+// and inline <style> blocks are left alone by Bun, so every light-dark() on
+// the pages is native. Only light-dark() inside bundled page CSS (showcase.css,
+// plugin CSS) would still be downlevelled.
+// The /plugins page embeds the plugin's own example.html in an <iframe>, which
+// links these unprocessed files plus dist/kostra.css (whether the iframe is
+// still needed is a NEXT.md follow-up).
 // Same paths as the dev server's routes, so one relative href works in both.
 for (const [from, to] of [
   ["src/client/plugins/theme-toggle/example.html", "dist/plugins/theme-toggle/example.html"],
